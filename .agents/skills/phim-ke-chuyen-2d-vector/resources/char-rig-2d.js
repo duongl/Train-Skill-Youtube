@@ -228,21 +228,22 @@ export function createCharacterRig(parentSvg, cfg = {}) {
     }, pelvis);
   }
 
-  // ---- BACK ARM (2-bone IK) ----
+  // ---- BACK ARM (Seamless 2-Bone IK — zero joint holes!) ----
   const armBackG = mk('g', {}, pelvis);
-  const armBackU = mk('path', { fill: arch.tunicShade, stroke: arch.ink, 'stroke-width': 2.8, 'stroke-linejoin': 'round' }, armBackG);
-  const armBackF = mk('path', { fill: arch.skinShade, stroke: arch.ink, 'stroke-width': 2.6, 'stroke-linejoin': 'round' }, armBackG);
-  const handBack = mk('circle', { r: 11, fill: arch.skinShade, stroke: arch.ink, 'stroke-width': 2.2 }, armBackG);
+  const armBackOut = mk('path', { fill: 'none', stroke: arch.ink, 'stroke-width': 25, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, armBackG);
+  const armBackFill = mk('path', { fill: 'none', stroke: arch.skinShade, 'stroke-width': 19, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, armBackG);
+  const armBackSleeve = mk('path', { fill: 'none', stroke: arch.tunicShade, 'stroke-width': 20.5, 'stroke-linecap': 'round' }, armBackG);
+  const handBack = mk('circle', { r: 10.5, fill: arch.skinShade, stroke: arch.ink, 'stroke-width': 2.6 }, armBackG);
 
-  // ---- BACK & FRONT LEGS (2-bone IK) ----
+  // ---- BACK & FRONT LEGS (Seamless 2-Bone IK — zero knee holes!) ----
   const legBackG = mk('g', {}, pelvis);
-  const legBackU = mk('path', { fill: arch.pants, stroke: arch.ink, 'stroke-width': 3 }, legBackG);
-  const legBackL = mk('path', { fill: arch.pants, stroke: arch.ink, 'stroke-width': 3 }, legBackG);
+  const legBackOut = mk('path', { fill: 'none', stroke: arch.ink, 'stroke-width': 27, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, legBackG);
+  const legBackFill = mk('path', { fill: 'none', stroke: arch.pants, 'stroke-width': 21, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, legBackG);
   const footBack = mk('path', { d: 'M -12,-5 L 22,-5 Q 28,2 22,9 L -14,9 Z', fill: '#1c1917', stroke: arch.ink, 'stroke-width': 2.5 }, legBackG);
 
   const legFrontG = mk('g', {}, pelvis);
-  const legFrontU = mk('path', { fill: arch.pants, stroke: arch.ink, 'stroke-width': 3 }, legFrontG);
-  const legFrontL = mk('path', { fill: arch.pants, stroke: arch.ink, 'stroke-width': 3 }, legFrontG);
+  const legFrontOut = mk('path', { fill: 'none', stroke: arch.ink, 'stroke-width': 27, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, legFrontG);
+  const legFrontFill = mk('path', { fill: 'none', stroke: arch.pants, 'stroke-width': 21, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, legFrontG);
   const footFront = mk('path', { d: 'M -12,-5 L 22,-5 Q 28,2 22,9 L -14,9 Z', fill: '#292524', stroke: arch.ink, 'stroke-width': 2.5 }, legFrontG);
 
   // ---- TORSO (tapered anatomical cel-shaded tunic + armor details) ----
@@ -341,24 +342,21 @@ export function createCharacterRig(parentSvg, cfg = {}) {
   // Headgear anchored on head
   const headgearG = buildHeadgear(arch, headG);
 
-  // ---- FRONT ARM (2-bone IK + Hand + Prop) ----
+  // ---- FRONT ARM (Seamless 2-Bone IK + Hand + Prop — zero elbow holes!) ----
   const armFrontG = mk('g', {}, torsoG);
-  const armFrontU = mk('path', { fill: arch.tunic, stroke: arch.ink, 'stroke-width': 3, 'stroke-linejoin': 'round' }, armFrontG);
-  const armFrontF = mk('path', { fill: arch.skin, stroke: arch.ink, 'stroke-width': 2.8, 'stroke-linejoin': 'round' }, armFrontG);
+  const armFrontOut = mk('path', { fill: 'none', stroke: arch.ink, 'stroke-width': 26, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, armFrontG);
+  const armFrontFill = mk('path', { fill: 'none', stroke: arch.skin, 'stroke-width': 20, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, armFrontG);
+  const armFrontSleeve = mk('path', { fill: 'none', stroke: arch.tunic, 'stroke-width': 21.5, 'stroke-linecap': 'round' }, armFrontG);
   const handFrontG = mk('g', {}, armFrontG);
   const propContainer = buildProp(cfg.prop || 'none', handFrontG);
-  mk('circle', { r: 12, fill: arch.skin, stroke: arch.ink, 'stroke-width': 2.4 }, handFrontG);
+  mk('circle', { r: 11.5, fill: arch.skin, stroke: arch.ink, 'stroke-width': 2.6 }, handFrontG);
 
-  /** Build a tapered anatomical capsule path between two joints (x1,y1)->(x2,y2) */
-  function limbPath(x1, y1, x2, y2, r1, r2) {
-    const dx = x2 - x1, dy = y2 - y1;
-    const len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len;
-    return `M ${(x1 + nx * r1).toFixed(1)},${(y1 + ny * r1).toFixed(1)} `
-      + `L ${(x2 + nx * r2).toFixed(1)},${(y2 + ny * r2).toFixed(1)} `
-      + `A ${r2},${r2} 0 0,1 ${(x2 - nx * r2).toFixed(1)},${(y2 - ny * r2).toFixed(1)} `
-      + `L ${(x1 - nx * r1).toFixed(1)},${(y1 - ny * r1).toFixed(1)} `
-      + `A ${r1},${r1} 0 0,1 ${(x1 + nx * r1).toFixed(1)},${(y1 + ny * r1).toFixed(1)} Z`;
+  /** Build seamless 2-bone polyline path (M start L joint L end) */
+  function seamlessChain(x0, y0, x1, y1, x2, y2) {
+    return `M ${x0.toFixed(1)},${y0.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)} L ${x2.toFixed(1)},${y2.toFixed(1)}`;
+  }
+  function seamlessSeg(x0, y0, x1, y1) {
+    return `M ${x0.toFixed(1)},${y0.toFixed(1)} L ${x1.toFixed(1)},${y1.toFixed(1)}`;
   }
 
   /** Apply facial expression + smoothed viseme lip-sync */
@@ -546,28 +544,34 @@ export function createCharacterRig(parentSvg, cfg = {}) {
       torsoG.setAttribute('transform', `rotate(${torsoLean.toFixed(2)}, 0, 10)`);
       headG.setAttribute('transform', `translate(0, -138) rotate(${headNod.toFixed(2)}, 0, 0)`);
 
-      // Solve 2-Bone IK for legs (hip -> knee -> foot; 64+62=126px gives tall natural stance + smooth walk bend!)
+      // Solve 2-Bone IK for legs (seamless continuous knee bend — zero holes!)
       const L1Leg = 64, L2Leg = 62;
       const ikLegF = solveIK2(16, 12, f1x, f1y, L1Leg, L2Leg, 1);
-      legFrontU.setAttribute('d', limbPath(16, 12, ikLegF.ex, ikLegF.ey, 15, 12));
-      legFrontL.setAttribute('d', limbPath(ikLegF.ex, ikLegF.ey, ikLegF.fx, ikLegF.fy, 12, 9));
+      const dLegF = seamlessChain(16, 12, ikLegF.ex, ikLegF.ey, ikLegF.fx, ikLegF.fy);
+      legFrontOut.setAttribute('d', dLegF);
+      legFrontFill.setAttribute('d', dLegF);
       footFront.setAttribute('transform', `translate(${ikLegF.fx.toFixed(1)}, ${ikLegF.fy.toFixed(1)})`);
 
       const ikLegB = solveIK2(-16, 12, f2x, f2y, L1Leg, L2Leg, 1);
-      legBackU.setAttribute('d', limbPath(-16, 12, ikLegB.ex, ikLegB.ey, 15, 12));
-      legBackL.setAttribute('d', limbPath(ikLegB.ex, ikLegB.ey, ikLegB.fx, ikLegB.fy, 12, 9));
+      const dLegB = seamlessChain(-16, 12, ikLegB.ex, ikLegB.ey, ikLegB.fx, ikLegB.fy);
+      legBackOut.setAttribute('d', dLegB);
+      legBackFill.setAttribute('d', dLegB);
       footBack.setAttribute('transform', `translate(${ikLegB.fx.toFixed(1)}, ${ikLegB.fy.toFixed(1)})`);
 
-      // Solve 2-Bone IK for front & back arms (shoulder -> elbow -> wrist)
+      // Solve 2-Bone IK for front & back arms (seamless continuous elbow bend — zero holes!)
       const L1Arm = 58, L2Arm = 54;
       const ikArmF = solveIK2(36, -104, hFrontX, hFrontY, L1Arm, L2Arm, 1);
-      armFrontU.setAttribute('d', limbPath(36, -104, ikArmF.ex, ikArmF.ey, 14, 11));
-      armFrontF.setAttribute('d', limbPath(ikArmF.ex, ikArmF.ey, ikArmF.fx, ikArmF.fy, 11, 8.5));
+      const dArmF = seamlessChain(36, -104, ikArmF.ex, ikArmF.ey, ikArmF.fx, ikArmF.fy);
+      armFrontOut.setAttribute('d', dArmF);
+      armFrontFill.setAttribute('d', dArmF);
+      armFrontSleeve.setAttribute('d', seamlessSeg(36, -104, ikArmF.ex, ikArmF.ey));
       handFrontG.setAttribute('transform', `translate(${ikArmF.fx.toFixed(1)}, ${ikArmF.fy.toFixed(1)}) rotate(${(ikArmF.foreDeg + propRot).toFixed(1)})`);
 
       const ikArmB = solveIK2(-36, -104, hBackX, hBackY, L1Arm, L2Arm, 1);
-      armBackU.setAttribute('d', limbPath(-36, -104, ikArmB.ex, ikArmB.ey, 13, 10));
-      armBackF.setAttribute('d', limbPath(ikArmB.ex, ikArmB.ey, ikArmB.fx, ikArmB.fy, 10, 8));
+      const dArmB = seamlessChain(-36, -104, ikArmB.ex, ikArmB.ey, ikArmB.fx, ikArmB.fy);
+      armBackOut.setAttribute('d', dArmB);
+      armBackFill.setAttribute('d', dArmB);
+      armBackSleeve.setAttribute('d', seamlessSeg(-36, -104, ikArmB.ex, ikArmB.ey));
       handBack.setAttribute('cx', ikArmB.fx.toFixed(1));
       handBack.setAttribute('cy', ikArmB.fy.toFixed(1));
 
