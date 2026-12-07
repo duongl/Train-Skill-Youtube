@@ -1,0 +1,101 @@
+{
+  "project_name": "Demo-2D-Story-v3",
+  "aspect": "16:9",
+  "voice": "nam-minh-mac-dinh",
+  "default_bgm_mood": "folktale_warm",
+  "sfx_volume": 0.40,
+  "bgm_volume": 0.25,
+  "shots": [
+    {
+      "env": "vn_village",
+      "bgm_mood": "folktale_warm",
+      "cam_from": "wide",
+      "cam_to": "medium",
+      "fade_in": true,
+      "god_rays": true,
+      "characters": [
+        {"id": "child", "archetype": "vn_child", "x": 770, "y": 900, "pose": "talk", "expr": "calm", "speaking": true, "rim": "warm"},
+        {"id": "mother", "archetype": "vn_woman", "x": 1120, "y": 900, "flip": true, "pose": "idle", "expr": "calm", "rim": "warm"}
+      ],
+      "voice_lines": [
+        {"tone": "normal", "text": "Ngày xưa tại ngôi làng ven sông yên bình, khói bếp bay lên bên mái đình cong."}
+      ]
+    },
+    {
+      "env": "vn_battlefield",
+      "bgm_mood": "epic_battle",
+      "cam_from": "dutch",
+      "cam_to": "closeup",
+      "characters": [
+        {
+          "id": "hero", "archetype": "vn_warrior", "x": 880, "y": 910, "prop": "spear_vn",
+          "pose": "defend", "expr": "determined", "speaking": true, "rim": "warm",
+          "keyframes": [
+            {"cue_keyword": "vung giáo", "pose": "attack", "expr": "anger"}
+          ]
+        }
+      ],
+      "props": [
+        {"type": "armor_vn", "x": 1340, "y": 420, "scale": 1.05, "cue_keyword": "giáp sắt", "sfx": "forge_hammer"},
+        {"type": "sword_forge", "x": 560, "y": 430, "scale": 1.0, "cue_keyword": "rèn", "sfx": "sword_clash"}
+      ],
+      "sfx": [
+        {"cue_keyword": "vung giáo", "type": "spear_swish", "gain": 0.65, "shake": true}
+      ],
+      "voice_lines": [
+        {"tone": "serious", "text": "Khi giặc tràn sang, lò rèn rực lửa đúc giáp sắt, người tráng sĩ vung giáo xông thẳng ra chiến trường!"}
+      ]
+    },
+    {
+      "env": "asian_horror",
+      "bgm_mood": "horror_drone",
+      "cam_from": "medium",
+      "cam_to": "dutch_right",
+      "characters": [
+        {"id": "priest", "archetype": "taoist_priest", "x": 700, "y": 900, "prop": "peach_sword", "pose": "point", "expr": "determined", "speaking": true, "rim": "cold"},
+        {"id": "ghost", "archetype": "jiangshi", "x": 1240, "y": 900, "flip": true, "pose": "jiangshi_hop", "expr": "anger", "rim": "cold"}
+      ],
+      "props": [
+        {"type": "talisman_glow", "x": 960, "y": 420, "scale": 0.95, "cue_keyword": "lá bùa", "sfx": "talisman_burn"}
+      ],
+      "sfx": [
+        {"cue_keyword": "đêm", "type": "taoist_bell", "gain": 0.55}
+      ],
+      "voice_lines": [
+        {"tone": "suspense", "text": "Trong đêm lạnh ngôi miếu cổ, đạo sĩ rút lá bùa vàng trấn áp bóng cương thi đang nhảy tới."}
+      ]
+    },
+    {
+      "env": "true_crime_board",
+      "bgm_mood": "true_crime_pulse",
+      "cam_from": "wide",
+      "cam_to": "closeup",
+      "characters": [
+        {"id": "det", "archetype": "detective", "x": 780, "y": 910, "prop": "flashlight", "pose": "point", "expr": "determined", "speaking": true}
+      ],
+      "props": [
+        {"type": "clue_lens", "x": 1220, "y": 430, "scale": 1.0, "cue_keyword": "manh mối", "sfx": "camera_shutter"},
+        {"type": "dashed_steps", "x": 960, "y": 240, "steps": 3, "cue_keyword": "ba bước", "sfx": "page_flip"}
+      ],
+      "voice_lines": [
+        {"tone": "serious", "text": "Còn với hồ sơ điều tra, từng manh mối được nối chỉ đỏ rõ ràng theo đúng ba bước sự thật."}
+      ]
+    },
+    {
+      "env": "well_lookup",
+      "bgm_mood": "emotional_outro",
+      "cam_from": "lookup",
+      "cam_to": "wide",
+      "fade_out": true,
+      "characters": [
+        {"id": "kid2", "archetype": "vn_child", "x": 960, "y": 980, "pose": "shock_recoil", "expr": "shock", "speaking": true, "lookY": -1}
+      ],
+      "sfx": [
+        {"cue_keyword": "bầu trời", "type": "dawn_swell", "gain": 0.50}
+      ],
+      "voice_lines": [
+        {"tone": "normal", "text": "Và từ đáy giếng sâu ngước nhìn lên, cả bầu trời rộng mở hiện ra đầy sống động!"}
+      ]
+    }
+  ]
+}

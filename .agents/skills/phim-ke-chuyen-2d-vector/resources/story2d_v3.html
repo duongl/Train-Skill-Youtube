@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phim Kể Chuyện 2D Vector v3.0 — 2.5D Parallax Cinema Engine</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #07090f;
+    font-family: 'Segoe UI', Arial, sans-serif;
+  }
+  #stage-wrap {
+    position: relative; width: 100vw; height: 100vh; overflow: hidden; background: #07090f;
+  }
+  svg#stage {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+  }
+  /* Subtle organic paper/film grain canvas (eliminates cheap plastic flat-vector look!) */
+  #grain-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 12; opacity: 0.048; mix-blend-mode: overlay;
+  }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 14;
+    background: radial-gradient(ellipse at 50% 48%, transparent 52%, rgba(4,7,14,0.58) 100%);
+  }
+  #cinema-curtain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 20;
+    background: #05070c; opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage-wrap">
+  <svg id="stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <!-- Sky Gradients -->
+      <linearGradient id="env-sky-vn" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#38bdf8" />
+        <stop offset="55%" stop-color="#bae6fd" />
+        <stop offset="100%" stop-color="#fef3c7" />
+      </linearGradient>
+      <linearGradient id="env-sky-fire" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#450a0a" />
+        <stop offset="50%" stop-color="#9a3412" />
+        <stop offset="100%" stop-color="#f59e0b" />
+      </linearGradient>
+      <linearGradient id="env-sky-night" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#020617" />
+        <stop offset="60%" stop-color="#0f172a" />
+        <stop offset="100%" stop-color="#1e293b" />
+      </linearGradient>
+      <linearGradient id="env-sky-myth" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1e3a8a" />
+        <stop offset="55%" stop-color="#c2410c" />
+        <stop offset="100%" stop-color="#fde68a" />
+      </linearGradient>
+
+      <!-- Rack-Focus DOF Filters -->
+      <filter id="dof-soft" x="-10%" y="-10%" width="120%" height="120%">
+        <feGaussianBlur stdDeviation="4.5" />
+      </filter>
+      <filter id="dof-deep" x="-12%" y="-12%" width="124%" height="124%">
+        <feGaussianBlur stdDeviation="8.5" />
+      </filter>
+      <!-- Rim Light Filters -->
+      <filter id="rim-warm" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="4" dy="0" stdDeviation="4.5" flood-color="#fbbf24" flood-opacity="0.65" />
+      </filter>
+      <filter id="rim-cold" x="-20%" y="-20%" width="140%" height="140%">
+        <feDropShadow dx="-4" dy="0" stdDeviation="4.5" flood-color="#7dd3fc" flood-opacity="0.68" />
+      </filter>
+    </defs>
+
+    <!-- 5 INDEPENDENT PARALLAX DEPTH LAYERS (True 2.5D Camera Depth!) -->
+    <g id="cam-root">
+      <g id="layer-sky"></g>
+      <g id="layer-far"></g>
+      <g id="layer-mid"></g>
+      <g id="layer-fog-mid"></g>
+      <g id="layer-world"></g>
+      <g id="layer-props"></g>
+      <g id="layer-vfx"></g>
+      <g id="layer-fg"></g>
+      <g id="layer-fog-fg"></g>
+    </g>
+  </svg>
+  <canvas id="grain-canvas"></canvas>
+  <div id="vignette"></div>
+  <div id="cinema-curtain"></div>
+</div>
+
+<script type="module">
+import { installVfxDefs, createMultiLayerFog } from './vfx-library.js';
+import { createCharacterRig } from './char-rig-2d.js';
+import { mountEnvironment, mountSceneProp } from './art-packs-2d.js';
+
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const easeInOut = (x) => { const c = clamp01(x); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2; };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const svg = document.getElementById('stage');
+installVfxDefs(svg);
+
+const LAYERS = {
+  sky:    document.getElementById('layer-sky'),
+  far:    document.getElementById('layer-far'),
+  mid:    document.getElementById('layer-mid'),
+  fogMid: document.getElementById('layer-fog-mid'),
+  world:  document.getElementById('layer-world'),
+  props:  document.getElementById('layer-props'),
+  vfx:    document.getElementById('layer-vfx'),
+  fg:     document.getElementById('layer-fg'),
+  fogFg:  document.getElementById('layer-fog-fg'),
+};
+
+// Build deterministic subtle organic paper/film grain once!
+function initFilmGrain() {
+  const cv = document.getElementById('grain-canvas');
+  cv.width = 480; cv.height = 270;
+  const ctx = cv.getContext('2d');
+  const img = ctx.createImageData(cv.width, cv.height);
+  let seed = 1337;
+  for (let i = 0; i < img.data.length; i += 4) {
+    seed = (seed * 16807) % 2147483647;
+    const v = 115 + (seed % 34);
+    img.data[i] = v; img.data[i + 1] = v - 2; img.data[i + 2] = v - 5; img.data[i + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+initFilmGrain();
+
+let STORY = null;
+let SHOTS = [];
+let VOICE_RMS = [];
+let FPS = 30;
+let activeShotIdx = -1;
+let curEnv = null;
+let curFog = null;
+let curChars = {};
+let curProps = [];
+
+/** Camera shot presets: { zoom, x, y, roll, bgBlur, fgBlur } in 1920x1080 virtual space */
+const CAM_PRESETS = {
+  wide:        { zoom: 1.00, x: 960, y: 540, roll: 0,    bgBlur: false, fgBlur: false },
+  medium:      { zoom: 1.24, x: 960, y: 575, roll: 0,    bgBlur: true,  fgBlur: false },
+  closeup:     { zoom: 1.72, x: 960, y: 560, roll: 0,    bgBlur: true,  fgBlur: false },
+  extreme_cu:  { zoom: 2.25, x: 960, y: 530, roll: 0,    bgBlur: true,  fgBlur: false },
+  lookup:      { zoom: 1.18, x: 960, y: 405, roll: 0,    bgBlur: false, fgBlur: false },
+  lookdown:    { zoom: 1.22, x: 960, y: 675, roll: 0,    bgBlur: false, fgBlur: false },
+  dutch:       { zoom: 1.32, x: 960, y: 565, roll: -5.5, bgBlur: true,  fgBlur: false },
+  dutch_right: { zoom: 1.32, x: 960, y: 565, roll: 5.5,  bgBlur: true,  fgBlur: false },
+  rack_focus:  { zoom: 1.38, x: 960, y: 570, roll: 0,    bgBlur: false, fgBlur: true  },
+};
+
+function getSmoothedMouth(t) {
+  if (!VOICE_RMS.length) return 0;
+  const idx = Math.floor(t * FPS);
+  // 3-frame moving average + noise gate (eliminates mouth chatter on breaths!)
+  let sum = 0, cnt = 0;
+  for (let k = -1; k <= 1; k++) {
+    const i = idx + k;
+    if (i >= 0 && i < VOICE_RMS.length) { sum += VOICE_RMS[i]; cnt++; }
+  }
+  const avg = cnt ? (sum / cnt) : 0;
+  if (avg < 0.085) return 0;
+  return clamp01((avg - 0.085) / 0.45);
+}
+
+function clearGroup(g) {
+  while (g.firstChild) g.removeChild(g.firstChild);
+}
+
+function buildShot(shot) {
+  clearGroup(LAYERS.fogMid);
+  clearGroup(LAYERS.world);
+  clearGroup(LAYERS.props);
+  clearGroup(LAYERS.vfx);
+  clearGroup(LAYERS.fogFg);
+  curChars = {};
+  curProps = [];
+
+  curEnv = mountEnvironment(shot.env || 'vn_village', {
+    sky: LAYERS.sky, far: LAYERS.far, mid: LAYERS.mid, fg: LAYERS.fg,
+  });
+
+  // Subtle multi-layer parallax fog (restrained god-rays, never blinding)
+  if (shot.fog !== false) {
+    const fogCol = shot.fog_color || (shot.env === 'asian_horror' ? '#94a3b8' : shot.env === 'vn_battlefield' ? '#fb923c' : '#e2e8f0');
+    curFog = createMultiLayerFog(LAYERS.fogMid, LAYERS.fogFg, {
+      midColor: fogCol, fgColor: fogCol, midCount: 7, godRays: Boolean(shot.god_rays),
+    });
+  } else {
+    curFog = null;
+  }
+
+  // Mount cel-shaded 2-bone IK characters
+  for (const c of (shot.characters || [])) {
+    const rig = createCharacterRig(LAYERS.world, c);
+    if (c.rim === 'warm') rig.root.setAttribute('filter', 'url(#rim-warm)');
+    else if (c.rim === 'cold') rig.root.setAttribute('filter', 'url(#rim-cold)');
+    curChars[c.id] = { cfg: c, rig };
+  }
+
+  // Mount diegetic focal props (synced 1-1 to voice keywords!)
+  for (const p of (shot.props || [])) {
+    curProps.push({ cfg: p, inst: mountSceneProp(LAYERS.props, p) });
+  }
+}
+
+/** Apply true 4-layer 2.5D parallax camera transform! */
+function applyParallaxCamera(camX, camY, zoom, roll, shakeX, shakeY, bgBlur, fgBlur) {
+  const cx = 960, cy = 540;
+  const dx = (cx - camX) + shakeX;
+  const dy = (cy - camY) + shakeY;
+
+  const setLayer = (el, depthFactor, extraZoom = 1.0) => {
+    const z = 1 + (zoom - 1) * depthFactor * extraZoom;
+    const tx = dx * depthFactor;
+    const ty = dy * depthFactor;
+    el.setAttribute('transform',
+      `translate(${cx}, ${cy}) rotate(${(roll * depthFactor).toFixed(2)}) scale(${z.toFixed(4)}) translate(${(tx - cx).toFixed(2)}, ${(ty - cy).toFixed(2)})`
+    );
+  };
+
+  setLayer(LAYERS.sky,    0.22, 0.7);
+  setLayer(LAYERS.far,    0.50, 0.85);
+  setLayer(LAYERS.mid,    0.82, 0.95);
+  setLayer(LAYERS.fogMid, 0.88, 0.96);
+  setLayer(LAYERS.world,  1.00, 1.00);
+  setLayer(LAYERS.props,  1.04, 1.00);
+  setLayer(LAYERS.vfx,    1.05, 1.00);
+  setLayer(LAYERS.fg,     1.36, 1.08);
+  setLayer(LAYERS.fogFg,  1.30, 1.05);
+
+  LAYERS.far.setAttribute('filter', bgBlur ? 'url(#dof-soft)' : '');
+  LAYERS.mid.setAttribute('filter', bgBlur ? 'url(#dof-soft)' : '');
+  LAYERS.world.setAttribute('filter', fgBlur ? 'url(#dof-soft)' : '');
+}
+
+window.__story2d = {
+  ready: false,
+  init(payload) {
+    STORY = payload;
+    SHOTS = payload.shots || [];
+    VOICE_RMS = payload.voice_rms || [];
+    FPS = payload.fps || 30;
+
+    // Native 16:9 or 9:16 TikTok/Shorts framing!
+    if (payload.aspect === '9:16') {
+      // Crop center-vertical safe corridor in 1920x1080 space so characters stay crisp & clear of TikTok bottom 20%
+      svg.setAttribute('viewBox', '620 40 680 1208');
+    } else {
+      svg.setAttribute('viewBox', '0 0 1920 1080');
+    }
+
+    activeShotIdx = -1;
+    this.ready = true;
+    this.seek(0);
+  },
+
+  seek(t) {
+    if (!SHOTS.length) return;
+    let idx = SHOTS.length - 1;
+    for (let i = 0; i < SHOTS.length; i++) {
+      if (t < SHOTS[i].t1) { idx = i; break; }
+    }
+    const shot = SHOTS[idx];
+    const localT = Math.max(0, t - shot.t0);
+    const dur = Math.max(0.25, shot.t1 - shot.t0);
+    const u = easeInOut(localT / dur);
+
+    if (idx !== activeShotIdx) {
+      activeShotIdx = idx;
+      buildShot(shot);
+    }
+
+    // 1. Update animated 4-layer environment & atmospheric fog
+    if (curEnv) curEnv.update(t);
+    if (curFog) curFog.render(t, { density: shot.fog_density ?? 0.55 });
+
+    // 2. Smooth 2.5D camera interpolation from shot.cam_start -> shot.cam_end
+    const c0 = { ...(CAM_PRESETS[shot.cam_from || shot.cam || 'wide'] || CAM_PRESETS.wide), ...(shot.cam_start || {}) };
+    const c1 = { ...(CAM_PRESETS[shot.cam_to || shot.cam || 'wide'] || CAM_PRESETS.wide), ...(shot.cam_end || {}) };
+    const camX = lerp(c0.x, c1.x, u);
+    const camY = lerp(c0.y, c1.y, u);
+    const zoom = lerp(c0.zoom, c1.zoom, u);
+    const roll = lerp(c0.roll, c1.roll, u);
+    let shakeX = 0, shakeY = 0;
+    if (shot.shake_at != null && t >= shot.shake_at && t < shot.shake_at + 0.45) {
+      const decay = 1 - (t - shot.shake_at) / 0.45;
+      shakeX = Math.sin(t * 72) * 18 * decay;
+      shakeY = Math.cos(t * 64) * 14 * decay;
+    }
+    const bgBlur = shot.dof === true || (shot.dof !== false && (c0.bgBlur || c1.bgBlur));
+    const fgBlur = (shot.cam_to === 'rack_focus' && u > 0.45);
+    applyParallaxCamera(camX, camY, zoom, roll, shakeX, shakeY, bgBlur, fgBlur);
+
+    // 3. Animate characters with smoothed viseme lip-sync + timeline action keyframes
+    const mouth = getSmoothedMouth(t);
+    for (const [id, item] of Object.entries(curChars)) {
+      const c = item.cfg;
+      const st = {
+        x: c.move_to_x != null ? lerp(c.x, c.move_to_x, u) : c.x,
+        y: c.move_to_y != null ? lerp(c.y, c.move_to_y, u) : c.y,
+        flip: c.flip,
+        scale: c.scale,
+        pose: c.pose || 'idle',
+        expr: c.expr || 'calm',
+        lookX: c.lookX ?? 0,
+        lookY: c.lookY ?? 0,
+        wind: shot.wind ?? 1.0,
+        mouthOpen: c.speaking ? mouth : 0,
+      };
+      // Apply timed pose/expression switches locked to voice_timeline keywords!
+      for (const kf of (c.keyframes || [])) {
+        if (t >= kf.t) {
+          if (kf.pose) st.pose = kf.pose;
+          if (kf.expr) st.expr = kf.expr;
+          if (kf.headPitch != null) st.headPitch = kf.headPitch;
+          if (kf.action_start != null && t >= kf.action_start) {
+            st.actionPhase = clamp01((t - kf.action_start) / (kf.action_dur || 0.75));
+          }
+        }
+      }
+      item.rig.render(t, st);
+    }
+
+    // 4. Animate diegetic focal props synced 1-1 to voice keywords
+    for (const p of curProps) {
+      p.inst.update(t, p.cfg.t_show ?? shot.t0, p.cfg.t_hide ?? shot.t1);
+    }
+
+    // 5. Cinema Dip-to-Black chapter fades (smooth, zero flash spam!)
+    const curtain = document.getElementById('cinema-curtain');
+    let fade = 0;
+    if (shot.fade_in && localT < 0.45) fade = Math.max(fade, 1 - localT / 0.45);
+    if (shot.fade_out && (shot.t1 - t) < 0.45) fade = Math.max(fade, 1 - (shot.t1 - t) / 0.45);
+    curtain.style.opacity = clamp01(fade).toFixed(3);
+  },
+};
+</script>
+</body>
+</html>
