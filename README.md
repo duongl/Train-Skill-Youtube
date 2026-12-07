@@ -2,14 +2,13 @@
 
 Kho lưu trữ bộ **Antigravity Skills** và **Kho Giọng Nói (`voice/`)** phục vụ sản xuất video kể chuyện & hoạt hình YouTube / Shorts / Reels hoàn toàn tự động bằng code (Three.js, Canvas/SVG, OmniVoice GPU, Edge-TTS, FFmpeg).
 
-## Danh Sách Skills (`.agents/skills/`)
+## Danh Sách Skills (`.agents/skills/`) & Tài Liệu Phân Tích
 
-| Skill | Mô tả |
-|---|---|
-| `papercraft` | Dựng phim hoạt hình 3D **Origami & Pop-up Book** bằng Three.js thuần (vân giấy thật, đổ bóng mềm, ống kính macro tilt-shift, tiếng gấp giấy lập thể ấm, render GPU 1080p@30fps). |
-| `phim-ke-chuyen-2d-vector` | Kể chuyện hoạt hình 2D Flat-Vector phong cách HCN Studio / OverSimplified (thần thoại, cổ tích, truyền thuyết đô thị, ma cương thi, vụ án có thật) với biểu cảm, sương mù nhiều lớp, VFX & giọng kể tách stem. |
-| `kich-ban-pov` | Viết kịch bản phim ngắn 3D góc nhìn thứ nhất (POV) kinh dị / sinh tồn tương tác cho khán giả bình chọn. |
-| `lam-video-pov` | Dựng và render phim 3D POV bằng Three.js (toon shading, viền đen, fisheye POV, 16 bối cảnh Việt Nam, master `-14 LUFS`). |
+| Tên ngắn | Skill (`.agents/skills/`) | Tài liệu phân tích | Mô tả |
+|---|---|---|---|
+| **2D-Story** | `phim-ke-chuyen-2d-vector` | [2D-Story.md](./2D-Story.md) | Kể chuyện hoạt hình 2D Flat-Vector phong cách HCN Studio / OverSimplified (cổ tích Việt Nam, lịch sử Việt Nam, thần thoại, truyền thuyết đô thị, ma cương thi, vụ án có thật). |
+| **PAPERCRAFT** | `papercraft` | [PAPERCRAFT.md](./PAPERCRAFT.md) | Dựng phim hoạt hình 3D **Origami & Pop-up Book** bằng Three.js thuần (vân giấy thật, đổ bóng mềm, macro tilt-shift, tiếng gấp giấy lập thể ấm, render GPU 1080p@30fps). |
+| **POV** | `kich-ban-pov` + `lam-video-pov` | [POV.md](./POV.md) | Viết kịch bản & dựng phim ngắn 3D góc nhìn thứ nhất (POV) kinh dị / sinh tồn tương tác bằng Three.js (toon shading, fisheye POV, 16 bối cảnh Việt Nam). |
 
 ## Kho Giọng Nói (`voice/`)
 
