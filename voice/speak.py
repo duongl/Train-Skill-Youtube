@@ -1,0 +1,315 @@
+"""Universal Voice Library & Dynamic Pacing Runner for Train Skill Youtube.
+Call ANY registered voice character in voice/ by ID across all skills.
+Supports per-line adaptive storytelling tones (`normal`, `banter`, `joke`, `punchline`, `serious`, `suspense`, `chapter_title`)
+that automatically adjust speaking speed + comedic/dramatic pause_before & pause_after!
+
+Examples:
+  python voice/speak.py --list
+  python voice/speak.py --show-persona vui-ve
+  python voice/speak.py --voice vui-ve --tone punchline --text "Thì hóa ra là cả nhà tưởng mình chết nên đem đi chôn từ chiều rồi!" --out test.wav
+  python voice/speak.py --voice vui-ve --script script.json --out-dir _work_tmp/my-film
+"""
+import argparse
+import asyncio
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+WORKSPACE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+VOICE_ROOT = os.path.join(WORKSPACE_ROOT, "voice")
+OMNIVOICE_PYTHON = os.path.join(WORKSPACE_ROOT, "tools", "OmniVoice", ".venv", "Scripts", "python.exe")
+
+DEFAULT_EQ = (
+    "highpass=f=75,equalizer=f=145:t=q:w=1.1:g=2.2,equalizer=f=3400:t=q:w=1.4:g=1.8,"
+    "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110,loudnorm=I=-15:TP=-1.5:LRA=4"
+)
+
+DEFAULT_TONES = {
+    "normal":        {"speed": 1.00, "edge_rate": "+6%",  "pause_before": 0.00, "pause_after": 0.45},
+    "banter":        {"speed": 1.04, "edge_rate": "+10%", "pause_before": 0.00, "pause_after": 0.30},
+    "joke":          {"speed": 1.03, "edge_rate": "+9%",  "pause_before": 0.08, "pause_after": 0.25},
+    "punchline":     {"speed": 0.98, "edge_rate": "+5%",  "pause_before": 0.22, "pause_after": 0.72},
+    "serious":       {"speed": 0.94, "edge_rate": "+3%",  "pause_before": 0.15, "pause_after": 0.80},
+    "suspense":      {"speed": 0.92, "edge_rate": "+1%",  "pause_before": 0.22, "pause_after": 0.95},
+    "chapter_title": {"speed": 0.96, "edge_rate": "+4%",  "pause_before": 0.95, "pause_after": 0.55},
+}
+
+
+def load_registry():
+    voices = {}
+    for entry in sorted(os.listdir(VOICE_ROOT)):
+        p = os.path.join(VOICE_ROOT, entry, "profile.json")
+        if os.path.isfile(p):
+            with open(p, "r", encoding="utf-8") as f:
+                prof = json.load(f)
+            prof["_dir"] = os.path.join(VOICE_ROOT, entry)
+            voices[prof["id"]] = prof
+    return voices
+
+
+def tone_cfg(prof, tone_name):
+    presets = {**DEFAULT_TONES, **prof.get("tone_presets", {})}
+    return presets.get(tone_name or "normal", presets["normal"])
+
+
+def get_duration(path):
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", path],
+        capture_output=True, text=True, check=True,
+    )
+    return float(r.stdout.strip())
+
+
+def apply_broadcast_eq(in_wav, out_wav, eq_filter=DEFAULT_EQ):
+    subprocess.run(
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", in_wav,
+         "-af", eq_filter, "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", out_wav],
+        check=True,
+    )
+
+
+async def _edge_synth_one(text, edge_voice, rate, out_mp3):
+    import edge_tts
+    for attempt in range(4):
+        try:
+            comm = edge_tts.Communicate(text, voice=edge_voice, rate=rate)
+            await comm.save(out_mp3)
+            return
+        except Exception:
+            if attempt == 3:
+                raise
+            await asyncio.sleep(1.2 * (attempt + 1))
+
+
+def synth_edge(lines, prof, tmp_dir):
+    edge_voice = prof.get("edge_voice") or prof.get("fallback_edge_voice", "vi-VN-NamMinhNeural")
+    base_rate = prof.get("edge_rate") or prof.get("fallback_edge_rate", "+6%")
+
+    async def run_all():
+        sem = asyncio.Semaphore(2)
+        async def job(idx, ln):
+            async with sem:
+                tcfg = tone_cfg(prof, ln.get("tone", "normal"))
+                rate = ln.get("edge_rate") or tcfg.get("edge_rate", base_rate)
+                mp3 = os.path.join(tmp_dir, f"line_{idx:03d}.mp3")
+                wav = os.path.join(tmp_dir, f"line_{idx:03d}.wav")
+                await _edge_synth_one(ln["text"], edge_voice, rate, mp3)
+                subprocess.run(
+                    ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mp3,
+                     "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", wav],
+                    check=True,
+                )
+                return wav
+        return await asyncio.gather(*[job(i, ln) for i, ln in enumerate(lines)])
+
+    return asyncio.run(run_all())
+
+
+def synth_omnivoice(lines, prof, tmp_dir):
+    """Run zero-shot voice cloning via OmniVoice GPU venv with per-line tone speed control."""
+    if not os.path.isfile(OMNIVOICE_PYTHON):
+        print(f"[WARN] OmniVoice venv not found at {OMNIVOICE_PYTHON}; falling back to Edge-TTS.", file=sys.stderr)
+        return synth_edge(lines, prof, tmp_dir)
+
+    vdir = prof["_dir"]
+    pt_path = os.path.join(vdir, prof.get("voice_prompt_pt", "voice_prompt.pt"))
+    ref_wav = os.path.join(vdir, prof.get("ref_audio", "ref_clean.wav"))
+    ref_text = prof.get("ref_text", "")
+    params = prof.get("omnivoice_params", {})
+    base_speed = float(params.get("speed", 1.0))
+    num_step = int(params.get("num_step", 32))
+    guidance = float(params.get("guidance_scale", 2.0))
+
+    enriched = []
+    for ln in lines:
+        tcfg = tone_cfg(prof, ln.get("tone", "normal"))
+        spd = float(ln.get("speed", tcfg.get("speed", base_speed)))
+        enriched.append({"text": ln["text"], "speed": spd})
+
+    job_json = os.path.join(tmp_dir, "omni_job.json")
+    with open(job_json, "w", encoding="utf-8") as f:
+        json.dump({
+            "lines": enriched,
+            "pt_path": pt_path,
+            "ref_wav": ref_wav,
+            "ref_text": ref_text,
+            "num_step": num_step,
+            "guidance_scale": guidance,
+            "tmp_dir": tmp_dir,
+        }, f, ensure_ascii=False)
+
+    worker_code = r"""
+import json, os, sys, torch, soundfile as sf
+from omnivoice import OmniVoice, VoiceClonePrompt
+
+with open(sys.argv[1], "r", encoding="utf-8") as f:
+    job = json.load(f)
+
+device = "cuda:0" if torch.cuda.is_available() else "cpu"
+dtype = torch.float16 if torch.cuda.is_available() else torch.float32
+model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype, use_kernels=False)
+
+pt_path = job["pt_path"]
+if os.path.isfile(pt_path):
+    prompt = VoiceClonePrompt.load(pt_path)
+else:
+    prompt = model.create_voice_clone_prompt(ref_audio=job["ref_wav"], ref_text=job["ref_text"])
+    prompt.save(pt_path)
+
+for i, ln in enumerate(job["lines"]):
+    audio = model.generate(
+        text=ln["text"],
+        voice_clone_prompt=prompt,
+        speed=ln["speed"],
+        num_step=job["num_step"],
+        guidance_scale=job["guidance_scale"],
+    )
+    out_wav = os.path.join(job["tmp_dir"], f"line_{i:03d}.wav")
+    sf.write(out_wav, audio[0], 24000)
+"""
+    worker_py = os.path.join(tmp_dir, "omni_worker.py")
+    with open(worker_py, "w", encoding="utf-8") as f:
+        f.write(worker_code)
+
+    subprocess.run([OMNIVOICE_PYTHON, worker_py, job_json], check=True)
+    return [os.path.join(tmp_dir, f"line_{i:03d}.wav") for i in range(len(lines))]
+
+
+def make_silence(path, sec):
+    subprocess.run(
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+         "-f", "lavfi", "-i", "anullsrc=r=48000:cl=mono", "-t", f"{sec:.3f}",
+         "-c:a", "pcm_s16le", path],
+        check=True,
+    )
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Workspace Voice Library & Dynamic Pacing Synthesizer")
+    ap.add_argument("--list", action="store_true", help="List all registered voices")
+    ap.add_argument("--show-persona", metavar="VOICE_ID", help="Print storytelling persona & comedic timing guide")
+    ap.add_argument("--voice", default="nam-minh-mac-dinh", help="Voice character ID from voice/")
+    ap.add_argument("--tone", default="normal", help="Tone preset for --text mode (normal|banter|joke|punchline|serious|suspense|chapter_title)")
+    ap.add_argument("--engine", choices=["auto", "omnivoice", "edge-tts"], default="auto")
+    ap.add_argument("--text", help="Single line of Vietnamese text to synthesize")
+    ap.add_argument("--out", help="Output WAV file path (when using --text)")
+    ap.add_argument("--script", help="Path to script.json containing list of {id, text, tone, pause_before, pause_after}")
+    ap.add_argument("--out-dir", help="Output directory for voice_only.wav + voice_timeline.json (when using --script)")
+    ap.add_argument("--no-eq", action="store_true", help="Skip broadcast EQ post-processing")
+    args = ap.parse_args()
+
+    reg = load_registry()
+    if args.list:
+        print("Available voices in voice/:")
+        for vid, prof in reg.items():
+            pt_ok = os.path.isfile(os.path.join(prof["_dir"], prof.get("voice_prompt_pt", "voice_prompt.pt")))
+            persona_ok = os.path.isfile(os.path.join(prof["_dir"], prof.get("persona_file", "persona.md")))
+            print(f"  - {vid:20s} | engine={prof.get('engine'):10s} | pt={'YES' if pt_ok else 'NO ':3s} | persona={'YES' if persona_ok else 'NO ':3s} | {prof.get('display_name')}")
+        return
+
+    if args.show_persona:
+        if args.show_persona not in reg:
+            raise SystemExit(f"Voice '{args.show_persona}' not found! Available: {', '.join(reg.keys())}")
+        pfile = os.path.join(reg[args.show_persona]["_dir"], reg[args.show_persona].get("persona_file", "persona.md"))
+        if not os.path.isfile(pfile):
+            raise SystemExit(f"No persona.md found at {pfile}")
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(open(pfile, "r", encoding="utf-8").read())
+        return
+
+    if args.voice not in reg:
+        raise SystemExit(f"Voice '{args.voice}' not found! Available: {', '.join(reg.keys())}")
+
+    prof = reg[args.voice]
+    engine = prof.get("engine", "edge-tts") if args.engine == "auto" else args.engine
+    eq_filter = prof.get("broadcast_eq", DEFAULT_EQ)
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        if args.text:
+            if not args.out:
+                raise SystemExit("--out is required when using --text")
+            lines = [{"id": "L001", "text": args.text, "tone": args.tone}]
+            raw_files = synth_omnivoice(lines, prof, tmp_dir) if engine == "omnivoice" else synth_edge(lines, prof, tmp_dir)
+            os.makedirs(os.path.dirname(os.path.abspath(args.out)), exist_ok=True)
+            if args.no_eq:
+                subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", raw_files[0],
+                                "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", args.out], check=True)
+            else:
+                apply_broadcast_eq(raw_files[0], args.out, eq_filter)
+            print(f"Synthesized ({args.voice} [{args.tone}] via {engine}): {args.out} ({get_duration(args.out):.2f}s)")
+            return
+
+        if args.script:
+            if not args.out_dir:
+                raise SystemExit("--out-dir is required when using --script")
+            os.makedirs(args.out_dir, exist_ok=True)
+            with open(args.script, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            lines = data["lines"] if isinstance(data, dict) and "lines" in data else data
+            raw_files = synth_omnivoice(lines, prof, tmp_dir) if engine == "omnivoice" else synth_edge(lines, prof, tmp_dir)
+
+            concat_list = []
+            timeline = []
+            cursor = 0.0
+            for i, (ln, wav) in enumerate(zip(lines, raw_files)):
+                tone = ln.get("tone", "normal")
+                tcfg = tone_cfg(prof, tone)
+                p_before = float(ln["pause_before"]) if "pause_before" in ln else float(tcfg.get("pause_before", 0.0))
+                p_after = float(ln["pause_after"]) if "pause_after" in ln else float(tcfg.get("pause_after", 0.45))
+
+                if i > 0 and p_before > 0:
+                    sil_b = os.path.join(tmp_dir, f"sil_b_{i:03d}.wav")
+                    make_silence(sil_b, p_before)
+                    concat_list.append(sil_b)
+                    cursor += p_before
+
+                norm_wav = os.path.join(tmp_dir, f"norm_{i:03d}.wav")
+                subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", wav,
+                                "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", norm_wav], check=True)
+                dur = get_duration(norm_wav)
+                timeline.append({
+                    "id": ln.get("id", f"L{i+1:03d}"),
+                    "tone": tone,
+                    "start": round(cursor, 3),
+                    "end": round(cursor + dur, 3),
+                    "duration": round(dur, 3),
+                    "text": ln["text"],
+                })
+                concat_list.append(norm_wav)
+                cursor += dur
+
+                if p_after > 0:
+                    sil_a = os.path.join(tmp_dir, f"sil_a_{i:03d}.wav")
+                    make_silence(sil_a, p_after)
+                    concat_list.append(sil_a)
+                    cursor += p_after
+
+            list_txt = os.path.join(tmp_dir, "concat.txt")
+            with open(list_txt, "w", encoding="utf-8") as f:
+                for p in concat_list:
+                    f.write(f"file '{p.replace(chr(92), '/')}'\n")
+
+            merged_raw = os.path.join(tmp_dir, "merged_raw.wav")
+            subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                            "-f", "concat", "-safe", "0", "-i", list_txt, "-c", "copy", merged_raw], check=True)
+
+            out_wav = os.path.join(args.out_dir, "voice_only.wav")
+            if args.no_eq:
+                subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", merged_raw,
+                                "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", out_wav], check=True)
+            else:
+                apply_broadcast_eq(merged_raw, out_wav, eq_filter)
+
+            tl_path = os.path.join(args.out_dir, "voice_timeline.json")
+            with open(tl_path, "w", encoding="utf-8") as f:
+                json.dump({"voice": args.voice, "engine": engine, "total_duration": round(get_duration(out_wav), 3), "lines": timeline}, f, ensure_ascii=False, indent=2)
+            print(f"Generated voice_only.wav ({get_duration(out_wav):.2f}s) + voice_timeline.json in {args.out_dir}")
+            return
+
+    ap.print_help()
+
+
+if __name__ == "__main__":
+    main()

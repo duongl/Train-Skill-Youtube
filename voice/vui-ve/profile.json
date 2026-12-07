@@ -1,0 +1,43 @@
+{
+  "id": "vui-ve",
+  "display_name": "Vui Vẻ (Kênh YouTube Vui Vẻ)",
+  "aliases": ["vui ve", "vuive", "kenh vui ve", "kênh vui vẻ"],
+  "language": "vi",
+  "gender": "male",
+  "style": "Kể chuyện hài hước, nhịp nhanh vừa, lôi cuốn, dí dỏm, chuyển tông linh hoạt giữa pha trò và nghiêm túc",
+  "persona_file": "persona.md",
+  "source_url": "https://youtu.be/h2pzvHk6NQg",
+  "source_title": "Những tập tục kì quái nổi tiếng nhất thế giới trong 16 phút",
+  "engine": "omnivoice",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "fallback_edge_rate": "+10%",
+  "ref_audio": "ref_clean.wav",
+  "ref_text_file": "ref_text.txt",
+  "ref_text": "Tìm phong tục Việt Nam thì tôi cũng chưa biết tìm ở đâu lắm, nhưng mà tôi lại vớ được một đống phong tục bên nước ngoài. Mà có nhiều cái dị phết, có quả kiểu lắp chuông quan tài.",
+  "ref_window_sec": [8.15, 16.58],
+  "ref_duration_sec": 8.43,
+  "alt_ref_audio": "ref_alt.wav",
+  "alt_ref_text": "Thì hôm nay chúng ta sẽ cùng tìm hiểu những phong tục kỳ quái trên thế giới. Và như mọi khi nếu mà có thông tin nào chưa chính xác thì anh em cứ comment bên dưới đính chính giúp tôi.",
+  "acoustics": {
+    "median_f0_hz": 182.4,
+    "estimated_wpm": 278.8,
+    "sample_rate": 24000
+  },
+  "omnivoice_params": {
+    "language": "vi",
+    "num_step": 32,
+    "guidance_scale": 2.0,
+    "speed": 1.02
+  },
+  "tone_presets": {
+    "normal":        { "speed": 1.00, "edge_rate": "+8%",  "pause_before": 0.00, "pause_after": 0.42 },
+    "banter":        { "speed": 1.05, "edge_rate": "+12%", "pause_before": 0.00, "pause_after": 0.30 },
+    "joke":          { "speed": 1.04, "edge_rate": "+11%", "pause_before": 0.08, "pause_after": 0.25 },
+    "punchline":     { "speed": 0.98, "edge_rate": "+6%",  "pause_before": 0.22, "pause_after": 0.72 },
+    "serious":       { "speed": 0.94, "edge_rate": "+3%",  "pause_before": 0.15, "pause_after": 0.78 },
+    "suspense":      { "speed": 0.92, "edge_rate": "+1%",  "pause_before": 0.22, "pause_after": 0.95 },
+    "chapter_title": { "speed": 0.96, "edge_rate": "+4%",  "pause_before": 0.95, "pause_after": 0.55 }
+  }
+}

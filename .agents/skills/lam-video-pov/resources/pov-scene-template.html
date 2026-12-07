@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>3D POV Horror Studio — Three.js Engine Template</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #000; font-family: 'Segoe UI', Arial, sans-serif; }
+    #viewport { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#three { width: 100%; height: 100%; display: block; }
+
+    /* Subtle dark vignette for claustrophobic POV feel */
+    #vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 52%, rgba(0,0,0,0.68) 100%);
+    }
+
+    /* Top-left HUD (Clock + Battery + Location Pill) */
+    #hud-top-left {
+      position: absolute; top: 3.2%; left: 2.6%; color: #fff; pointer-events: none;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+    }
+    #hud-status { font-size: 16px; font-weight: 700; letter-spacing: 0.4px; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+    #hud-location {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(10, 12, 16, 0.78); border: 1px solid rgba(255,255,255,0.14);
+      padding: 6px 12px; border-radius: 6px; font-size: 15px; font-weight: 800; letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .red-dot { width: 9px; height: 9px; border-radius: 50%; background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+
+    /* Opening title card (Part 1 first 3s) */
+    #intro-meta {
+      margin-top: 10px; display: none;
+    }
+    #intro-meta .series-title { font-size: 24px; font-weight: 900; text-transform: uppercase; }
+    #intro-meta .series-sub { font-size: 15px; color: #e2e8f0; margin-top: 2px; }
+
+    /* Chosen badge for Part >= 2 */
+    #chosen-banner {
+      position: absolute; top: 4%; left: 50%; transform: translateX(-50%);
+      display: none; text-align: center; pointer-events: none;
+    }
+    #chosen-banner .pill {
+      background: #2f9e44; border: 2px solid #fff; border-radius: 8px;
+      padding: 8px 22px; color: #fff; font-weight: 900; font-size: 22px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.65);
+    }
+    #chosen-banner .small-label { font-size: 12px; opacity: 0.92; display: block; margin-bottom: 2px; letter-spacing: 1px; }
+
+    /* Bottom center subtitles */
+    #subtitle {
+      position: absolute; left: 50%; bottom: 7.5%; transform: translateX(-50%);
+      max-width: 82%; text-align: center; pointer-events: none;
+      font-size: 36px; font-weight: 900; font-style: italic; line-height: 1.25;
+      color: #ffffff;
+      -webkit-text-stroke: 2.2px #000;
+      text-shadow: 0 4px 0 #000, 0 0 14px rgba(0,0,0,0.95);
+      display: none;
+    }
+
+    /* Interactive Ending Choice Overlay */
+    #choice-overlay {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+      background: rgba(5, 7, 12, 0.72); backdrop-filter: blur(8px);
+    }
+    #choice-title {
+      color: #facc15; font-size: 28px; font-weight: 900; letter-spacing: 1.2px;
+      text-transform: uppercase; text-shadow: 0 3px 10px rgba(0,0,0,0.9);
+    }
+    .choice-btn {
+      width: 460px; max-width: 84vw; padding: 16px 26px; border-radius: 12px;
+      border: 2.5px solid #fff; color: #fff; font-size: 24px; font-weight: 900;
+      text-align: center; text-transform: uppercase; box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    }
+    .choice-green { background: linear-gradient(180deg, #43b655, #2b8a3e); }
+    .choice-red { background: linear-gradient(180deg, #dc4444, #a61e1e); }
+    #choice-countdown {
+      margin-top: 6px; width: 42px; height: 42px; border-radius: 50%;
+      border: 3px solid #facc15; color: #facc15; font-size: 20px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    /* Part >= 2 Poll Result Overlay (0s - 6s) */
+    #poll-overlay {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      align-items: center; justify-content: center; gap: 14px;
+      background: rgba(5, 7, 12, 0.76); backdrop-filter: blur(8px); color: #fff;
+    }
+    #poll-winner-badge {
+      background: #cc3b3b; border: 2px solid #fff; border-radius: 8px;
+      padding: 8px 24px; font-size: 24px; font-weight: 900; text-transform: uppercase;
+    }
+    .poll-row { width: 520px; max-width: 84vw; display: flex; align-items: center; gap: 14px; font-weight: 800; font-size: 17px; }
+    .poll-label { width: 190px; text-align: right; text-transform: uppercase; }
+    .poll-track { flex: 1; height: 18px; background: rgba(255,255,255,0.16); border-radius: 999px; overflow: hidden; }
+    .poll-fill-green { height: 100%; background: #4ade80; }
+    .poll-fill-red { height: 100%; background: #f87171; }
+    .poll-pct { width: 56px; text-align: left; }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <canvas id="three"></canvas>
+    <div id="vignette"></div>
+
+    <div id="hud-top-left">
+      <div id="hud-status"><span id="hud-time">22:10</span><span id="hud-bat">🔋 41%</span></div>
+      <div id="hud-location"><span class="red-dot"></span><span id="hud-loc-text">TẦNG 1 • PHÒNG KHÁCH</span></div>
+      <div id="intro-meta">
+        <div class="series-title" id="intro-title">BỐ VỀ SỚM • 22:10</div>
+        <div class="series-sub" id="intro-place">Nhà ống trong ngõ, Hà Nội</div>
+        <div class="series-sub" id="intro-char">Đức, 16 tuổi</div>
+      </div>
+    </div>
+
+    <div id="chosen-banner">
+      <div class="pill"><span class="small-label">BẠN ĐÃ CHỌN</span><span id="chosen-text">KÉO EM LÊN GÁC</span></div>
+    </div>
+
+    <div id="subtitle"></div>
+
+    <div id="poll-overlay">
+      <div style="font-size: 20px; font-weight: 800; opacity: 0.9;">Phần 2 đi theo</div>
+      <div id="poll-winner-badge">KÉO EM LÊN GÁC</div>
+      <div class="poll-row">
+        <div class="poll-label" id="poll-a-label">MỞ CỬA CHO BỐ</div>
+        <div class="poll-track"><div class="poll-fill-green" id="poll-a-bar" style="width: 32%"></div></div>
+        <div class="poll-pct" id="poll-a-pct">32%</div>
+      </div>
+      <div class="poll-row">
+        <div class="poll-label" id="poll-b-label">KÉO EM LÊN GÁC</div>
+        <div class="poll-track"><div class="poll-fill-red" id="poll-b-bar" style="width: 68%"></div></div>
+        <div class="poll-pct" id="poll-b-pct">68%</div>
+      </div>
+    </div>
+
+    <div id="choice-overlay">
+      <div id="choice-title">PHẦN 1 • BẠN CHỌN GÌ?</div>
+      <div class="choice-btn choice-green" id="choice-a">MỞ CỬA CHO BỐ</div>
+      <div class="choice-btn choice-red" id="choice-b">KÉO EM LÊN GÁC</div>
+      <div id="choice-countdown">3</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'https://unpkg.com/three@0.169.0/build/three.module.js';
+
+    // === 1. RENDERER & FISHEYE POV CAMERA ===
+    const canvas = document.getElementById('three');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+    renderer.setPixelRatio(1);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b0d14);
+    scene.fog = new THREE.FogExp2(0x090b10, 0.085);
+
+    const camera = new THREE.PerspectiveCamera(86, window.innerWidth / window.innerHeight, 0.05, 60);
+    camera.position.set(0, 1.55, 2.2);
+    scene.add(camera);
+
+    // === 2. TOON GRADIENT + INVERTED-HULL BLACK OUTLINE HELPER ===
+    function makeToonGradient() {
+      const data = new Uint8Array([45, 115, 190, 255]);
+      const tex = new THREE.DataTexture(data, 4, 1, THREE.RedFormat);
+      tex.minFilter = THREE.NearestFilter;
+      tex.magFilter = THREE.NearestFilter;
+      tex.generateMipmaps = false;
+      tex.needsUpdate = true;
+      return tex;
+    }
+    const TOON_GRADIENT = makeToonGradient();
+
+    function toonMat(color, emissive = 0x000000) {
+      return new THREE.MeshToonMaterial({ color, emissive, gradientMap: TOON_GRADIENT });
+    }
+
+    function createOutlinedMesh(geometry, color, outlineScale = 1.045, emissive = 0x000000) {
+      const group = new THREE.Group();
+      const mesh = new THREE.Mesh(geometry, toonMat(color, emissive));
+      mesh.castShadow = true;
+      mesh.receiveShadow = true;
+      group.add(mesh);
+
+      const outline = new THREE.Mesh(
+        geometry,
+        new THREE.MeshBasicMaterial({ color: 0x060606, side: THREE.BackSide })
+      );
+      outline.scale.setScalar(outlineScale);
+      group.add(outline);
+      return group;
+    }
+
+    // === 3. POV HANDS RIG (NAVY SLEEVES + RED CUFFS + FLASHLIGHT + SMARTPHONE) ===
+    const povRig = new THREE.Group();
+    camera.add(povRig);
+
+    function buildArm(side) {
+      const arm = new THREE.Group();
+      const sleeve = createOutlinedMesh(new THREE.CylinderGeometry(0.055, 0.068, 0.42, 12), 0x162647);
+      sleeve.rotation.x = Math.PI / 2;
+      arm.add(sleeve);
+
+      const cuff = createOutlinedMesh(new THREE.CylinderGeometry(0.058, 0.058, 0.06, 12), 0xb81d24);
+      cuff.rotation.x = Math.PI / 2;
+      cuff.position.z = -0.22;
+      arm.add(cuff);
+
+      const hand = createOutlinedMesh(new THREE.SphereGeometry(0.062, 12, 10), 0xe5b899);
+      hand.position.z = -0.27;
+      arm.add(hand);
+
+      arm.position.set(side * 0.34, -0.30, -0.26);
+      return arm;
+    }
+
+    const leftArm = buildArm(-1);
+    const rightArm = buildArm(1);
+    povRig.add(leftArm, rightArm);
+
+    // Flashlight in left hand (calibrated so it won't blow out character faces)
+    const flashlightBody = createOutlinedMesh(new THREE.CylinderGeometry(0.028, 0.022, 0.16, 10), 0x333b48);
+    flashlightBody.rotation.x = Math.PI / 2;
+    flashlightBody.position.set(0, 0.02, -0.32);
+    leftArm.add(flashlightBody);
+
+    const flashlight = new THREE.SpotLight(0xfff4d6, 2.1, 14, 0.38, 0.38, 1.7);
+    flashlight.position.set(-0.28, -0.18, -0.45);
+    flashlight.target.position.set(0, -0.05, -4.0);
+    flashlight.castShadow = true;
+    camera.add(flashlight, flashlight.target);
+
+    // Smartphone in right hand with dynamic CanvasTexture
+    const phoneCanvas = document.createElement('canvas');
+    phoneCanvas.width = 256;
+    phoneCanvas.height = 512;
+    const phoneCtx = phoneCanvas.getContext('2d');
+    const phoneTex = new THREE.CanvasTexture(phoneCanvas);
+
+    function drawPhoneScreen(clockText, sender = 'Bố', message = 'Tắc ở Pháp Vân con à, 11h bố mới về') {
+      phoneCtx.fillStyle = '#0f172a';
+      phoneCtx.fillRect(0, 0, 256, 512);
+      phoneCtx.fillStyle = '#ffffff';
+      phoneCtx.font = 'bold 46px Arial';
+      phoneCtx.textAlign = 'center';
+      phoneCtx.fillText(clockText, 128, 92);
+
+      if (message) {
+        phoneCtx.fillStyle = '#1e293b';
+        phoneCtx.fillRect(18, 150, 220, 150);
+        phoneCtx.fillStyle = '#93c5fd';
+        phoneCtx.font = 'bold 24px Arial';
+        phoneCtx.textAlign = 'left';
+        phoneCtx.fillText(sender, 30, 184);
+        phoneCtx.fillStyle = '#f8fafc';
+        phoneCtx.font = '20px Arial';
+        const words = message.split(' ');
+        let line = '', y = 218;
+        for (const w of words) {
+          if ((line + w).length > 18) { phoneCtx.fillText(line, 30, y); line = w + ' '; y += 26; }
+          else { line += w + ' '; }
+        }
+        phoneCtx.fillText(line, 30, y);
+      }
+      phoneTex.needsUpdate = true;
+    }
+    drawPhoneScreen('22:10');
+
+    const phoneMesh = createOutlinedMesh(new THREE.BoxGeometry(0.11, 0.21, 0.012), 0x111827, 1.06);
+    const screenPlane = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.098, 0.194),
+      new THREE.MeshBasicMaterial({ map: phoneTex })
+    );
+    screenPlane.position.z = 0.007;
+    phoneMesh.add(screenPlane);
+    phoneMesh.position.set(-0.02, 0.10, -0.29);
+    phoneMesh.rotation.y = -0.22;
+    rightArm.add(phoneMesh);
+
+    // === 4. SAMPLE VIETNAMESE LIVING ROOM (`nha_t1`) + IMPOSTOR CHARACTER ===
+    scene.add(new THREE.AmbientLight(0x283044, 0.65));
+
+    // Checkered Vietnamese tile floor
+    const tileCanvas = document.createElement('canvas');
+    tileCanvas.width = 128; tileCanvas.height = 128;
+    const tctx = tileCanvas.getContext('2d');
+    tctx.fillStyle = '#6c7380'; tctx.fillRect(0, 0, 128, 128);
+    tctx.fillStyle = '#9aa3b2'; tctx.fillRect(0, 0, 64, 64); tctx.fillRect(64, 64, 64, 64);
+    const tileTex = new THREE.CanvasTexture(tileCanvas);
+    tileTex.wrapS = tileTex.wrapT = THREE.RepeatWrapping;
+    tileTex.repeat.set(6, 10);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.2, 7.0),
+      new THREE.MeshToonMaterial({ map: tileTex, gradientMap: TOON_GRADIENT })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    // Walls & Rolling Shutter
+    const wallMat = toonMat(0x3a3629);
+    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(7, 3), wallMat);
+    leftWall.position.set(-2.1, 1.5, 0); leftWall.rotation.y = Math.PI / 2; scene.add(leftWall);
+    const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(7, 3), wallMat);
+    rightWall.position.set(2.1, 1.5, 0); rightWall.rotation.y = -Math.PI / 2; scene.add(rightWall);
+
+    const shutter = createOutlinedMesh(new THREE.BoxGeometry(3.8, 2.2, 0.08), 0x3b4252, 1.015);
+    shutter.position.set(0, 1.85, -3.2);
+    scene.add(shutter);
+
+    // Impostor character sitting under the half-open rolling shutter
+    function buildCharacter(shirtColor, monsterEyes = false) {
+      const char = new THREE.Group();
+      const torso = createOutlinedMesh(new THREE.CapsuleGeometry(0.18, 0.36, 8, 12), shirtColor);
+      torso.position.y = 0.45;
+      char.add(torso);
+
+      const head = createOutlinedMesh(new THREE.SphereGeometry(0.21, 16, 14), 0xe8be9e);
+      head.position.y = 0.96;
+      char.add(head);
+
+      const hair = createOutlinedMesh(new THREE.SphereGeometry(0.22, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), 0x111111);
+      hair.position.y = 0.98;
+      char.add(hair);
+
+      [-0.07, 0.07].forEach((ex) => {
+        const eyeWhite = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 10), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+        eyeWhite.scale.set(0.85, 1.15, 0.45);
+        eyeWhite.position.set(ex, 0.97, 0.185);
+        char.add(eyeWhite);
+
+        const pupil = new THREE.Mesh(
+          new THREE.SphereGeometry(0.022, 8, 8),
+          new THREE.MeshBasicMaterial({ color: monsterEyes ? 0xc084fc : 0x0a0a0a })
+        );
+        pupil.position.set(ex, 0.97, 0.205);
+        char.add(pupil);
+      });
+      return char;
+    }
+
+    const impostor = buildCharacter(0x2f9e44, true);
+    impostor.position.set(0, 0.0, -2.9);
+    scene.add(impostor);
+
+    // === 5. DETERMINISTIC RENDER HOOK FOR 30FPS HEADLESS CAPTURE ===
+    const CONFIG = window.EPISODE_CONFIG || {
+      choiceStart: 12.0,
+      totalDuration: 16.0,
+      partNumber: 1,
+      choiceA: 'MỞ CỬA CHO BỐ',
+      choiceB: 'KÉO EM LÊN GÁC',
+      subtitles: [
+        { start: 0.5, end: 4.5, text: 'Bố chưa quên chìa bao giờ.' },
+        { start: 5.0, end: 9.0, text: 'Đức ơi, mở cửa cho bố. Bố quên chìa.' },
+      ],
+    };
+
+    const subtitleEl = document.getElementById('subtitle');
+    const choiceEl = document.getElementById('choice-overlay');
+    const countEl = document.getElementById('choice-countdown');
+
+    window.renderAt = function (t) {
+      // Subtle POV breathing + camera push toward shutter
+      camera.position.y = 1.55 + Math.sin(t * 2.2) * 0.012;
+      camera.position.z = 2.2 - Math.min(t * 0.08, 1.0);
+      shutter.position.y = 1.35 + Math.min(t * 0.12, 0.85);
+
+      // Modulate flashlight intensity when getting close to prevent face blowout
+      const dist = camera.position.distanceTo(impostor.position);
+      flashlight.intensity = dist < 2.3 ? 1.25 : 2.1;
+
+      // Subtitles
+      const activeSub = (CONFIG.subtitles || []).find((s) => t >= s.start && t <= s.end);
+      if (activeSub && t < CONFIG.choiceStart) {
+        subtitleEl.textContent = activeSub.text;
+        subtitleEl.style.display = 'block';
+      } else {
+        subtitleEl.style.display = 'none';
+      }
+
+      // Ending choice screen
+      if (t >= CONFIG.choiceStart) {
+        choiceEl.style.display = 'flex';
+        const rem = Math.max(1, Math.ceil(CONFIG.totalDuration - t));
+        countEl.textContent = String(Math.min(3, rem));
+      } else {
+        choiceEl.style.display = 'none';
+      }
+
+      renderer.render(scene, camera);
+    };
+
+    // Initial render for interactive preview in browser
+    window.renderAt(2.5);
+  </script>
+</body>
+</html>

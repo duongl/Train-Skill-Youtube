@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <title>2D Vector Cinematic Storytelling Engine (HCN Style)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0b0c10; font-family: 'Segoe UI', Arial, sans-serif; }
+    #stage-wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    svg#stage { width: 100%; height: 100%; display: block; }
+
+    /* Cinematic dark fade curtain */
+    #cinema-curtain {
+      position: absolute; inset: 0; background: #0b0c10; opacity: 0; pointer-events: none;
+    }
+    /* Subtle film vignette */
+    #vignette {
+      position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, transparent 56%, rgba(0,0,0,0.48) 100%);
+    }
+  </style>
+</head>
+<body>
+  <div id="stage-wrap">
+    <svg id="stage" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- DOF Background Blur -->
+        <filter id="dof-blur" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur stdDeviation="7" />
+        </filter>
+        <!-- Warm Orange Fire Rim Light -->
+        <filter id="rim-fire" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="4" dy="0" stdDeviation="5" flood-color="#ff922b" flood-opacity="0.78" />
+        </filter>
+        <!-- Cool Snow Rim Light -->
+        <filter id="rim-cold" x="-20%" y="-20%" width="140%" height="140%">
+          <feDropShadow dx="-3" dy="0" stdDeviation="4" flood-color="#bae6fd" flood-opacity="0.7" />
+        </filter>
+        <!-- Impact Flash Glow -->
+        <radialGradient id="impact-grad">
+          <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+          <stop offset="40%" stop-color="#ffe066" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#ff6b00" stop-opacity="0" />
+        </radialGradient>
+        <!-- Clip paths for eyes so pupils never overflow -->
+        <clipPath id="clip-eye-l"><circle cx="-38" cy="-14" r="24" /></clipPath>
+        <clipPath id="clip-eye-r"><circle cx="38" cy="-14" r="24" /></clipPath>
+      </defs>
+
+      <!-- CAMERA ROOT (Pan, Zoom, Shake applied here) -->
+      <g id="camera-root">
+        <!-- LAYER 1: BACKGROUND (supports DOF Blur) -->
+        <g id="layer-bg">
+          <!-- Battle Temple Backdrop -->
+          <g id="bg-battle">
+            <rect width="1920" height="1080" fill="#592817" />
+            <ellipse cx="960" cy="360" rx="1100" ry="420" fill="#9a3412" opacity="0.55" />
+            <!-- Sky Rift VFX Layer -->
+            <g id="vfx-sky-rift"></g>
+            <!-- Greek Temple Pillars -->
+            <rect x="460" y="120" width="1000" height="90" fill="#c2b59b" />
+            <rect x="520" y="210" width="80" height="630" fill="#b3a68c" />
+            <rect x="780" y="210" width="80" height="630" fill="#b3a68c" />
+            <rect x="1060" y="210" width="80" height="630" fill="#b3a68c" />
+            <rect x="1320" y="210" width="80" height="630" fill="#b3a68c" />
+            <!-- Floor -->
+            <rect y="820" width="1920" height="260" fill="#5c4331" />
+          </g>
+
+          <!-- Parchment Blueprint Backdrop (hidden until blueprint mode) -->
+          <g id="bg-parchment" style="display:none;">
+            <rect width="1920" height="1080" fill="#ebd9a7" />
+            <rect x="24" y="24" width="1872" height="1032" fill="none" stroke="#c9b47e" stroke-width="26" />
+          </g>
+        </g>
+
+        <!-- LAYER 1.5: MID-GROUND ATMOSPHERIC FOG (Between BG and Characters) -->
+        <g id="layer-fog-mid"></g>
+
+        <!-- LAYER 2: MIDGROUND (Characters, Weapons, Dashed Blueprint Callouts) -->
+        <g id="layer-mid">
+          <!-- HERO CHARACTER RIG (Modular Kratos-style vector puppet) -->
+          <g id="char-hero" transform="translate(650, 620)" filter="url(#rim-fire)">
+            <!-- Legs -->
+            <rect x="-55" y="130" width="38" height="160" rx="10" fill="#d8cfc0" />
+            <rect x="17" y="130" width="38" height="160" rx="10" fill="#d8cfc0" />
+            <!-- Torso -->
+            <rect x="-85" y="-50" width="170" height="190" rx="28" fill="#d8cfc0" />
+            <!-- Spartan Kilt -->
+            <rect x="-88" y="80" width="176" height="95" fill="#5c4033" />
+            <rect x="-70" y="80" width="22" height="95" fill="#7d7269" />
+            <rect x="-24" y="80" width="22" height="95" fill="#7d7269" />
+            <rect x="22" y="80" width="22" height="95" fill="#7d7269" />
+            <rect x="60" y="80" width="20" height="95" fill="#7d7269" />
+            <rect x="-88" y="72" width="176" height="18" fill="#3b261d" />
+
+            <!-- Red Tattoo across shoulder -->
+            <path d="M 35 -50 Q 65 -50 78 20" fill="none" stroke="#b91c1c" stroke-width="14" stroke-linecap="round" />
+
+            <!-- Front Arm + Sword (pivots around shoulder x=75, y=-20) -->
+            <g id="hero-arm-front" transform="translate(75, -20) rotate(0)">
+              <rect x="-18" y="-18" width="190" height="44" rx="20" fill="#d8cfc0" />
+              <!-- Forearm black chain wraps -->
+              <ellipse cx="95" cy="4" rx="7" ry="22" fill="none" stroke="#18181b" stroke-width="4" />
+              <ellipse cx="112" cy="4" rx="7" ry="22" fill="none" stroke="#18181b" stroke-width="4" />
+              <ellipse cx="129" cy="4" rx="7" ry="22" fill="none" stroke="#18181b" stroke-width="4" />
+              <ellipse cx="146" cy="4" rx="7" ry="22" fill="none" stroke="#18181b" stroke-width="4" />
+              <!-- Giant Blade of the Gods -->
+              <g id="hero-sword" transform="translate(175, 4)">
+                <rect x="-20" y="-8" width="46" height="16" fill="#451a03" />
+                <rect x="18" y="-36" width="16" height="72" fill="#9ca3af" />
+                <polygon points="34,-24 310,-18 345,0 310,18 34,24" fill="#cbd5e1" stroke="#64748b" stroke-width="3" />
+                <line x1="34" y1="0" x2="320" y2="0" stroke="#94a3b8" stroke-width="4" />
+              </g>
+            </g>
+
+            <!-- HEAD RIG (pivot at neck 0, -60) -->
+            <g id="hero-head" transform="translate(0, -145)">
+              <!-- Ears -->
+              <circle cx="-102" cy="6" r="20" fill="#cfc5b6" />
+              <circle cx="102" cy="6" r="20" fill="#cfc5b6" />
+              <!-- Head Base -->
+              <rect x="-98" y="-105" width="196" height="205" rx="68" fill="#d8cfc0" />
+              <!-- Eye Scar & Red Head Tattoo -->
+              <line x1="-46" y1="-72" x2="-28" y2="30" stroke="#e2b89b" stroke-width="6" stroke-linecap="round" />
+              <path d="M 10 -105 Q 72 -96 76 0 Q 74 68 32 95" fill="none" stroke="#b91c1c" stroke-width="13" stroke-linecap="round" />
+              <!-- Goatee -->
+              <path d="M -22 68 L 22 68 L 16 105 Q 0 112 -16 105 Z" fill="#18181b" />
+
+              <!-- FACE RIG: EYES -->
+              <g id="face-eyes-open">
+                <!-- Left Eye -->
+                <circle cx="-38" cy="-14" r="24" fill="#ffffff" stroke="#18181b" stroke-width="4" />
+                <g clip-path="url(#clip-eye-l)">
+                  <circle id="pupil-l" cx="-38" cy="-14" r="10" fill="#2c1d11" />
+                  <circle id="glint-l" cx="-35" cy="-17" r="3" fill="#ffffff" />
+                  <rect id="lid-l" x="-66" y="-42" width="56" height="0" fill="#d8cfc0" stroke="#18181b" stroke-width="3" />
+                </g>
+                <!-- Right Eye -->
+                <circle cx="38" cy="-14" r="24" fill="#ffffff" stroke="#18181b" stroke-width="4" />
+                <g clip-path="url(#clip-eye-r)">
+                  <circle id="pupil-r" cx="38" cy="-14" r="10" fill="#2c1d11" />
+                  <circle id="glint-r" cx="41" cy="-17" r="3" fill="#ffffff" />
+                  <rect id="lid-r" x="10" y="-42" width="56" height="0" fill="#d8cfc0" stroke="#18181b" stroke-width="3" />
+                </g>
+              </g>
+              <!-- Blinking Arcs (shown 3 frames per blink) -->
+              <g id="face-eyes-blink" style="display:none;">
+                <path d="M -56 -10 Q -38 4 -20 -10" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round" />
+                <path d="M 20 -10 Q 38 4 56 -10" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round" />
+              </g>
+              <!-- Pain Chevron Eyes (> <) -->
+              <g id="face-eyes-pain" style="display:none;">
+                <polyline points="-54,-26 -28,-14 -54,-2" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round" />
+                <polyline points="54,-26 28,-14 54,-2" fill="none" stroke="#18181b" stroke-width="6" stroke-linecap="round" />
+              </g>
+
+              <!-- EYEBROWS -->
+              <line id="brow-l" x1="-66" y1="-52" x2="-14" y2="-40" stroke="#18181b" stroke-width="11" stroke-linecap="round" />
+              <line id="brow-r" x1="14" y1="-40" x2="66" y2="-52" stroke="#18181b" stroke-width="11" stroke-linecap="round" />
+
+              <!-- NOSE -->
+              <path d="M -2 6 Q 10 20 -2 30" fill="none" stroke="#7c7369" stroke-width="5" stroke-linecap="round" />
+
+              <!-- MOUTH VIS-STATES (Lip-sync + Emotions) -->
+              <g id="mouth-closed" style="display:none;">
+                <path d="M -24 54 Q 0 54 24 54" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round" />
+              </g>
+              <g id="mouth-smirk" style="display:none;">
+                <path d="M -22 56 Q 6 62 28 46" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round" />
+              </g>
+              <g id="mouth-sad" style="display:none;">
+                <path d="M -24 62 Q 0 46 24 62" fill="none" stroke="#18181b" stroke-width="5" stroke-linecap="round" />
+              </g>
+              <g id="mouth-grit">
+                <rect x="-32" y="42" width="64" height="24" rx="6" fill="#ffffff" stroke="#18181b" stroke-width="4" />
+                <line x1="-32" y1="54" x2="32" y2="54" stroke="#18181b" stroke-width="3" />
+                <line x1="-16" y1="42" x2="-16" y2="66" stroke="#18181b" stroke-width="3" />
+                <line x1="0" y1="42" x2="0" y2="66" stroke="#18181b" stroke-width="3" />
+                <line x1="16" y1="42" x2="16" y2="66" stroke="#18181b" stroke-width="3" />
+              </g>
+              <g id="mouth-talk-mid" style="display:none;">
+                <ellipse cx="0" cy="54" rx="22" ry="11" fill="#450a0a" stroke="#18181b" stroke-width="4" />
+                <ellipse cx="0" cy="60" rx="12" ry="5" fill="#f87171" />
+              </g>
+              <g id="mouth-talk-wide" style="display:none;">
+                <ellipse cx="0" cy="56" rx="20" ry="22" fill="#450a0a" stroke="#18181b" stroke-width="4" />
+                <ellipse cx="0" cy="68" rx="12" ry="7" fill="#f87171" />
+              </g>
+
+              <!-- Anger Temple Vein FX -->
+              <polyline id="fx-vein" points="-78,-62 -64,-44 -76,-28 -62,-10" fill="none" stroke="#e11d48" stroke-width="6" stroke-linecap="round" opacity="0.85" style="display:none;" />
+            </g>
+          </g>
+
+          <!-- IMPACT FLASH RING (Sword Clash VFX) -->
+          <circle id="vfx-impact" cx="1060" cy="590" r="140" fill="url(#impact-grad)" opacity="0" />
+
+          <!-- BLUEPRINT DASHED CALLOUT OVERLAY ("Nút gạch" mode) -->
+          <g id="blueprint-overlay" style="display:none;">
+            <path id="dash-scar" d="M 920 350 L 945 480" fill="none" stroke="#b91c1c" stroke-width="7" stroke-linecap="round" />
+            <path id="dash-tattoo" d="M 970 300 Q 1055 315 1055 445 Q 1050 535 995 570" fill="none" stroke="#b91c1c" stroke-width="6" stroke-dasharray="10 8" />
+            <text id="node-1" x="845" y="420" fill="#991b1b" font-size="64" font-weight="900" font-style="italic">1</text>
+            <text id="node-2" x="1085" y="420" fill="#991b1b" font-size="64" font-weight="900" font-style="italic">2</text>
+          </g>
+        </g>
+
+        <!-- LAYER 3: FOREGROUND VFX, GOD-RAYS, FOG HAZE & EMBERS -->
+        <g id="layer-vfx-combat"></g>
+        <g id="layer-fg"></g>
+        <g id="layer-fog-fg"></g>
+      </g>
+    </svg>
+
+    <div id="vignette"></div>
+    <div id="cinema-curtain"></div>
+  </div>
+
+  <script type="module">
+    import {
+      installVfxDefs,
+      createMultiLayerFog,
+      createParticleDissolve,
+      createAshBurst,
+      createShockwave,
+      createSkyRift,
+      createFireWhirlwind,
+      createSmashExplosion,
+      computeCameraShake,
+    } from './vfx-library.js';
+
+    const svgStage = document.getElementById('stage');
+    installVfxDefs(svgStage);
+
+    const camRoot = document.getElementById('camera-root');
+    const layerBg = document.getElementById('layer-bg');
+    const bgBattle = document.getElementById('bg-battle');
+    const bgParchment = document.getElementById('bg-parchment');
+    const bpOverlay = document.getElementById('blueprint-overlay');
+    const curtain = document.getElementById('cinema-curtain');
+    const vfxImpact = document.getElementById('vfx-impact');
+    const armFront = document.getElementById('hero-arm-front');
+    const charHero = document.getElementById('char-hero');
+
+    // Instantiate reusable VFX controllers
+    const fogSystem = createMultiLayerFog(
+      document.getElementById('layer-fog-mid'),
+      document.getElementById('layer-fog-fg'),
+      { midColor: '#b8a99a', fgColor: '#d6ccc2', midCount: 10, godRays: true }
+    );
+    const skyRift = createSkyRift(document.getElementById('vfx-sky-rift'));
+    const combatLayer = document.getElementById('layer-vfx-combat');
+    const fireSpin = createFireWhirlwind(combatLayer, { cx: 650, cy: 620 });
+    const smashBoom = createSmashExplosion(combatLayer, { cx: 1060, cy: 610 });
+    const shockwave = createShockwave(combatLayer, { cx: 650, cy: 580 });
+    const ashBurst = createAshBurst(combatLayer, { cx: 650, cy: 560 });
+    const dissolveFx = createParticleDissolve(combatLayer, { cx: 650, cy: 580 });
+
+    const eyesOpen = document.getElementById('face-eyes-open');
+    const eyesBlink = document.getElementById('face-eyes-blink');
+    const eyesPain = document.getElementById('face-eyes-pain');
+    const lidL = document.getElementById('lid-l');
+    const lidR = document.getElementById('lid-r');
+    const pupilL = document.getElementById('pupil-l');
+    const pupilR = document.getElementById('pupil-r');
+    const browL = document.getElementById('brow-l');
+    const browR = document.getElementById('brow-r');
+    const fxVein = document.getElementById('fx-vein');
+
+    const mouths = {
+      closed: document.getElementById('mouth-closed'),
+      smirk: document.getElementById('mouth-smirk'),
+      sad: document.getElementById('mouth-sad'),
+      grit: document.getElementById('mouth-grit'),
+      mid: document.getElementById('mouth-talk-mid'),
+      wide: document.getElementById('mouth-talk-wide'),
+    };
+
+    // Seeded embers in FG layer
+    const fg = document.getElementById('layer-fg');
+    const embers = Array.from({ length: 24 }, (_, i) => {
+      const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+      c.setAttribute('r', String(3 + (i % 4)));
+      c.setAttribute('fill', i % 2 === 0 ? '#ffd43b' : '#ff7b00');
+      fg.appendChild(c);
+      return { el: c, x0: (i * 83) % 1920, y0: (i * 137) % 1080, speed: 65 + (i % 5) * 28 };
+    });
+
+    function showMouth(key) {
+      for (const k of Object.keys(mouths)) mouths[k].style.display = k === key ? '' : 'none';
+    }
+
+    function setExpression(expr, gazeX = 0, gazeY = 0, rms = 0, isBlinking = false) {
+      eyesOpen.style.display = (!isBlinking && expr !== 'pain') ? '' : 'none';
+      eyesBlink.style.display = (isBlinking && expr !== 'pain') ? '' : 'none';
+      eyesPain.style.display = expr === 'pain' ? '' : 'none';
+      fxVein.style.display = expr === 'anger' ? '' : 'none';
+
+      pupilL.setAttribute('cx', String(-38 + gazeX));
+      pupilL.setAttribute('cy', String(-14 + gazeY));
+      pupilR.setAttribute('cx', String(38 + gazeX));
+      pupilR.setAttribute('cy', String(-14 + gazeY));
+
+      if (expr === 'anger') {
+        lidL.setAttribute('height', '10'); lidR.setAttribute('height', '10');
+        browL.setAttribute('y1', '-54'); browL.setAttribute('y2', '-38');
+        browR.setAttribute('y1', '-38'); browR.setAttribute('y2', '-54');
+      } else if (expr === 'smirk') {
+        lidL.setAttribute('height', '22'); lidR.setAttribute('height', '22');
+        browL.setAttribute('y1', '-48'); browL.setAttribute('y2', '-48');
+        browR.setAttribute('y1', '-56'); browR.setAttribute('y2', '-44');
+      } else if (expr === 'sad') {
+        lidL.setAttribute('height', '28'); lidR.setAttribute('height', '28');
+        browL.setAttribute('y1', '-40'); browL.setAttribute('y2', '-54');
+        browR.setAttribute('y1', '-54'); browR.setAttribute('y2', '-40');
+      } else {
+        lidL.setAttribute('height', '0'); lidR.setAttribute('height', '0');
+        browL.setAttribute('y1', '-50'); browL.setAttribute('y2', '-50');
+        browR.setAttribute('y1', '-50'); browR.setAttribute('y2', '-50');
+      }
+
+      // Lip-sync driven by voice-only RMS envelope (0..1)
+      if (rms >= 0.55) showMouth('wide');
+      else if (rms >= 0.18) showMouth('mid');
+      else if (expr === 'anger') showMouth('grit');
+      else if (expr === 'smirk') showMouth('smirk');
+      else if (expr === 'sad') showMouth('sad');
+      else showMouth('closed');
+    }
+
+    // Deterministic 30fps render hook for Playwright/Chromium video capture
+    window.renderAt = function (t) {
+      const voiceData = window.VOICE_TIMELINE || null;
+      const frameIdx = Math.floor(t * 30);
+      const rms = voiceData && voiceData.lipSyncRms30fps ? (voiceData.lipSyncRms30fps[frameIdx] || 0) : (Math.sin(t * 14) > 0.3 ? 0.6 : 0.1);
+
+      // Auto-blink every 3.2s for 0.10s
+      const blinkCycle = t % 3.2;
+      const isBlinking = blinkCycle > 3.08;
+
+      // Demo choreography:
+      // 0..4s: Anger + Sword Thrust + Punch-In Zoom + DOF Blur + Impact Flash + Shake
+      // 4..5s: Cinematic Dip-to-Black Transition
+      // 5..8s: Parchment Blueprint Mode with Dashed Callout Lines
+      let zoom = 1.0, panX = 0, panY = 0, shakeX = 0, shakeY = 0;
+
+      if (t < 4.5) {
+        bgBattle.style.display = '';
+        bgParchment.style.display = 'none';
+        bpOverlay.style.display = 'none';
+        layerBg.setAttribute('filter', t > 1.5 ? 'url(#dof-blur)' : '');
+
+        // Sword thrust at t = 1.8s
+        const thrust = Math.max(0, Math.min(1, (t - 1.5) / 0.3));
+        const armAngle = -28 + thrust * 28;
+        const armX = 75 + thrust * 45;
+        armFront.setAttribute('transform', `translate(${armX}, -20) rotate(${armAngle})`);
+
+        // Punch-in zoom + shake on impact
+        zoom = t < 1.5 ? 1.0 + t * 0.04 : 1.24 + (t - 1.5) * 0.03;
+        panX = t < 1.5 ? 0 : -140;
+        if (t >= 1.8 && t <= 2.2) {
+          const dt = t - 1.8;
+          const decay = Math.exp(-10 * dt);
+          const sh = computeCameraShake(t, 1.8, 14, 0.35);
+          shakeX = sh.sx;
+          shakeY = sh.sy;
+          vfxImpact.setAttribute('opacity', String(decay));
+          vfxImpact.setAttribute('r', String(90 + dt * 260));
+        } else {
+          vfxImpact.setAttribute('opacity', '0');
+        }
+        fogSystem.render(t, { density: 0.9, curtainClearStart: 0.2, curtainDuration: 1.4 });
+        skyRift.render(t, 0.0, 4.4);
+        fireSpin.render(t, 2.2, 3.3);
+        smashBoom.render(t, 1.8, 1.3);
+        shockwave.render(t, 3.1, 3.6);
+        ashBurst.render(t, 3.4, 1.0);
+        dissolveFx.render(t, charHero, 99, 2.0); // trigger at desired dissolve timestamp
+        setExpression('anger', 5, 0, rms, isBlinking);
+      } else {
+        // Blueprint parchment mode ("nút gạch")
+        bgBattle.style.display = 'none';
+        bgParchment.style.display = '';
+        bpOverlay.style.display = '';
+        layerBg.setAttribute('filter', '');
+        vfxImpact.setAttribute('opacity', '0');
+        fogSystem.render(t, { density: 0 });
+        skyRift.render(t, -1, -1);
+        fireSpin.render(t, -1, -1);
+        smashBoom.render(t, -1, -1);
+        shockwave.render(t, -1, -1);
+        ashBurst.render(t, -1, -1);
+        dissolveFx.render(t, charHero, 99, 2.0);
+        setExpression('smirk', -5, 0, rms, isBlinking);
+      }
+
+      // Dip-to-Black cinematic transition around t = 4.5s
+      const fadeDist = Math.abs(t - 4.5);
+      curtain.style.opacity = fadeDist < 0.45 ? String(Math.min(1, 1 - (fadeDist - 0.1) / 0.35)) : '0';
+
+      // Update FG embers
+      for (const e of embers) {
+        const y = ((e.y0 - t * e.speed) % 1080 + 1080) % 1080;
+        const x = e.x0 + Math.sin(t * 2 + e.y0) * 18;
+        e.el.setAttribute('cx', x.toFixed(1));
+        e.el.setAttribute('cy', y.toFixed(1));
+        e.el.setAttribute('opacity', t < 4.5 ? '0.85' : '0');
+      }
+
+      const cx = 960, cy = 540;
+      camRoot.setAttribute(
+        'transform',
+        `translate(${cx + panX + shakeX}, ${cy + panY + shakeY}) scale(${zoom}) translate(${-cx}, ${-cy})`
+      );
+    };
+
+    window.renderAt(1.85);
+  </script>
+</body>
+</html>

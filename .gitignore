@@ -1,0 +1,21 @@
+# Rendered videos (>100MB GitHub limit) & temporary editing assets
+output/
+_work_tmp/
+*.mp4
+*.mkv
+*.mov
+*.webm
+
+# Local cloned toolchains & virtual environments (re-install via README.md)
+tools/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log

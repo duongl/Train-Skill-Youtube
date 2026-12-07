@@ -1,0 +1,22 @@
+{
+  "default_voice": "nam-minh-mac-dinh",
+  "voices": [
+    {
+      "id": "nam-minh-mac-dinh",
+      "folder": "voice/nam-minh-mac-dinh",
+      "display_name": "Nam Minh Mặc Định (Thần Ra & Sơn Tinh Thủy Tinh)",
+      "engine": "edge-tts",
+      "language": "vi",
+      "style": "Trầm ấm, truyền cảm, chuẩn kể chuyện thần thoại & cổ tích"
+    },
+    {
+      "id": "vui-ve",
+      "folder": "voice/vui-ve",
+      "display_name": "Vui Vẻ (Kênh YouTube Vui Vẻ)",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "Hài hước, nhịp nhanh vừa, lôi cuốn, dí dỏm, giọng Bắc tự nhiên",
+      "source_url": "https://youtu.be/h2pzvHk6NQg"
+    }
+  ]
+}

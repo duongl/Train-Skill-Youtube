@@ -1,0 +1,25 @@
+{
+  "id": "nam-minh-mac-dinh",
+  "display_name": "Nam Minh Mặc Định (Giọng Kể Thần Ra & Sơn Tinh Thủy Tinh)",
+  "language": "vi",
+  "gender": "male",
+  "style": "Trầm ấm, truyền cảm, rõ chữ, phong cách kể chuyện thần thoại & cổ tích chuẩn broadcast",
+  "persona_file": "persona.md",
+  "engine": "edge-tts",
+  "edge_voice": "vi-VN-NamMinhNeural",
+  "edge_rate": "+6%",
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "fallback_edge_rate": "+6%",
+  "broadcast_eq": "highpass=f=75,equalizer=f=145:t=q:w=1.1:g=2.5,equalizer=f=3400:t=q:w=1.4:g=2.0,acompressor=threshold=-18dB:ratio=3.2:attack=8:release=110,loudnorm=I=-15:TP=-1.5:LRA=4",
+  "tone_presets": {
+    "normal":        { "speed": 1.00, "edge_rate": "+6%", "pause_before": 0.00, "pause_after": 0.45 },
+    "banter":        { "speed": 1.04, "edge_rate": "+9%", "pause_before": 0.00, "pause_after": 0.35 },
+    "joke":          { "speed": 1.03, "edge_rate": "+8%", "pause_before": 0.08, "pause_after": 0.30 },
+    "punchline":     { "speed": 0.98, "edge_rate": "+5%", "pause_before": 0.20, "pause_after": 0.70 },
+    "serious":       { "speed": 0.94, "edge_rate": "+3%", "pause_before": 0.15, "pause_after": 0.80 },
+    "suspense":      { "speed": 0.91, "edge_rate": "+1%", "pause_before": 0.25, "pause_after": 1.00 },
+    "chapter_title": { "speed": 0.95, "edge_rate": "+3%", "pause_before": 0.90, "pause_after": 0.55 }
+  },
+  "notes": "Giọng mặc định chính thức của workspace (đã dùng trong video Thần Mặt Trời Ra và Sơn Tinh Thủy Tinh)."
+}
