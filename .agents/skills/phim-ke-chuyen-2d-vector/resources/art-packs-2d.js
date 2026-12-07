@@ -278,6 +278,84 @@ export function mountEnvironment(envName, layers) {
       mk('ellipse', { cx: vx, cy: vy, rx: 28, ry: 13, fill: '#15803d', stroke: '#052e16', 'stroke-width': 2, transform: `rotate(${(ang * 180 / Math.PI + 90).toFixed(1)}, ${vx.toFixed(1)}, ${vy.toFixed(1)})` }, fg);
     }
 
+  } else if (envName === 'hung_palace') {
+    // Phong Châu Royal Hall (Thời Hùng Vương — Văn Hóa Đông Sơn!)
+    mk('rect', { x: -300, y: -200, width: 2520, height: 1480, fill: 'url(#env-sky-myth)' }, sky);
+    clouds.push(...buildGhibliClouds(sky, '#fef3c7', '#fbbf24', 5));
+    // Distant Phong Châu hills
+    mk('path', { d: 'M -300,660 Q 320,460 960,590 Q 1580,450 2220,640 L 2220,1200 L -300,1200 Z', fill: '#57534e', opacity: 0.58 }, far);
+    // Grand Đông Sơn curved boat-shaped wooden pavilion & lacquered crimson pillars
+    mk('path', { d: 'M -80,150 Q 960,260 2000,150 L 1840,245 L 80,245 Z', fill: '#7f1d1d', stroke: '#2c0b0e', 'stroke-width': 5 }, mid);
+    mk('path', { d: 'M -40,168 Q 960,270 1960,168', fill: 'none', stroke: '#facc15', 'stroke-width': 5 }, mid);
+    for (const px of [210, 560, 1360, 1710]) {
+      mk('rect', { x: px, y: 235, width: 64, height: 590, fill: '#991b1b', stroke: '#450a0a', 'stroke-width': 3 }, mid);
+      mk('rect', { x: px, y: 235, width: 20, height: 590, fill: '#7f1d1d', opacity: 0.72 }, mid);
+      mk('rect', { x: px - 6, y: 270, width: 76, height: 16, fill: '#eab308' }, mid);
+      mk('rect', { x: px - 6, y: 740, width: 76, height: 16, fill: '#eab308' }, mid);
+    }
+    // Giant Iconic Ngọc Lũ Đông Sơn Bronze Drum gleaming behind the throne!
+    const dr = mk('g', { transform: 'translate(960, 495)' }, mid);
+    mk('circle', { cx: 0, cy: 0, r: 215, fill: '#78350f', stroke: '#facc15', 'stroke-width': 8 }, dr);
+    mk('circle', { cx: 0, cy: 0, r: 175, fill: '#92400e', stroke: '#eab308', 'stroke-width': 4, 'stroke-dasharray': '14 8' }, dr);
+    mk('circle', { cx: 0, cy: 0, r: 118, fill: '#78350f', stroke: '#facc15', 'stroke-width': 3 }, dr);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      mk('polygon', {
+        points: `${(Math.cos(a - 0.14) * 42).toFixed(1)},${(Math.sin(a - 0.14) * 42).toFixed(1)} ${(Math.cos(a) * 108).toFixed(1)},${(Math.sin(a) * 108).toFixed(1)} ${(Math.cos(a + 0.14) * 42).toFixed(1)},${(Math.sin(a + 0.14) * 42).toFixed(1)}`,
+        fill: '#facc15', opacity: 0.9,
+      }, dr);
+    }
+    mk('circle', { cx: 0, cy: 0, r: 44, fill: '#fde047', stroke: '#713f12', 'stroke-width': 3 }, dr);
+    // Raised wooden stilt floor + red royal runner carpet
+    mk('rect', { x: -300, y: 805, width: 2520, height: 420, fill: '#5c3a21', stroke: '#2c1810', 'stroke-width': 4 }, mid);
+    mk('polygon', { points: '680,805 1240,805 1440,1180 480,1180', fill: '#991b1b', stroke: '#facc15', 'stroke-width': 4 }, mid);
+    // Warm ceremonial fire braziers
+    for (const fx of [370, 1550]) {
+      mk('rect', { x: fx - 28, y: 745, width: 56, height: 60, rx: 6, fill: '#451a03', stroke: '#eab308', 'stroke-width': 2.5 }, mid);
+      const fl = mk('g', { transform: `translate(${fx}, 745)` }, mid);
+      mk('circle', { cx: 0, cy: -18, r: 65, fill: '#fb923c', opacity: 0.22 }, fl);
+      mk('path', { d: 'M -22,0 Q -26,-38 0,-64 Q 26,-38 22,0 Z', fill: '#f97316' }, fl);
+      mk('path', { d: 'M -12,0 Q -14,-24 0,-42 Q 14,-24 12,0 Z', fill: '#fde047' }, fl);
+      flames.push({ node: fl, x: fx, y: 745 });
+    }
+
+  } else if (envName === 'tan_vien_peak') {
+    // Sacred Misty Tản Viên Mountain Peak (Ba Vì — Sea of Clouds & Ancient Pines)
+    mk('rect', { x: -300, y: -200, width: 2520, height: 1480, fill: 'url(#env-sky-vn)' }, sky);
+    mk('circle', { cx: 1480, cy: 210, r: 105, fill: '#fef08a', opacity: 0.9 }, sky);
+    clouds.push(...buildGhibliClouds(sky, '#ffffff', '#bae6fd', 7));
+    // Towering layered emerald peaks piercing sea of clouds
+    mk('path', { d: 'M -300,760 L 180,320 L 580,620 L 980,260 L 1460,600 L 1860,340 L 2220,740 L 2220,1240 L -300,1240 Z', fill: '#0f766e', opacity: 0.65 }, far);
+    mk('path', { d: 'M -300,820 L 340,480 L 760,720 L 1280,460 L 1720,760 L 2220,560 L 2220,1240 L -300,1240 Z', fill: '#14532d', opacity: 0.85 }, far);
+    // Stone mountain summit plateau
+    mk('path', { d: 'M -200,835 Q 420,790 960,818 Q 1520,842 2120,795 L 2220,1240 L -300,1240 Z', fill: '#475569', stroke: '#1e293b', 'stroke-width': 4 }, mid);
+    mk('path', { d: 'M -200,835 Q 420,790 960,818 Q 1520,842 2120,795 L 2120,860 Q 1520,895 960,872 Q 420,845 -200,885 Z', fill: '#16a34a', opacity: 0.85 }, mid);
+    buildBamboo(mid, 160, 840, 5, 1.15, '#064e3b');
+    buildBamboo(mid, 1780, 835, 5, 1.15, '#064e3b');
+
+  } else if (envName === 'flood_vs_mountain') {
+    // EPIC CLASH: Sơn Tinh's Rising Mountain (Left) vs Thủy Tinh's Storm Tsunami & Sea Monsters (Right)!
+    mk('rect', { x: -300, y: -200, width: 2520, height: 1480, fill: 'url(#env-sky-night)' }, sky);
+    // Jagged storm lightning crack on Thủy Tinh's right sky
+    mk('path', { d: 'M 1480,-40 L 1390,220 L 1465,245 L 1320,540', fill: 'none', stroke: '#7dd3fc', 'stroke-width': 10, opacity: 0.65 }, sky);
+    mk('path', { d: 'M 1480,-40 L 1390,220 L 1465,245 L 1320,540', fill: 'none', stroke: '#ffffff', 'stroke-width': 4, opacity: 0.9 }, sky);
+    clouds.push(...buildGhibliClouds(sky, '#334155', '#0f172a', 6));
+
+    // Left: Towering jagged Tản Viên mountains rising high above the flood!
+    mk('path', { d: 'M -300,1200 L -140,340 L 220,510 L 540,270 L 920,660 L 1060,1200 Z', fill: '#14532d', stroke: '#052e16', 'stroke-width': 5 }, far);
+    mk('path', { d: 'M -300,1200 L 60,540 L 420,690 L 760,470 L 990,820 L 990,1200 Z', fill: '#166534', stroke: '#052e16', 'stroke-width': 4 }, mid);
+    // Solid rocky cliff ledge on left for Sơn Tinh
+    mk('path', { d: 'M -300,825 L 880,825 L 960,1240 L -300,1240 Z', fill: '#475569', stroke: '#1e293b', 'stroke-width': 5 }, mid);
+
+    // Right: Surging 3-layer animated tsunami waves + shadowy sea-dragon fins!
+    const w1 = mk('path', { d: 'M 860,720 Q 1080,540 1320,660 Q 1580,510 1840,650 Q 2040,560 2260,680 L 2260,1240 L 860,1240 Z', fill: '#0369a1', opacity: 0.88 }, mid);
+    waves.push({ node: w1, x0: 0, phase: 0.0 });
+    // Sea serpent silhouette cresting in the tsunami
+    const w2 = mk('path', { d: 'M 920,820 Q 1140,660 1400,790 Q 1680,640 1980,780 L 2260,820 L 2260,1240 L 900,1240 Z', fill: '#0284c7', stroke: '#7dd3fc', 'stroke-width': 5 }, mid);
+    waves.push({ node: w2, x0: 0, phase: 1.6 });
+    const w3 = mk('path', { d: 'M 820,930 Q 1120,830 1440,940 Q 1760,840 2260,940 L 2260,1260 L 820,1260 Z', fill: '#0c4a6e', stroke: '#bae6fd', 'stroke-width': 4 }, fg);
+    waves.push({ node: w3, x0: 0, phase: 3.1 });
+
   } else if (envName === 'cliff_lookdown') {
     // Dramatic look-down over a dizzying misty abyss / ocean waves below!
     mk('rect', { x: -300, y: -200, width: 2520, height: 1480, fill: '#0b192c' }, sky);
@@ -387,6 +465,71 @@ export function mountSceneProp(parent, propCfg) {
     }
     mk('line', { x1: 0, y1: 0, x2: 0, y2: -54, stroke: '#dc2626', 'stroke-width': 5, 'stroke-linecap': 'round' }, inner);
     mk('line', { x1: 0, y1: 0, x2: 34, y2: -12, stroke: '#1c1917', 'stroke-width': 6, 'stroke-linecap': 'round' }, inner);
+  } else if (type === 'wedding_gifts') {
+    // Sính lễ của Vua Hùng: Voi chín ngà + Gà chín cựa + Ngựa chín hồng mao (100% loài trên cạn!)
+    const items = [
+      { cx: -195, col: '#e2e8f0', kind: 'elephant' },
+      { cx: 0,    col: '#dc2626', kind: 'rooster' },
+      { cx: 195,  col: '#b45309', kind: 'horse' },
+    ];
+    items.forEach((it) => {
+      const m = mk('g', { transform: `translate(${it.cx}, 0)` }, inner);
+      mk('circle', { cx: 0, cy: 0, r: 80, fill: '#1e1b18', stroke: '#facc15', 'stroke-width': 5 }, m);
+      if (it.kind === 'elephant') {
+        // White elephant + fan of multiple golden ivory tusks!
+        mk('ellipse', { cx: -6, cy: 8, rx: 40, ry: 30, fill: '#f1f5f9', stroke: '#334155', 'stroke-width': 2.5 }, m);
+        mk('circle', { cx: 26, cy: -8, r: 22, fill: '#f1f5f9', stroke: '#334155', 'stroke-width': 2.5 }, m);
+        mk('path', { d: 'M 42,-2 Q 56,16 44,32', fill: 'none', stroke: '#e2e8f0', 'stroke-width': 10, 'stroke-linecap': 'round' }, m);
+        // Fan of 9 gleaming ivory tusks!
+        for (let k = -2; k <= 2; k++) {
+          mk('path', { d: `M 34,4 Q ${54 + k * 4},${-6 + k * 7} ${66},${-12 + k * 8}`, fill: 'none', stroke: '#fef08a', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, m);
+        }
+        mk('circle', { cx: 30, cy: -13, r: 3.5, fill: '#0f172a' }, m);
+      } else if (it.kind === 'rooster') {
+        // Majestic rooster + golden multi-spurs!
+        mk('ellipse', { cx: -4, cy: 6, rx: 32, ry: 22, fill: '#dc2626', stroke: '#450a0a', 'stroke-width': 2.5 }, m);
+        mk('path', { d: 'M -28,2 Q -58,-28 -44,-36 Q -28,-20 -18,-4 Z', fill: '#166534' }, m);
+        mk('circle', { cx: 22, cy: -16, r: 15, fill: '#f59e0b', stroke: '#450a0a', 'stroke-width': 2.5 }, m);
+        mk('path', { d: 'M 14,-30 Q 22,-46 32,-32 Q 38,-40 36,-26 Z', fill: '#ef4444' }, m);
+        mk('polygon', { points: '35,-18 50,-14 35,-10', fill: '#facc15' }, m);
+        // Multi-spurs gleaming on legs
+        mk('path', { d: 'M -2,26 L -2,52 M 10,26 L 10,52 M -2,34 L -16,30 M -2,40 L -18,38 M -2,46 L -16,46 M 10,36 L 24,32 M 10,44 L 24,42', stroke: '#facc15', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, m);
+      } else {
+        // Crimson-maned highland stallion (Ngựa chín hồng mao)!
+        mk('ellipse', { cx: -8, cy: 10, rx: 36, ry: 22, fill: '#92400e', stroke: '#451a03', 'stroke-width': 2.5 }, m);
+        mk('path', { d: 'M 12,0 L 32,-34 L 50,-22 L 32,12 Z', fill: '#b45309', stroke: '#451a03', 'stroke-width': 2.5 }, m);
+        // Flowing crimson mane (Hồng mao!)
+        mk('path', { d: 'M 28,-36 Q 4,-38 -6,-18 Q 8,-14 14,-6 Q -6,-4 -14,12', fill: 'none', stroke: '#ef4444', 'stroke-width': 8, 'stroke-linecap': 'round' }, m);
+        mk('circle', { cx: 34, cy: -24, r: 3.5, fill: '#0f172a' }, m);
+      }
+    });
+  } else if (type === 'sacred_scroll') {
+    // Hidden Detail #1: Cuốn sách ước & Gậy thần hồi sinh của Thái Bạch Kim Tinh!
+    mk('rect', { x: -78, y: -56, width: 156, height: 112, rx: 8, fill: '#fef3c7', stroke: '#b45309', 'stroke-width': 5 }, inner);
+    mk('rect', { x: -90, y: -62, width: 18, height: 124, rx: 6, fill: '#eab308', stroke: '#713f12', 'stroke-width': 3 }, inner);
+    mk('rect', { x: 72, y: -62, width: 18, height: 124, rx: 6, fill: '#eab308', stroke: '#713f12', 'stroke-width': 3 }, inner);
+    mk('circle', { cx: 0, cy: 0, r: 32, fill: 'none', stroke: '#10b981', 'stroke-width': 5 }, inner);
+    mk('path', { d: 'M -18,0 L 0,-22 L 18,0 L 0,22 Z', fill: '#10b981', opacity: 0.85 }, inner);
+  } else if (type === 'iron_net') {
+    // Hidden Detail #3: Lưới sắt khổng lồ giăng ngang sông Từ Liêm chặn thủy quái!
+    mk('rect', { x: -120, y: -72, width: 240, height: 144, rx: 10, fill: '#0c4a6e', opacity: 0.78, stroke: '#94a3b8', 'stroke-width': 6 }, inner);
+    for (let x = -96; x <= 96; x += 32) {
+      mk('line', { x1: x, y1: -70, x2: x, y2: 70, stroke: '#cbd5e1', 'stroke-width': 4 }, inner);
+    }
+    for (let y = -48; y <= 48; y += 32) {
+      mk('line', { x1: -116, y1: y, x2: 116, y2: y, stroke: '#cbd5e1', 'stroke-width': 4 }, inner);
+    }
+  } else if (type === 'dong_son_drum') {
+    // Hidden Detail #4: Trống đồng Ngọc Lũ — Biểu tượng nhường ngôi Văn Lang cho Thục Phán!
+    mk('circle', { cx: 0, cy: 0, r: 92, fill: '#92400e', stroke: '#facc15', 'stroke-width': 6 }, inner);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      mk('polygon', {
+        points: `${(Math.cos(a - 0.16) * 24).toFixed(1)},${(Math.sin(a - 0.16) * 24).toFixed(1)} ${(Math.cos(a) * 74).toFixed(1)},${(Math.sin(a) * 74).toFixed(1)} ${(Math.cos(a + 0.16) * 24).toFixed(1)},${(Math.sin(a + 0.16) * 24).toFixed(1)}`,
+        fill: '#fde047',
+      }, inner);
+    }
+    mk('circle', { cx: 0, cy: 0, r: 26, fill: '#facc15', stroke: '#713f12', 'stroke-width': 3 }, inner);
   } else if (type === 'dashed_steps') {
     const pts = propCfg.steps || 3;
     for (let i = 0; i < pts; i++) {

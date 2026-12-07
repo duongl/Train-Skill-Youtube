@@ -82,6 +82,17 @@ def phrase_time(line: dict, keyword: str | None) -> float:
     return round(max(t0, t0 + dur * frac - 0.12), 3)
 
 
+def find_line_for_keyword(tl_lines: list[dict], s_i: int, e_i: int, keyword: str | None, line_offset: int | None = None) -> dict:
+    if line_offset is not None:
+        return tl_lines[min(e_i, s_i + int(line_offset))]
+    if keyword:
+        kw = str(keyword).lower()
+        for li in range(s_i, e_i + 1):
+            if kw in str(tl_lines[li].get("text", "")).lower():
+                return tl_lines[li]
+    return tl_lines[s_i]
+
+
 def compile_director_timeline(story: dict, tl_lines: list[dict], shot_line_map: list[tuple[int, int]], total_dur: float):
     """Lock 100% of shots, props, actions, and SFX to voice_timeline.json + enforce <= 4.5s Anti-Static Director Rule!"""
     compiled_shots = []
@@ -103,29 +114,28 @@ def compile_director_timeline(story: dict, tl_lines: list[dict], shot_line_map: 
         shot["t1"] = round(t1, 3)
         dur = max(0.3, t1 - t0)
 
-        # Resolve prop keyword timings 1-to-1 with voice lines
+        # Resolve prop keyword timings 1-to-1 across ALL voice lines in the shot!
         for p in shot.get("props", []):
-            li = min(e_i, s_i + int(p.get("line_offset", 0)))
-            line_obj = tl_lines[li]
+            line_obj = find_line_for_keyword(tl_lines, s_i, e_i, p.get("cue_keyword"), p.get("line_offset"))
             t_show = phrase_time(line_obj, p.get("cue_keyword"))
             p["t_show"] = t_show
-            p["t_hide"] = round(min(t1, t_show + float(p.get("duration", max(2.2, line_obj["end"] - t_show + 0.6)))), 3)
+            p["t_hide"] = round(min(t1, t_show + float(p.get("duration", max(3.6, t1 - t_show)))), 3)
             if p.get("sfx", "pop_soft"):
                 sfx_cues.append({"time": t_show, "type": p.get("sfx", "pop_soft"), "gain": 0.45})
 
-        # Resolve character keyframe pose/expression switches 1-to-1 with voice keywords
+        # Resolve character keyframe pose/expression switches 1-to-1 across ALL voice lines in the shot!
         for c in shot.get("characters", []):
             for kf in c.get("keyframes", []):
-                li = min(e_i, s_i + int(kf.get("line_offset", 0)))
-                kt = phrase_time(tl_lines[li], kf.get("cue_keyword"))
+                line_obj = find_line_for_keyword(tl_lines, s_i, e_i, kf.get("cue_keyword"), kf.get("line_offset"))
+                kt = phrase_time(line_obj, kf.get("cue_keyword"))
                 kf["t"] = kt
                 if kf.get("pose") == "attack":
                     kf["action_start"] = kt
 
-        # Resolve explicit shot SFX cues
+        # Resolve explicit shot SFX cues across ALL voice lines in the shot!
         for sc in shot.get("sfx", []):
-            li = min(e_i, s_i + int(sc.get("line_offset", 0)))
-            st_t = phrase_time(tl_lines[li], sc.get("cue_keyword")) + float(sc.get("offset", 0.0))
+            line_obj = find_line_for_keyword(tl_lines, s_i, e_i, sc.get("cue_keyword"), sc.get("line_offset"))
+            st_t = phrase_time(line_obj, sc.get("cue_keyword")) + float(sc.get("offset", 0.0))
             sfx_cues.append({"time": round(max(0.0, st_t), 3), "type": sc["type"], "gain": float(sc.get("gain", 0.58))})
             if sc.get("shake"):
                 shot["shake_at"] = round(max(0.0, st_t), 3)

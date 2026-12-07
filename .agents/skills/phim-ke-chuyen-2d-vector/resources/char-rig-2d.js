@@ -100,6 +100,37 @@ export const ARCHETYPES = {
     pants: '#1e293b', belt: '#0f172a', cloak: null,
     headgear: 'short_hair', scale: 0.98, ink: '#151820',
   },
+  // ---- BESPOKE LEGEND CAST: SƠN TINH – THỦY TINH (VĂN LANG – ĐÔNG SƠN) ----
+  son_tinh: {
+    skin: '#dfa77a', skinShade: '#bd8052', hair: '#1a1412',
+    tunic: '#166534', tunicShade: '#0f4725', trim: '#f59e0b',
+    pants: '#292524', belt: '#b45309', cloak: '#14532d',
+    armor: 'son_tinh_dong_son', headgear: 'son_tinh_crown', scale: 1.12, ink: '#12100e',
+  },
+  thuy_tinh: {
+    skin: '#cfe4ee', skinShade: '#9ac0d4', hair: '#0c4a6e',
+    tunic: '#0369a1', tunicShade: '#083a5c', trim: '#38bdf8',
+    pants: '#0f172a', belt: '#0284c7', cloak: '#0ea5e9',
+    armor: 'thuy_tinh_scales', headgear: 'thuy_tinh_crown', scale: 1.12, ink: '#061524',
+  },
+  my_nuong: {
+    skin: '#f7dac0', skinShade: '#deb493', hair: '#181414',
+    tunic: '#be123c', tunicShade: '#881337', trim: '#fbbf24',
+    pants: '#4c0519', belt: '#f59e0b', cloak: '#fb7185',
+    armor: 'my_nuong_silk', headgear: 'my_nuong_crown', scale: 0.96, ink: '#1f1014',
+  },
+  vua_hung: {
+    skin: '#e7c19e', skinShade: '#c69a74', hair: '#e2e8f0',
+    tunic: '#991b1b', tunicShade: '#691212', trim: '#facc15',
+    pants: '#450a0a', belt: '#eab308', cloak: '#7f1d1d',
+    armor: 'vua_hung_robe', headgear: 'vua_hung_crown', beard: 'king_white', scale: 1.10, ink: '#1c0f0c',
+  },
+  thai_bach: {
+    skin: '#f3d8bc', skinShade: '#d4b292', hair: '#f8fafc',
+    tunic: '#f1f5f9', tunicShade: '#cbd5e1', trim: '#eab308',
+    pants: '#94a3b8', belt: '#d97706', cloak: '#e2e8f0',
+    armor: 'bagua', headgear: 'sage_bun', beard: 'king_white', scale: 1.04, ink: '#1e293b',
+  },
 };
 
 /** Render detailed SVG hand prop anchored at wrist (0,0) pointing along +X */
@@ -157,6 +188,35 @@ function buildProp(propName, parent) {
   } else if (propName === 'taoist_bell') {
     mk('rect', { x: -8, y: -4, width: 24, height: 8, rx: 3, fill: '#78350f' }, g);
     mk('path', { d: 'M 14,-8 Q 34,-16 42,-20 L 42,20 Q 34,16 14,8 Z', fill: '#eab308', stroke: '#713f12', 'stroke-width': 2 }, g);
+  } else if (propName === 'mountain_staff') {
+    // Sơn Tinh's sacred Tản Viên Jade-Bamboo Mountain Staff with emerald aura!
+    mk('rect', { x: -125, y: -5.5, width: 315, height: 11, rx: 5, fill: '#5c3a21', stroke: '#1c120c', 'stroke-width': 2.4 }, g);
+    for (let kx = -70; kx <= 130; kx += 48) {
+      mk('rect', { x: kx, y: -6.5, width: 7, height: 13, rx: 2, fill: '#d97706', stroke: '#451a03', 'stroke-width': 1.5 }, g);
+    }
+    // Glowing emerald jade mountain crest at tip
+    mk('circle', { cx: 205, cy: 0, r: 42, fill: '#34d399', opacity: 0.25 }, g);
+    mk('path', { d: 'M 184,-14 L 204,-24 L 236,0 L 204,24 L 184,14 Z', fill: '#10b981', stroke: '#064e3b', 'stroke-width': 2.8 }, g);
+    mk('path', { d: 'M 192,-6 L 204,-13 L 222,0 L 204,13 L 192,6 Z', fill: '#a7f3d0', opacity: 0.9 }, g);
+    // Sprouting forest leaf charm on staff
+    mk('path', { class: 'prop-sway', d: 'M 178,6 Q 162,24 172,40 Q 188,26 184,6 Z', fill: '#22c55e', stroke: '#14532d', 'stroke-width': 2 }, g);
+  } else if (propName === 'trident_sea') {
+    // Thủy Tinh's Ocean-King Golden-Aqua Trident with tidal lightning aura!
+    mk('rect', { x: -130, y: -5, width: 318, height: 10, rx: 4, fill: '#0284c7', stroke: '#082f49', 'stroke-width': 2.4 }, g);
+    mk('circle', { cx: 215, cy: 0, r: 48, fill: '#38bdf8', opacity: 0.28 }, g);
+    mk('path', { d: 'M 184,-24 Q 204,-34 238,-22 L 226,-12 Q 204,-18 192,-8 Z', fill: '#facc15', stroke: '#713f12', 'stroke-width': 2.4 }, g);
+    mk('path', { d: 'M 184,24 Q 204,34 238,22 L 226,12 Q 204,18 192,8 Z', fill: '#facc15', stroke: '#713f12', 'stroke-width': 2.4 }, g);
+    mk('path', { d: 'M 184,-10 L 244,-6 L 274,0 L 244,6 L 184,10 Z', fill: '#fde047', stroke: '#713f12', 'stroke-width': 2.6 }, g);
+    mk('circle', { cx: 186, cy: 0, r: 9, fill: '#38bdf8', stroke: '#0c4a6e', 'stroke-width': 2.2 }, g);
+  } else if (propName === 'royal_scepter') {
+    // Vua Hùng's Đông Sơn Bronze-Gold Royal Scepter (Hốt ngọc/Trượng chim Lạc)
+    mk('rect', { x: -16, y: -5, width: 112, height: 10, rx: 4, fill: '#b45309', stroke: '#451a03', 'stroke-width': 2.2 }, g);
+    mk('circle', { cx: 102, cy: 0, r: 16, fill: '#facc15', stroke: '#713f12', 'stroke-width': 2.5 }, g);
+    mk('circle', { cx: 102, cy: 0, r: 7, fill: '#dc2626' }, g);
+  } else if (propName === 'scroll_gold') {
+    mk('rect', { x: 4, y: -26, width: 46, height: 52, rx: 4, fill: '#fef3c7', stroke: '#b45309', 'stroke-width': 2.5 }, g);
+    mk('rect', { x: -2, y: -29, width: 58, height: 8, rx: 3, fill: '#eab308', stroke: '#713f12', 'stroke-width': 2 }, g);
+    mk('rect', { x: -2, y: 21, width: 58, height: 8, rx: 3, fill: '#eab308', stroke: '#713f12', 'stroke-width': 2 }, g);
   }
   return g;
 }
@@ -194,6 +254,50 @@ function buildHeadgear(arch, headGroup) {
   } else if (hg === 'crown_laurel') {
     mk('path', { d: 'M -50,-34 Q -32,-62 0,-64 Q 32,-62 50,-34 Q 26,-46 0,-46 Q -26,-46 -50,-34 Z', fill: arch.hair }, g);
     mk('path', { d: 'M -48,-36 Q 0,-50 48,-36', fill: 'none', stroke: '#facc15', 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
+  } else if (hg === 'son_tinh_crown') {
+    // Sơn Tinh: Wild mountain hero hair + Đông Sơn bronze sun-band + Lac bird tall feathers!
+    mk('path', { d: 'M -56,-14 Q -58,-68 0,-74 Q 58,-68 56,-14 Q 34,-42 0,-40 Q -34,-42 -56,-14 Z', fill: arch.hair, stroke: arch.ink, 'stroke-width': 2.5 }, g);
+    mk('path', { class: 'hair-sway', d: 'M -52,-32 Q -78,-14 -70,20 Q -54,2 -46,-18 Z', fill: arch.hair, stroke: arch.ink, 'stroke-width': 2 }, g);
+    // Đông Sơn golden sun headband + emerald stone
+    mk('path', { d: 'M -54,-36 Q 0,-48 54,-36 L 52,-25 Q 0,-36 -52,-25 Z', fill: '#eab308', stroke: '#713f12', 'stroke-width': 2.2 }, g);
+    mk('circle', { cx: 0, cy: -36, r: 9, fill: '#10b981', stroke: '#fef08a', 'stroke-width': 2.5 }, g);
+    // Tall Đông Sơn Lac-bird twin feathers rising majestically!
+    mk('path', { class: 'hair-sway', d: 'M -12,-58 Q -28,-112 -46,-124 Q -14,-102 -2,-58 Z', fill: '#f59e0b', stroke: '#78350f', 'stroke-width': 2 }, g);
+    mk('path', { class: 'hair-sway', d: 'M 4,-62 Q 16,-122 36,-132 Q 22,-98 12,-58 Z', fill: '#22c55e', stroke: '#14532d', 'stroke-width': 2 }, g);
+  } else if (hg === 'thuy_tinh_crown') {
+    // Thủy Tinh: Flowing ocean-wave blue hair + glowing coral & sea-dragon fin crown!
+    mk('path', { class: 'hair-sway', d: 'M -54,-20 Q -84,8 -74,56 Q -52,32 -44,-4 Z', fill: '#0c4a6e', stroke: arch.ink, 'stroke-width': 2.4 }, g);
+    mk('path', { d: 'M -56,-16 Q -56,-70 0,-74 Q 56,-70 56,-16 Q 30,-44 0,-42 Q -30,-44 -56,-16 Z', fill: '#0c4a6e', stroke: arch.ink, 'stroke-width': 2.6 }, g);
+    // Coral & Aqua Dragon Crown
+    mk('path', { d: 'M -52,-36 L -44,-72 L -20,-50 L 0,-96 L 20,-50 L 44,-72 L 52,-36 Q 0,-26 -52,-36 Z', fill: '#38bdf8', stroke: '#0c4a6e', 'stroke-width': 2.5 }, g);
+    mk('circle', { cx: 0, cy: -52, r: 9, fill: '#fde047', stroke: '#0369a1', 'stroke-width': 2 }, g);
+    // Ear sea-fins
+    mk('path', { d: 'M -52,-12 L -74,-24 L -62,6 Z', fill: '#38bdf8', stroke: '#0c4a6e', 'stroke-width': 2 }, g);
+    mk('path', { d: 'M 52,-12 L 74,-24 L 62,6 Z', fill: '#38bdf8', stroke: '#0c4a6e', 'stroke-width': 2 }, g);
+  } else if (hg === 'my_nuong_crown') {
+    // Mỵ Nương: Graceful Văn Lang high chignon + golden Lac-bird hairpins + flowing back hair!
+    mk('path', { class: 'hair-sway', d: 'M -46,-10 Q -64,34 -56,74 Q -24,62 -26,8 Z', fill: arch.hair, stroke: arch.ink, 'stroke-width': 2.2 }, g);
+    mk('circle', { cx: 0, cy: -74, r: 22, fill: arch.hair, stroke: arch.ink, 'stroke-width': 2.6 }, g);
+    mk('path', { d: 'M -52,-14 Q -52,-64 0,-66 Q 52,-64 52,-14 Q 28,-40 0,-38 Q -28,-40 -52,-14 Z', fill: arch.hair, stroke: arch.ink, 'stroke-width': 2.5 }, g);
+    // Golden Đông Sơn tiara & hairpin
+    mk('path', { d: 'M -40,-44 Q 0,-64 40,-44', fill: 'none', stroke: '#fbbf24', 'stroke-width': 5.5, 'stroke-linecap': 'round' }, g);
+    mk('circle', { cx: 0, cy: -54, r: 7, fill: '#fb7185', stroke: '#facc15', 'stroke-width': 2 }, g);
+    mk('line', { x1: -36, y1: -80, x2: 38, y2: -68, stroke: '#facc15', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
+  } else if (hg === 'vua_hung_crown') {
+    // Vua Hùng: Iconic Đông Sơn Boat-Shaped Lac-Bird Feather Headdress (Mũ lông chim Ngọc Lũ!)
+    mk('path', { d: 'M -52,-22 Q -52,-64 0,-68 Q 52,-64 52,-22 Q 26,-42 0,-42 Q -26,-42 -52,-22 Z', fill: '#e2e8f0', stroke: '#475569', 'stroke-width': 2.4 }, g);
+    mk('path', { d: 'M -64,-44 Q 0,-28 64,-44 L 54,-76 Q 0,-60 -54,-76 Z', fill: '#eab308', stroke: '#713f12', 'stroke-width': 2.8 }, g);
+    // Sun emblem + 5 majestic bronze-gold Lac feathers!
+    for (let i = -2; i <= 2; i++) {
+      const fx = i * 20;
+      const fh = -124 + Math.abs(i) * 14;
+      mk('path', { class: 'hair-sway', d: `M ${fx - 6},-68 Q ${fx + i * 6},${fh} ${fx + 6},-68 Z`, fill: i === 0 ? '#dc2626' : '#facc15', stroke: '#713f12', 'stroke-width': 2 }, g);
+    }
+    mk('circle', { cx: 0, cy: -52, r: 10, fill: '#dc2626', stroke: '#fef08a', 'stroke-width': 2.5 }, g);
+  } else if (hg === 'sage_bun') {
+    mk('circle', { cx: 0, cy: -74, r: 18, fill: '#f8fafc', stroke: '#64748b', 'stroke-width': 2.2 }, g);
+    mk('path', { d: 'M -50,-20 Q -50,-66 0,-68 Q 50,-66 50,-20 Q 26,-42 0,-42 Q -26,-42 -50,-20 Z', fill: '#f8fafc', stroke: '#64748b', 'stroke-width': 2.2 }, g);
+    mk('line', { x1: -28, y1: -74, x2: 28, y2: -74, stroke: '#eab308', 'stroke-width': 4, 'stroke-linecap': 'round' }, g);
   } else {
     // Stylish layered short hair with swaying bangs
     mk('path', { d: 'M -54,-18 Q -56,-68 0,-72 Q 56,-68 54,-18 Q 34,-44 6,-42 Q -18,-48 -54,-18 Z', fill: arch.hair, stroke: arch.ink, 'stroke-width': 2.5 }, g);
@@ -297,6 +401,40 @@ export function createCharacterRig(parentSvg, cfg = {}) {
   } else if (arch.armor === 'qing_robe') {
     mk('rect', { x: -20, y: -92, width: 40, height: 34, rx: 2, fill: '#b45309', stroke: '#fde047', 'stroke-width': 2 }, torsoG);
     mk('circle', { cx: 0, cy: -75, r: 8, fill: '#dc2626' }, torsoG);
+  } else if (arch.armor === 'son_tinh_dong_son') {
+    // Đông Sơn sun medallion + mountain zigzag trim + leaf/bronze shoulder guards!
+    mk('circle', { cx: 0, cy: -76, r: 18, fill: '#eab308', stroke: '#713f12', 'stroke-width': 2.4 }, torsoG);
+    mk('circle', { cx: 0, cy: -76, r: 8, fill: '#10b981' }, torsoG);
+    mk('path', { d: 'M -34,-44 L -22,-54 L -10,-44 L 2,-54 L 14,-44 L 26,-54 L 36,-44', fill: 'none', stroke: '#facc15', 'stroke-width': 3 }, torsoG);
+    mk('path', { d: 'M -56,-106 Q -42,-124 -26,-108 Q -38,-94 -56,-106 Z', fill: '#b45309', stroke: '#451a03', 'stroke-width': 2.4 }, torsoG);
+    mk('path', { d: 'M 56,-106 Q 42,-124 26,-108 Q 38,-94 56,-106 Z', fill: '#d97706', stroke: '#451a03', 'stroke-width': 2.4 }, torsoG);
+  } else if (arch.armor === 'thuy_tinh_scales') {
+    // Sea-dragon scale armor + glowing aqua wave emblem + fin pauldrons!
+    for (let r = 0; r < 3; r++) {
+      for (let c = -2; c <= 2; c++) {
+        mk('path', {
+          d: `M ${c * 14 - 7},${-96 + r * 20} Q ${c * 14},${-82 + r * 20} ${c * 14 + 7},${-96 + r * 20}`,
+          fill: 'none', stroke: '#38bdf8', 'stroke-width': 2.4, opacity: 0.9,
+        }, torsoG);
+      }
+    }
+    mk('path', { d: 'M -46,-104 L -72,-126 L -54,-92 Z', fill: '#38bdf8', stroke: '#082f49', 'stroke-width': 2.4 }, torsoG);
+    mk('path', { d: 'M 46,-104 L 72,-126 L 54,-92 Z', fill: '#7dd3fc', stroke: '#082f49', 'stroke-width': 2.4 }, torsoG);
+  } else if (arch.armor === 'my_nuong_silk') {
+    // Văn Lang princess embroidered collar + golden lotus pendant + flowing silk waist sash
+    mk('path', { d: 'M -24,-118 L 0,-74 L 24,-118', fill: '#fde68a', stroke: '#b45309', 'stroke-width': 2.5 }, torsoG);
+    mk('circle', { cx: 0, cy: -66, r: 9, fill: '#facc15', stroke: '#881337', 'stroke-width': 2 }, torsoG);
+    mk('path', { d: 'M -36,16 L 36,16 L 52,82 Q 0,94 -52,82 Z', fill: '#be123c', stroke: '#4c0519', 'stroke-width': 2.8 }, torsoG);
+    mk('path', { d: 'M -42,68 L 42,68', stroke: '#fbbf24', 'stroke-width': 4.5, 'stroke-dasharray': '8 6' }, torsoG);
+  } else if (arch.armor === 'vua_hung_robe') {
+    // Royal Đông Sơn sun & bronze drum pattern on robe!
+    mk('circle', { cx: 0, cy: -68, r: 22, fill: '#facc15', stroke: '#713f12', 'stroke-width': 2.5 }, torsoG);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2;
+      mk('line', { x1: Math.cos(a) * 10, y1: -68 + Math.sin(a) * 10, x2: Math.cos(a) * 20, y2: -68 + Math.sin(a) * 20, stroke: '#991b1b', 'stroke-width': 2.5 }, torsoG);
+    }
+    mk('path', { d: 'M -42,16 L 42,16 L 54,78 Q 0,90 -54,78 Z', fill: '#991b1b', stroke: '#450a0a', 'stroke-width': 2.8 }, torsoG);
+    mk('path', { d: 'M -46,66 L 46,66', stroke: '#facc15', 'stroke-width': 5 }, torsoG);
   }
 
   // ---- NECK & HEAD RIG ----
@@ -338,6 +476,14 @@ export function createCharacterRig(parentSvg, cfg = {}) {
   // Expressive Viseme Mouth
   const mouthPath = mk('path', { d: 'M -12,24 Q 0,28 12,24', fill: '#450a0a', stroke: arch.ink, 'stroke-width': 2.8, 'stroke-linecap': 'round' }, faceG);
   const teethLine = mk('line', { x1: -8, y1: 23, x2: 8, y2: 23, stroke: '#ffffff', 'stroke-width': 3.5, 'stroke-linecap': 'round', opacity: 0 }, faceG);
+
+  // Flowing royal/sage white beard for Vua Hùng & Thái Bạch Kim Tinh!
+  if (arch.beard === 'king_white') {
+    mk('path', {
+      d: 'M -24,22 Q -30,52 0,74 Q 30,52 24,22 Q 0,34 -24,22 Z',
+      fill: '#f1f5f9', stroke: '#64748b', 'stroke-width': 2.2, opacity: 0.96,
+    }, faceG);
+  }
 
   // Headgear anchored on head
   const headgearG = buildHeadgear(arch, headG);
