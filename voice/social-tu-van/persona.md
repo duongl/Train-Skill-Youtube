@@ -6,6 +6,9 @@
 
 ## 2. Quy Tắc Viết Kịch Bản & Đọc Con Số Cho OmniVoice
 - **Viết chữ cho số tiền & ngày tháng trong kịch bản TTS**: Thay vì viết `"2.200.000đ"` hay `"30/11"` (có thể làm TTS đọc cứng), viết rõ bằng chữ tiếng Việt tự nhiên: `"hai triệu hai trăm nghìn đồng"`, `"tám trăm nghìn đồng"`, `"ngày ba mươi tháng mười một"`, `"mười suất"`.
+- **Phát âm tên thương hiệu chữ cái & từ tiếng Anh chuẩn cho OmniVoice**:
+  - Tên thương hiệu ghép số + chữ cái tiếng Anh: phiên âm đúng tên chữ cái tiếng Anh (ví dụ `3M` → **`ba em`**, tuyệt đối không viết `"ba mờ"` dễ bị nghe thành "ba mươi").
+  - Từ tiếng Anh hay bị TTS đọc lệch kiểu Việt: phiên âm giữ đúng âm tiếng Anh tự nhiên (ví dụ `coupon` → **`cu pon`** cho âm `/ˈkuːpɒn/` chuẩn tiếng Anh, `combo`, `reset`, `car care` giữ nguyên).
 - **Chia câu ngắn `8–16 từ` khớp đúng từng hộp thoại trên màn hình**:
   - Câu 1 (`banter` / Hook nỗi đau): *"Làm lẻ từng dịch vụ tưởng tiết kiệm, nhưng cộng lại có khi tốn hơn cả triệu đồng!"*
   - Câu 2 (`punchline` / Cầu nối): *"Anh chị thử tính nhé!"*

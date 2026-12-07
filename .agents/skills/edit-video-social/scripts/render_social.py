@@ -292,14 +292,14 @@ def main():
     else:
         build_social_audio(synced_beats, total_dur, sfx_wav, out_bgm_wav=bgm_wav)
 
-    bgm_vol = float(brief.get("bgm_volume", 0.24))  # 20% ~ 30% clean bed behind voice & SFX
+    bgm_vol = float(brief.get("bgm_volume", 0.35))  # Default 35% (or 40-50% for branded client music)
     sfx_vol = float(brief.get("sfx_volume", 0.42))
     premix = os.path.join(work, "premix.wav")
     fc = (
         "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=1.0,asplit=2[v_m][v_sc];"
         f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={sfx_vol:.3f}[sfx];"
         f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={bgm_vol:.3f}[bgm_r];"
-        "[bgm_r][v_sc]sidechaincompress=threshold=0.03:ratio=3.2:attack=15:release=240:makeup=1[bgm_d];"
+        "[bgm_r][v_sc]sidechaincompress=threshold=0.08:ratio=1.7:attack=25:release=260:makeup=1[bgm_d];"
         "[v_m][sfx][bgm_d]amix=inputs=3:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.90[mix]"
     )
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
