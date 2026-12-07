@@ -1,0 +1,109 @@
+{
+  "project_name": "Uu-Dai-Cham-Soc-Xe-Cuoi-Nam",
+  "brand_name": "MẠNH CƯỜNG AUTO CARE",
+  "aspect": "9:16",
+  "theme": "cyan-pro",
+  "voice": "social-tu-van",
+  "media": [],
+  "beats": [
+    {
+      "type": "hook",
+      "top_text": "LÀM LẺ TỪNG DỊCH VỤ?",
+      "bottom_sub": "CỘNG LẠI CÓ KHI",
+      "bottom_accent": "TỐN HƠN CẢ TRIỆU",
+      "voice_lines": [
+        { "tone": "banter", "text": "Cuối năm chăm xe mà làm lẻ từng dịch vụ, tưởng tiết kiệm nhưng cộng lại có khi tốn hơn cả triệu đồng!" }
+      ]
+    },
+    {
+      "type": "bridge",
+      "text": "ANH CHỊ THỬ TÍNH NHÉ!",
+      "voice_lines": [
+        { "tone": "punchline", "text": "Anh chị thử tính nhé!" }
+      ]
+    },
+    {
+      "type": "retail_anchor",
+      "kicker": "LÀM LẺ THAM KHẢO",
+      "items": [
+        { "icon": "clean", "name": "VỆ SINH NỘI THẤT CHUYÊN SÂU", "price": 2000000, "price_label": "~2.000.000Đ" },
+        { "icon": "ac",    "name": "VỆ SINH KHOANG MÁY & MÁY LẠNH", "price": 1000000, "price_label": "~1.000.000Đ" }
+      ],
+      "total_price": 3000000,
+      "kicker_note": "...CHƯA TÍNH KHỬ MÙI & DƯỠNG BÓNG",
+      "voice_lines": [
+        { "tone": "normal", "text": "Vệ sinh nội thất chuyên sâu, tham khảo khoảng hai triệu đồng." },
+        { "tone": "normal", "text": "Vệ sinh khoang máy và máy lạnh, thêm khoảng một triệu đồng." },
+        { "tone": "punchline", "text": "Tổng cộng đã ba triệu đồng, mà chưa tính khử mùi và dưỡng bóng!" }
+      ]
+    },
+    {
+      "type": "combo_hero",
+      "combo_name": "COMBO CHĂM XE CUỐI NĂM",
+      "price_prefix": "CHỈ TỪ",
+      "combo_price": 2200000,
+      "items": [
+        { "icon": "clean",  "name": "VỆ SINH NỘI THẤT CHUYÊN SÂU", "cue_keyword": "nội thất" },
+        { "icon": "ac",     "name": "VỆ SINH KHOANG MÁY & MÁY LẠNH", "cue_keyword": "máy lạnh" },
+        { "icon": "shield", "name": "KHỬ MÙI & DƯỠNG BÓNG SƠN", "gift": true, "gift_label": "TẶNG", "cue_keyword": "tặng" }
+      ],
+      "voice_lines": [
+        { "tone": "punchline", "text": "Nhưng với Combo chăm sóc xe cuối năm bên em, giá trọn gói chỉ từ hai triệu hai trăm nghìn đồng," },
+        { "tone": "normal", "text": "đã bao gồm vệ sinh nội thất chuyên sâu, vệ sinh khoang máy máy lạnh và tặng thêm khử mùi dưỡng bóng." }
+      ]
+    },
+    {
+      "type": "price_slash",
+      "kicker": "SO VỚI GIÁ LẺ THAM KHẢO",
+      "old_price": 3000000,
+      "new_price": 2200000,
+      "save_label": "TIẾT KIỆM NGAY",
+      "save_amount": 800000,
+      "voice_lines": [
+        { "tone": "punchline", "text": "So với mức giá lẻ tham khảo vừa rồi, anh chị tiết kiệm ngay tám trăm nghìn đồng!" }
+      ]
+    },
+    {
+      "type": "bonus_coupons",
+      "title": "TẶNG THÊM",
+      "coupon_count": 3,
+      "coupon_each_label": "100K",
+      "value_label": "3 COUPON • TỔNG TRỊ GIÁ",
+      "total_value": 300000,
+      "note": "CHO NHỮNG LẦN CHĂM XE TIẾP THEO",
+      "voice_lines": [
+        { "tone": "normal", "text": "Lại được tặng thêm ba coupon, tổng trị giá ba trăm nghìn đồng cho những lần chăm xe tiếp theo." }
+      ]
+    },
+    {
+      "type": "disclaimer",
+      "kicker": "LƯU Ý",
+      "text": "MỨC TIẾT KIỆM THỰC TẾ CÒN TÙY DÒNG XE VÀ TÌNH TRẠNG XE.",
+      "voice_lines": [
+        { "tone": "serious", "text": "Lưu ý, mức tiết kiệm thực tế còn tùy dòng xe và tình trạng xe." }
+      ]
+    },
+    {
+      "type": "scarcity",
+      "top_label": "CHỈ",
+      "highlight": "10 SUẤT",
+      "sub_label": "ƯU ĐÃI CUỐI NĂM",
+      "deadline": "ÁP DỤNG ĐẾN HẾT 31/12",
+      "voice_lines": [
+        { "tone": "suspense", "text": "Chương trình chỉ áp dụng mười suất ưu đãi đến hết ngày ba mươi mốt tháng mười hai." }
+      ]
+    },
+    {
+      "type": "cta_geo",
+      "geo_prefix": "ANH CHỊ CẦN CHĂM XE CUỐI NĂM",
+      "geo_area": "ĐẶT LỊCH NGAY HÔM NAY",
+      "action_label": "INBOX NGAY TỪ KHÓA",
+      "keyword": "CUỐI NĂM",
+      "sub_text": "ĐỂ ĐƯỢC BÁO GIÁ CHI TIẾT & GIỮ SUẤT ƯU ĐÃI",
+      "address": "ĐỊA CHỈ & HOTLINE SẼ CẬP NHẬT TỪ KHÁCH HÀNG",
+      "voice_lines": [
+        { "tone": "banter", "text": "Anh chị cần chăm xe đón Tết, inbox ngay từ khóa cuối năm để bên em báo giá và giữ suất ưu đãi nhé!" }
+      ]
+    }
+  ]
+}

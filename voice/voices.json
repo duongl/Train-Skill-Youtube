@@ -17,6 +17,14 @@
       "language": "vi",
       "style": "Hài hước, nhịp nhanh vừa, lôi cuốn, dí dỏm, giọng Bắc tự nhiên",
       "source_url": "https://youtu.be/h2pzvHk6NQg"
+    },
+    {
+      "id": "social-tu-van",
+      "folder": "voice/social-tu-van",
+      "display_name": "Social Tư Vấn Dịch Vụ (Edit Video Social)",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "Tư vấn chuyên nghiệp, gãy gọn, rõ con số báo giá & CTA chuẩn TikTok/Facebook Reels"
     }
   ]
 }

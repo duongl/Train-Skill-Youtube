@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edit Video Social — Upgraded Glassmorphic Commercial Engine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@500;600;700;800;900&display=swap');
+  :root {
+    --accent: #18a8ff;
+    --accent2: #5ee3ff;
+    --gold: #ffbe3b;
+    --danger: #ff4757;
+    --bg-glass: rgba(8, 16, 32, 0.84);
+    --border-glass: rgba(45, 174, 255, 0.72);
+    --glow: rgba(24, 168, 255, 0.42);
+    --text: #f7fbff;
+    --muted: #b8cde3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #060b14;
+    font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  #stage {
+    position: relative;
+    width: 100vw; height: 100vh;
+    overflow: hidden;
+    background: #080f1c;
+  }
+
+  /* ---- CINEMATIC BACKGROUND LAYER (Ken Burns Photo-to-Video + Whip Transition!) ---- */
+  #bg-wrap {
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  .bg-slide {
+    position: absolute; inset: -6%;
+    width: 112%; height: 112%;
+    background-size: cover; background-position: center;
+    opacity: 0;
+    will-change: transform, opacity, filter;
+  }
+  /* Cinematic dark-contrast vignette & subtle brand light tint */
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none;
+    background:
+      radial-gradient(ellipse at 50% 42%, rgba(8,18,36,0.16) 0%, rgba(5,10,20,0.68) 72%, rgba(3,7,15,0.88) 100%),
+      linear-gradient(180deg, rgba(4,10,22,0.62) 0%, rgba(4,10,22,0.10) 24%, rgba(4,10,22,0.12) 72%, rgba(4,10,22,0.78) 100%);
+  }
+  /* Subtle floating light particles over background */
+  #fx-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
+  }
+  /* Flash transition overlay for punchy social cuts */
+  #cut-flash {
+    position: absolute; inset: 0; pointer-events: none; z-index: 30;
+    background: radial-gradient(circle, rgba(160,225,255,0.55) 0%, rgba(24,168,255,0.0) 72%);
+    opacity: 0;
+  }
+
+  /* ---- TOP BRAND WATERMARK BAR (Safe below TikTok/Reels top UI) ---- */
+  #brand-top {
+    position: absolute; top: 4.5%; left: 0; right: 0; z-index: 15;
+    display: flex; justify-content: center; align-items: center; gap: 12px;
+    opacity: 0.92;
+  }
+  .brand-pill {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 10px 26px; border-radius: 999px;
+    background: rgba(8, 16, 32, 0.65);
+    border: 1.5px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(12px);
+    font-size: 24px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.35);
+  }
+  .brand-dot {
+    width: 12px; height: 12px; border-radius: 50%;
+    background: var(--accent); box-shadow: 0 0 14px var(--accent);
+  }
+
+  /* ---- SAFE-ZONE STAGE CONTAINER (Clear of right TikTok buttons & bottom 20% caption area!) ---- */
+  #hud-layer {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 14% 7.5% 21% 6.5%;
+  }
+
+  /* ---- BEAT 1 & 2: KINETIC HOOK TYPOGRAPHY ---- */
+  .hook-top {
+    position: absolute; top: 13%; left: 6%; right: 6%; text-align: center;
+    font-size: 62px; font-weight: 900; line-height: 1.15; letter-spacing: -0.01em;
+    text-transform: uppercase;
+    text-shadow: 0 6px 26px rgba(0,0,0,0.85), 0 2px 6px rgba(0,0,0,0.95);
+  }
+  .hook-bottom {
+    position: absolute; bottom: 23%; left: 6%; right: 6%; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .hook-sub {
+    font-size: 50px; font-weight: 900; text-transform: uppercase;
+    text-shadow: 0 6px 22px rgba(0,0,0,0.9);
+  }
+  .hook-accent {
+    font-size: 66px; font-weight: 900; text-transform: uppercase;
+    background: linear-gradient(180deg, #ffffff 0%, var(--accent2) 45%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 18px var(--glow)) drop-shadow(0 3px 6px rgba(0,0,0,0.95));
+  }
+  .bridge-center {
+    font-size: 72px; font-weight: 900; text-align: center; text-transform: uppercase;
+    line-height: 1.15; padding: 24px 36px; border-radius: 24px;
+    background: rgba(8, 16, 32, 0.55); border: 2px solid rgba(255,255,255,0.18);
+    backdrop-filter: blur(10px);
+    text-shadow: 0 6px 24px rgba(0,0,0,0.85);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+
+  /* ---- PREMIUM FROSTED GLASS PRICING & PROMO CARD ---- */
+  .glass-card {
+    position: relative; width: 100%; max-width: 920px;
+    border-radius: 28px;
+    background: var(--bg-glass);
+    border: 2.5px solid var(--border-glass);
+    box-shadow:
+      0 24px 70px rgba(0,0,0,0.65),
+      0 0 38px var(--glow),
+      inset 0 1px 0 rgba(255,255,255,0.22);
+    backdrop-filter: blur(18px);
+    padding: 40px 42px;
+    overflow: hidden;
+  }
+  .glass-card.compact {
+    position: absolute; bottom: 20.5%; left: 6.5%; right: 7.5%; width: auto;
+    padding: 28px 34px; border-radius: 22px;
+  }
+  /* Animated specular glass shimmer sweeping diagonally across card */
+  .card-shimmer {
+    position: absolute; top: -40%; left: -60%; width: 45%; height: 180%;
+    background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.14) 50%, transparent 80%);
+    transform: rotate(18deg); pointer-events: none;
+  }
+  .card-kicker {
+    text-align: center; font-size: 28px; font-weight: 800; letter-spacing: 0.12em;
+    color: var(--accent2); text-transform: uppercase; margin-bottom: 14px;
+  }
+  .card-title {
+    text-align: center; font-size: 54px; font-weight: 900; line-height: 1.15;
+    text-transform: uppercase; letter-spacing: -0.01em; margin-bottom: 10px;
+    text-shadow: 0 4px 18px rgba(0,0,0,0.55);
+  }
+  .card-sub {
+    text-align: center; font-size: 28px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px;
+  }
+  .hero-price {
+    text-align: center; font-size: 86px; font-weight: 900; line-height: 1.05;
+    letter-spacing: -0.02em; margin: 10px 0 26px;
+    background: linear-gradient(180deg, #ffffff 0%, var(--accent2) 38%, var(--accent) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 26px var(--glow));
+  }
+  .hero-price.gold {
+    background: linear-gradient(180deg, #fff8d6 0%, #ffd56b 45%, #ff9f1a 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 8px 28px rgba(255,190,59,0.55));
+  }
+
+  /* ---- SERVICE / CHECKLIST ROWS ---- */
+  .row-list { display: flex; flex-direction: column; gap: 18px; margin-top: 16px; }
+  .svc-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 18px;
+    padding: 18px 22px; border-radius: 18px;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.11);
+  }
+  .svc-left { display: flex; align-items: center; gap: 16px; min-width: 0; }
+  .svc-icon {
+    flex: 0 0 54px; width: 54px; height: 54px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(24,168,255,0.28), rgba(24,168,255,0.08));
+    border: 1.5px solid var(--border-glass);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent2);
+  }
+  .svc-name {
+    font-size: 31px; font-weight: 800; text-transform: uppercase; line-height: 1.2;
+  }
+  .svc-price {
+    flex: 0 0 auto; font-size: 34px; font-weight: 900; color: var(--accent2);
+    white-space: nowrap;
+  }
+  .svc-check {
+    flex: 0 0 46px; width: 46px; height: 46px; border-radius: 50%;
+    background: rgba(24,168,255,0.18); border: 2px solid var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .gift-pill {
+    flex: 0 0 auto; padding: 10px 22px; border-radius: 12px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #041224; font-size: 26px; font-weight: 900; letter-spacing: 0.06em;
+    box-shadow: 0 0 22px var(--glow);
+  }
+  .divider {
+    height: 2px; width: 100%; margin: 24px 0 18px;
+    background: linear-gradient(90deg, transparent, var(--border-glass), transparent);
+  }
+  .total-row {
+    display: flex; align-items: baseline; justify-content: space-between;
+  }
+  .total-label { font-size: 38px; font-weight: 900; letter-spacing: 0.04em; }
+  .total-val {
+    font-size: 62px; font-weight: 900; color: var(--accent2);
+    text-shadow: 0 0 24px var(--glow);
+  }
+  .sub-note {
+    text-align: right; font-size: 27px; font-weight: 700; color: var(--gold);
+    margin-top: 8px; letter-spacing: 0.03em;
+  }
+
+  /* ---- BEAT 5: PRICE SLASH & SAVINGS ---- */
+  .slash-wrap {
+    position: relative; display: inline-block; margin: 12px auto 8px;
+    font-size: 60px; font-weight: 900; color: rgba(255,255,255,0.78);
+  }
+  .slash-line {
+    position: absolute; left: -6%; top: 50%; height: 9px; border-radius: 6px;
+    background: linear-gradient(90deg, var(--danger), #ff8a5b);
+    box-shadow: 0 0 18px rgba(255,71,87,0.85);
+    transform: translateY(-50%) rotate(-5deg);
+    transform-origin: left center;
+  }
+  .new-price-mid {
+    text-align: center; font-size: 64px; font-weight: 900; color: #ffffff;
+    margin: 6px 0 24px;
+  }
+
+  /* ---- BEAT 6: NOTCHED COUPON TICKET STACK ---- */
+  .coupon-row {
+    display: flex; justify-content: center; gap: 20px; margin: 26px 0 28px;
+  }
+  .coupon-ticket {
+    position: relative; flex: 1; max-width: 240px; height: 136px; border-radius: 18px;
+    background: linear-gradient(135deg, var(--accent) 0%, #0d63c7 100%);
+    border: 2px solid rgba(255,255,255,0.45);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.45), 0 0 24px var(--glow);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px;
+  }
+  .coupon-ticket::before, .coupon-ticket::after {
+    content: ''; position: absolute; top: 50%; width: 22px; height: 22px;
+    border-radius: 50%; background: #081224; transform: translateY(-50%);
+  }
+  .coupon-ticket::before { left: -12px; }
+  .coupon-ticket::after  { right: -12px; }
+  .coupon-label { font-size: 28px; font-weight: 900; letter-spacing: 0.08em; color: #fff; }
+  .coupon-val   { font-size: 24px; font-weight: 800; color: #ffe799; }
+
+  /* ---- BEAT 8 & 9: URGENCY PILL & GLOWING CTA KEYWORD BUTTON ---- */
+  .deadline-pill {
+    display: inline-block; margin: 22px auto 0; padding: 18px 42px; border-radius: 999px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #041224; font-size: 36px; font-weight: 900; letter-spacing: 0.04em;
+    box-shadow: 0 0 32px var(--glow);
+  }
+  .cta-keyword {
+    position: relative; overflow: hidden;
+    display: inline-block; margin: 20px auto 22px; padding: 24px 68px; border-radius: 22px;
+    background: linear-gradient(180deg, #ffffff 0%, #e8f5ff 100%);
+    color: #0868cc; font-size: 62px; font-weight: 900; letter-spacing: 0.08em;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.45), 0 0 42px rgba(255,255,255,0.45);
+  }
+  .cta-address {
+    text-align: center; font-size: 28px; font-weight: 700; color: var(--muted);
+    margin-top: 10px; line-height: 1.4;
+  }
+  .cta-brand {
+    text-align: center; font-size: 40px; font-weight: 900; color: #ffffff;
+    letter-spacing: 0.08em; margin-top: 16px; text-transform: uppercase;
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg-wrap"></div>
+  <div id="vignette"></div>
+  <canvas id="fx-canvas"></canvas>
+  <div id="brand-top"><div class="brand-pill"><span class="brand-dot"></span><span id="brand-name-top">AUTO CARE</span></div></div>
+  <div id="hud-layer"></div>
+  <div id="cut-flash"></div>
+</div>
+
+<script>
+// Deterministic Fixed-Clock Commercial Social Video Engine (1080x1920 9:16 or 1920x1080 16:9)
+const THEMES = {
+  'cyan-pro':      { accent: '#18a8ff', accent2: '#6ce6ff', gold: '#ffbe3b', glass: 'rgba(8, 16, 34, 0.84)', border: 'rgba(42, 178, 255, 0.78)', glow: 'rgba(24, 168, 255, 0.44)' },
+  'gold-luxury':   { accent: '#f5a623', accent2: '#ffe184', gold: '#fff0b3', glass: 'rgba(18, 14, 10, 0.86)', border: 'rgba(245, 178, 56, 0.80)', glow: 'rgba(245, 166, 35, 0.44)' },
+  'crimson-sport': { accent: '#ff3b4e', accent2: '#ff8a7a', gold: '#ffd15c', glass: 'rgba(22, 10, 14, 0.86)', border: 'rgba(255, 68, 88, 0.80)',  glow: 'rgba(255, 59, 78, 0.44)' },
+  'emerald-fresh': { accent: '#10c988', accent2: '#6cf5c2', gold: '#ffd15c', glass: 'rgba(8, 24, 20, 0.85)',  border: 'rgba(24, 212, 148, 0.78)', glow: 'rgba(16, 201, 136, 0.42)' },
+};
+
+const ICONS = {
+  clean:  `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M12 3l2.2 5.3L20 10l-5.3 2.2L12 18l-2.2-5.8L4 10l5.8-1.7z"/></svg>`,
+  ac:     `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/></svg>`,
+  shield: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2l8 4v6c0 5.5-3.8 9.7-8 11-4.2-1.3-8-5.5-8-11V6l8-4z"/></svg>`,
+  gift:   `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8"/><path d="M12 8H8.5a2.5 2.5 0 010-5C11 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 000-5C13 3 12 8 12 8z"/></svg>`,
+  car:    `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 14l1.5-5A2 2 0 018.4 7.5h7.2a2 2 0 011.9 1.5L19 14"/><rect x="3" y="14" width="18" height="5" rx="2"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg>`,
+  check:  `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5ee3ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path class="chk-path" d="M5 13l4.5 4.5L19 7"/></svg>`,
+};
+
+const clamp01 = (x) => Math.max(0, Math.min(1, x));
+const easeOutBack = (x) => { const c = clamp01(x); const t = c - 1; return 1 + 2.4 * t * t * t + 1.4 * t * t; };
+const easeOutCubic = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+const fmtVND = (n) => Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'Đ';
+
+let BRIEF = null;
+let BEATS = [];
+let SLIDES = [];
+let activeBeatIdx = -1;
+let fxCtx = null, fxW = 1080, fxH = 1920;
+
+// Ambient bokeh dust motes rendered deterministically from time t
+function drawParticles(t) {
+  if (!fxCtx) return;
+  fxCtx.clearRect(0, 0, fxW, fxH);
+  for (let i = 0; i < 24; i++) {
+    const seed = i * 97.3;
+    const x = ((seed * 13.7 + Math.sin(t * 0.4 + seed) * 35) % fxW + fxW) % fxW;
+    const y = ((fxH - ((t * (28 + (i % 5) * 11) + seed * 19) % (fxH + 60))) + fxH) % fxH;
+    const r = 2 + (i % 4) * 1.4;
+    const a = 0.10 + 0.16 * (0.5 + 0.5 * Math.sin(t * 2.1 + seed));
+    fxCtx.fillStyle = i % 3 === 0 ? `rgba(110,230,255,${a})` : `rgba(255,255,255,${a * 0.7})`;
+    fxCtx.beginPath(); fxCtx.arc(x, y, r, 0, Math.PI * 2); fxCtx.fill();
+  }
+}
+
+function applyTheme(name, customAccent) {
+  const th = THEMES[name] || THEMES['cyan-pro'];
+  const r = document.documentElement.style;
+  r.setProperty('--accent', customAccent || th.accent);
+  r.setProperty('--accent2', th.accent2);
+  r.setProperty('--gold', th.gold);
+  r.setProperty('--bg-glass', th.glass);
+  r.setProperty('--border-glass', th.border);
+  r.setProperty('--glow', th.glow);
+}
+
+function buildBackgrounds(mediaList) {
+  const wrap = document.getElementById('bg-wrap');
+  wrap.innerHTML = '';
+  SLIDES = [];
+  const list = (mediaList && mediaList.length) ? mediaList : [null];
+  list.forEach((src, i) => {
+    const d = document.createElement('div');
+    d.className = 'bg-slide';
+    if (src) {
+      d.style.backgroundImage = `url("${src}")`;
+    } else {
+      // Sleek procedural studio dark-garage radial backdrop when testing without photos
+      const hue = 205 + (i % 4) * 10;
+      d.style.background = `radial-gradient(circle at ${35 + (i % 3) * 15}% 40%, hsl(${hue}, 42%, 22%) 0%, hsl(${hue}, 38%, 10%) 60%, #050a14 100%)`;
+    }
+    wrap.appendChild(d);
+    SLIDES.push({ el: d, dir: i % 2 === 0 ? 1 : -1 });
+  });
+}
+
+function renderBeatDOM(b) {
+  const hud = document.getElementById('hud-layer');
+  const brand = BRIEF.brand_name || 'AUTO CARE';
+  if (b.type === 'hook') {
+    hud.innerHTML = `
+      <div class="hook-top" id="hk-top">${b.top_text || ''}</div>
+      <div class="hook-bottom" id="hk-bot">
+        <div class="hook-sub">${b.bottom_sub || ''}</div>
+        <div class="hook-accent">${b.bottom_accent || ''}</div>
+      </div>`;
+  } else if (b.type === 'bridge') {
+    hud.innerHTML = `<div class="bridge-center" id="br-box">${b.text || ''}</div>`;
+  } else if (b.type === 'retail_anchor') {
+    const rows = (b.items || []).map((it, i) => `
+      <div class="svc-row" id="row-${i}">
+        <div class="svc-left">
+          <div class="svc-icon">${ICONS[it.icon] || ICONS.clean}</div>
+          <div class="svc-name">${it.name}</div>
+        </div>
+        <div class="svc-price">${it.price_label || ('~' + fmtVND(it.price))}</div>
+      </div>`).join('');
+    hud.innerHTML = `
+      <div class="glass-card" id="main-card">
+        <div class="card-shimmer" id="shimmer"></div>
+        <div class="card-kicker">${b.kicker || 'LÀM LẺ THAM KHẢO'}</div>
+        <div class="row-list">${rows}</div>
+        <div class="divider" id="tot-div"></div>
+        <div class="total-row" id="tot-row">
+          <div class="total-label">TỔNG</div>
+          <div class="total-val" id="tot-val">${fmtVND(b.total_price || 0)}</div>
+        </div>
+        <div class="sub-note" id="sub-note">${b.kicker_note || ''}</div>
+      </div>`;
+  } else if (b.type === 'combo_hero') {
+    const rows = (b.items || []).map((it, i) => `
+      <div class="svc-row" id="crow-${i}">
+        <div class="svc-left">
+          <div class="svc-icon">${ICONS[it.icon] || ICONS.clean}</div>
+          <div class="svc-name">${it.name}</div>
+        </div>
+        ${it.gift
+          ? `<div class="gift-pill">${it.gift_label || 'TẶNG'}</div>`
+          : `<div class="svc-check">${ICONS.check}</div>`}
+      </div>`).join('');
+    hud.innerHTML = `
+      <div class="glass-card" id="main-card">
+        <div class="card-shimmer" id="shimmer"></div>
+        <div class="card-kicker">TẠI ${brand}</div>
+        <div class="card-title">${b.combo_name || 'COMBO ƯU ĐÃI'}</div>
+        <div class="card-sub">${b.price_prefix || 'CHỈ TỪ'}</div>
+        <div class="hero-price" id="combo-price">${fmtVND(b.combo_price || 0)}</div>
+        <div class="row-list">${rows}</div>
+      </div>`;
+  } else if (b.type === 'price_slash') {
+    hud.innerHTML = `
+      <div class="glass-card" id="main-card" style="text-align:center;">
+        <div class="card-shimmer" id="shimmer"></div>
+        <div class="card-kicker">${b.kicker || 'SO VỚI GIÁ LẺ THAM KHẢO'}</div>
+        <div class="slash-wrap" id="old-wrap">
+          <span>${fmtVND(b.old_price || 0)}</span>
+          <div class="slash-line" id="slash-line" style="width:0%"></div>
+        </div>
+        <div class="new-price-mid" id="new-mid">${fmtVND(b.new_price || 0)}</div>
+        <div class="divider"></div>
+        <div class="card-sub" id="save-lbl">${b.save_label || 'TIẾT KIỆM NGAY'}</div>
+        <div class="hero-price gold" id="save-val" style="margin-bottom:4px;">${fmtVND(b.save_amount || 0)}</div>
+      </div>`;
+  } else if (b.type === 'bonus_coupons') {
+    const count = b.coupon_count || 3;
+    const perVal = b.coupon_each_label || 'VOUCHER';
+    const tickets = Array.from({ length: count }, (_, i) => `
+      <div class="coupon-ticket" id="cp-${i}">
+        <div class="coupon-label">COUPON</div>
+        <div class="coupon-val">${perVal}</div>
+      </div>`).join('');
+    hud.innerHTML = `
+      <div class="glass-card" id="main-card" style="text-align:center;">
+        <div class="card-shimmer" id="shimmer"></div>
+        <div class="card-title">${b.title || 'TẶNG THÊM'}</div>
+        <div class="coupon-row">${tickets}</div>
+        <div class="card-sub" id="cp-sub">${b.value_label || ''}</div>
+        <div class="hero-price" id="cp-val" style="margin:6px 0 12px;">${fmtVND(b.total_value || 0)}</div>
+        <div class="cta-address" id="cp-note">${b.note || ''}</div>
+      </div>`;
+  } else if (b.type === 'disclaimer') {
+    hud.innerHTML = `
+      <div class="glass-card compact" id="main-card" style="text-align:center;">
+        <div class="card-kicker" style="margin-bottom:8px;">${b.kicker || 'LƯU Ý'}</div>
+        <div style="font-size:31px;font-weight:800;line-height:1.35;text-transform:uppercase;">${b.text || ''}</div>
+      </div>`;
+  } else if (b.type === 'scarcity') {
+    hud.innerHTML = `
+      <div class="glass-card" id="main-card" style="text-align:center;">
+        <div class="card-shimmer" id="shimmer"></div>
+        <div class="card-sub" style="font-size:34px;">${b.top_label || 'CHỈ'}</div>
+        <div class="hero-price gold" id="scar-main" style="font-size:96px;margin:6px 0;">${b.highlight || '10 SUẤT'}</div>
+        <div class="card-title" style="font-size:40px;margin-bottom:6px;">${b.sub_label || 'ƯU ĐÃI CUỐI NĂM'}</div>
+        <div class="deadline-pill" id="dead-pill">${b.deadline || ''}</div>
+      </div>`;
+  } else if (b.type === 'cta_geo') {
+    hud.innerHTML = `
+      <div class="glass-card" id="main-card" style="text-align:center;">
+        <div class="card-shimmer" id="shimmer"></div>
+        <div class="card-sub" style="font-size:32px;">${b.geo_prefix || 'ANH CHỊ TẠI'}</div>
+        <div class="hero-price" style="font-size:58px;margin:4px 0 18px;">${b.geo_area || ''}</div>
+        <div class="card-sub" style="font-size:30px;color:#fff;">${b.action_label || 'INBOX NGAY TỪ KHÓA'}</div>
+        <div class="cta-keyword" id="cta-btn">${b.keyword || 'ƯU ĐÃI'}<div class="card-shimmer" id="btn-shine"></div></div>
+        <div class="cta-address" id="cta-sub">${b.sub_text || ''}</div>
+        ${b.address ? `<div class="cta-address" style="color:var(--accent2);font-size:25px;">${b.address}</div>` : ''}
+        <div class="cta-brand">${brand}</div>
+      </div>`;
+  }
+}
+
+function animateBeat(b, localT, dur) {
+  // Card spring pop-in + specular glass shimmer
+  const card = document.getElementById('main-card');
+  if (card) {
+    const sc = 0.86 + 0.14 * easeOutBack(localT / 0.42);
+    const op = clamp01(localT / 0.22);
+    card.style.opacity = op;
+    card.style.transform = `translateY(${(1 - easeOutCubic(localT / 0.36)) * 42}px) scale(${sc})`;
+  }
+  const sh = document.getElementById('shimmer');
+  if (sh) {
+    const p = ((localT * 0.42) % 1.4) - 0.2;
+    sh.style.left = `${-50 + p * 190}%`;
+  }
+
+  if (b.type === 'hook') {
+    const top = document.getElementById('hk-top');
+    const bot = document.getElementById('hk-bot');
+    const p1 = easeOutBack(localT / 0.38);
+    top.style.opacity = clamp01(localT / 0.18);
+    top.style.transform = `scale(${0.8 + 0.2 * p1})`;
+    const bt = Math.max(0, localT - Math.min(1.2, dur * 0.35));
+    const p2 = easeOutBack(bt / 0.40);
+    bot.style.opacity = clamp01(bt / 0.18);
+    bot.style.transform = `translateY(${(1 - easeOutCubic(bt / 0.35)) * 36}px) scale(${0.84 + 0.16 * p2})`;
+  } else if (b.type === 'bridge') {
+    const br = document.getElementById('br-box');
+    const p = easeOutBack(localT / 0.34);
+    br.style.opacity = clamp01(localT / 0.15);
+    br.style.transform = `scale(${0.75 + 0.25 * p})`;
+  } else if (b.type === 'retail_anchor') {
+    const items = b.items || [];
+    const subTimes = b.item_times || items.map((_, i) => i * (dur * 0.62 / Math.max(1, items.length)));
+    items.forEach((_, i) => {
+      const el = document.getElementById(`row-${i}`);
+      if (!el) return;
+      const dt = localT - (subTimes[i] ?? 0);
+      el.style.opacity = clamp01(dt / 0.20);
+      el.style.transform = `translateX(${(1 - easeOutCubic(dt / 0.32)) * -48}px)`;
+    });
+    const tTot = b.total_time ?? dur * 0.68;
+    const dTot = localT - tTot;
+    const totRow = document.getElementById('tot-row');
+    const totDiv = document.getElementById('tot-div');
+    const totVal = document.getElementById('tot-val');
+    const note = document.getElementById('sub-note');
+    if (totDiv) totDiv.style.opacity = clamp01(dTot / 0.2);
+    if (totRow) {
+      totRow.style.opacity = clamp01(dTot / 0.2);
+      totRow.style.transform = `scale(${0.85 + 0.15 * easeOutBack(dTot / 0.38)})`;
+    }
+    if (totVal && dTot >= 0) {
+      totVal.textContent = fmtVND((b.total_price || 0) * easeOutCubic(dTot / 0.52));
+    }
+    if (note) note.style.opacity = clamp01((localT - (tTot + 0.9)) / 0.25);
+  } else if (b.type === 'combo_hero') {
+    const cp = document.getElementById('combo-price');
+    const pt = Math.max(0, localT - 0.35);
+    if (cp) {
+      cp.style.opacity = clamp01(pt / 0.20);
+      cp.style.transform = `scale(${0.75 + 0.25 * easeOutBack(pt / 0.42)})`;
+      cp.textContent = fmtVND((b.combo_price || 0) * easeOutCubic(pt / 0.55));
+    }
+    const items = b.items || [];
+    const cTimes = b.item_times || items.map((_, i) => dur * 0.42 + i * (dur * 0.45 / Math.max(1, items.length)));
+    items.forEach((_, i) => {
+      const el = document.getElementById(`crow-${i}`);
+      if (!el) return;
+      const dt = localT - (cTimes[i] ?? 0);
+      el.style.opacity = clamp01(dt / 0.20);
+      el.style.transform = `translateY(${(1 - easeOutCubic(dt / 0.30)) * 28}px)`;
+    });
+  } else if (b.type === 'price_slash') {
+    const sl = document.getElementById('slash-line');
+    const mid = document.getElementById('new-mid');
+    const sv = document.getElementById('save-val');
+    const slb = document.getElementById('save-lbl');
+    const tSlash = b.slash_time ?? dur * 0.24;
+    const tSave = b.save_time ?? dur * 0.50;
+    if (sl) sl.style.width = `${112 * easeOutCubic((localT - tSlash) / 0.32)}%`;
+    if (mid) {
+      const dm = localT - (tSlash + 0.18);
+      mid.style.opacity = clamp01(dm / 0.22);
+      mid.style.transform = `scale(${0.86 + 0.14 * easeOutBack(dm / 0.35)})`;
+    }
+    const ds = localT - tSave;
+    if (slb) slb.style.opacity = clamp01(ds / 0.22);
+    if (sv) {
+      sv.style.opacity = clamp01(ds / 0.20);
+      sv.style.transform = `scale(${0.72 + 0.28 * easeOutBack(ds / 0.45)})`;
+      if (ds >= 0) sv.textContent = fmtVND((b.save_amount || 0) * easeOutCubic(ds / 0.55));
+    }
+  } else if (b.type === 'bonus_coupons') {
+    const n = b.coupon_count || 3;
+    for (let i = 0; i < n; i++) {
+      const el = document.getElementById(`cp-${i}`);
+      if (!el) continue;
+      const dt = localT - (0.25 + i * 0.20);
+      el.style.opacity = clamp01(dt / 0.18);
+      el.style.transform = `translateY(${(1 - easeOutBack(dt / 0.38)) * 45}px) rotate(${(i - 1) * 2.5}deg)`;
+    }
+    const dv = localT - (b.val_time ?? dur * 0.42);
+    const val = document.getElementById('cp-val');
+    if (val) {
+      val.style.opacity = clamp01(dv / 0.20);
+      val.style.transform = `scale(${0.78 + 0.22 * easeOutBack(dv / 0.40)})`;
+      if (dv >= 0) val.textContent = fmtVND((b.total_value || 0) * easeOutCubic(dv / 0.50));
+    }
+  } else if (b.type === 'scarcity') {
+    const dp = document.getElementById('dead-pill');
+    const dd = localT - (b.deadline_time ?? dur * 0.42);
+    if (dp) {
+      dp.style.opacity = clamp01(dd / 0.22);
+      dp.style.transform = `scale(${0.78 + 0.22 * easeOutBack(dd / 0.40)})`;
+    }
+  } else if (b.type === 'cta_geo') {
+    const btn = document.getElementById('cta-btn');
+    const db = localT - (b.cta_time ?? dur * 0.28);
+    if (btn) {
+      const pulse = db > 0.45 ? 1 + 0.035 * Math.sin((db - 0.45) * 6.5) : 1;
+      btn.style.opacity = clamp01(db / 0.20);
+      btn.style.transform = `scale(${(0.75 + 0.25 * easeOutBack(db / 0.42)) * pulse})`;
+    }
+    const bs = document.getElementById('btn-shine');
+    if (bs) {
+      const p = ((localT * 0.75) % 1.4) - 0.2;
+      bs.style.left = `${-50 + p * 190}%`;
+    }
+  }
+}
+
+window.__social = {
+  ready: false,
+  init(brief) {
+    BRIEF = brief;
+    BEATS = brief.beats || [];
+    applyTheme(brief.theme || 'cyan-pro', brief.accent_color || null);
+    document.getElementById('brand-name-top').textContent = brief.brand_name || 'AUTO CARE';
+    buildBackgrounds(brief.media || []);
+    const cv = document.getElementById('fx-canvas');
+    fxW = window.innerWidth; fxH = window.innerHeight;
+    cv.width = fxW; cv.height = fxH;
+    fxCtx = cv.getContext('2d');
+    activeBeatIdx = -1;
+    this.ready = true;
+    this.seek(0);
+  },
+  seek(t) {
+    if (!BRIEF || !BEATS.length) return;
+    // 1. Find exact active beat locked to voice_timeline
+    let idx = BEATS.length - 1;
+    for (let i = 0; i < BEATS.length; i++) {
+      if (t < BEATS[i].t1) { idx = i; break; }
+    }
+    const b = BEATS[idx];
+    const localT = Math.max(0, t - b.t0);
+    const dur = Math.max(0.4, b.t1 - b.t0);
+
+    // 2. Smooth Ken Burns photo-to-video motion + whip-zoom cut between media slides!
+    const sIdx = (b.media_idx ?? idx) % SLIDES.length;
+    SLIDES.forEach((s, i) => {
+      if (i === sIdx) {
+        const u = clamp01(localT / dur);
+        const whip = localT < 0.22 ? (1 - easeOutCubic(localT / 0.22)) * 0.12 : 0;
+        const sc = 1.04 + 0.08 * u + whip;
+        const tx = s.dir * (-1.8 + 3.6 * u);
+        const ty = (i % 3 === 0 ? -1.2 : 1.0) * (u - 0.5) * 2.0;
+        const blurPx = (b.type === 'hook' || b.type === 'disclaimer') ? (whip * 22) : (2.2 + whip * 22);
+        s.el.style.opacity = 1;
+        s.el.style.transform = `scale(${sc.toFixed(4)}) translate(${tx.toFixed(2)}%, ${ty.toFixed(2)}%)`;
+        s.el.style.filter = `contrast(1.08) saturate(1.12) brightness(0.84) blur(${blurPx.toFixed(2)}px)`;
+      } else {
+        s.el.style.opacity = 0;
+      }
+    });
+
+    // Subtle light flash pulse right at beat cut transitions (0..0.18s)
+    const fl = document.getElementById('cut-flash');
+    fl.style.opacity = (idx > 0 && localT < 0.18) ? ((1 - localT / 0.18) * 0.42).toFixed(3) : 0;
+
+    // 3. Build DOM once per beat, animate smoothly every frame!
+    if (idx !== activeBeatIdx) {
+      activeBeatIdx = idx;
+      renderBeatDOM(b);
+    }
+    animateBeat(b, localT, dur);
+    drawParticles(t);
+  },
+};
+</script>
+</body>
+</html>

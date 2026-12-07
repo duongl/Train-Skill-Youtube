@@ -1,0 +1,34 @@
+{
+  "id": "social-tu-van",
+  "display_name": "Social Tư Vấn Dịch Vụ (Edit Video Social)",
+  "aliases": ["social", "social tu van", "edit video social", "quang cao", "cham soc xe", "ap car care"],
+  "language": "vi",
+  "gender": "male",
+  "style": "Tư vấn chuyên nghiệp, thân thiện, rõ chữ, nhịp quảng cáo TikTok/Reels dứt khoát, nhấn mạnh con số báo giá & CTA cực cuốn",
+  "persona_file": "persona.md",
+  "source_title": "AP Car Care — Combo Reset Nội Thất (Facebook Reels 9:16)",
+  "engine": "omnivoice",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "fallback_edge_rate": "+8%",
+  "ref_audio": "ref_clean.wav",
+  "ref_text": "Nhưng tại AP Car Care, Combo Reset nội thất chỉ từ hai triệu hai trăm nghìn đồng, đã bao gồm vệ sinh nội thất chuyên sâu, vệ sinh máy lạnh và tặng khử mùi chuyên sâu.",
+  "ref_window_sec": [15.55, 24.40],
+  "ref_duration_sec": 8.85,
+  "omnivoice_params": {
+    "language": "vi",
+    "num_step": 32,
+    "guidance_scale": 2.0,
+    "speed": 1.02
+  },
+  "tone_presets": {
+    "normal":        { "speed": 1.02, "edge_rate": "+8%",  "pause_before": 0.00, "pause_after": 0.32 },
+    "banter":        { "speed": 1.06, "edge_rate": "+12%", "pause_before": 0.00, "pause_after": 0.24 },
+    "joke":          { "speed": 1.04, "edge_rate": "+10%", "pause_before": 0.05, "pause_after": 0.22 },
+    "punchline":     { "speed": 0.99, "edge_rate": "+6%",  "pause_before": 0.14, "pause_after": 0.48 },
+    "serious":       { "speed": 0.96, "edge_rate": "+4%",  "pause_before": 0.10, "pause_after": 0.45 },
+    "suspense":      { "speed": 0.95, "edge_rate": "+3%",  "pause_before": 0.16, "pause_after": 0.50 },
+    "chapter_title": { "speed": 1.00, "edge_rate": "+6%",  "pause_before": 0.25, "pause_after": 0.35 }
+  }
+}
