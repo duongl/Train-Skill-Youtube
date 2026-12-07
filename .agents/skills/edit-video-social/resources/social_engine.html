@@ -320,16 +320,17 @@ let SLIDES = [];
 let activeBeatIdx = -1;
 let fxCtx = null, fxW = 1080, fxH = 1920;
 
-// Ambient bokeh dust motes rendered deterministically from time t
+// Ambient bokeh dust motes — OFF by default for ultra-clean commercial look (enable only when brief.particles === true)
 function drawParticles(t) {
   if (!fxCtx) return;
   fxCtx.clearRect(0, 0, fxW, fxH);
-  for (let i = 0; i < 24; i++) {
+  if (!BRIEF || BRIEF.particles !== true) return;
+  for (let i = 0; i < 20; i++) {
     const seed = i * 97.3;
     const x = ((seed * 13.7 + Math.sin(t * 0.4 + seed) * 35) % fxW + fxW) % fxW;
     const y = ((fxH - ((t * (28 + (i % 5) * 11) + seed * 19) % (fxH + 60))) + fxH) % fxH;
     const r = 2 + (i % 4) * 1.4;
-    const a = 0.10 + 0.16 * (0.5 + 0.5 * Math.sin(t * 2.1 + seed));
+    const a = 0.09 + 0.14 * (0.5 + 0.5 * Math.sin(t * 2.1 + seed));
     fxCtx.fillStyle = i % 3 === 0 ? `rgba(110,230,255,${a})` : `rgba(255,255,255,${a * 0.7})`;
     fxCtx.beginPath(); fxCtx.arc(x, y, r, 0, Math.PI * 2); fxCtx.fill();
   }

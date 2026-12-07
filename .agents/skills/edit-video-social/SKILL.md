@@ -36,18 +36,20 @@ Skill chuyên dụng để dựng **video quảng cáo ưu đãi dịch vụ / b
 2. **Đọc Persona giọng nói** tại [voice/social-tu-van/persona.md](../../../voice/social-tu-van/persona.md) trước khi viết lời thoại trong `brief.json` (nhớ viết số tiền & ngày tháng bằng chữ tiếng Việt trong `voice_lines` để OmniVoice đọc cực mượt!).
 3. **Tạo file `brief.json`** dựa trên mẫu [resources/sample_manh_cuong_brief.json](./resources/sample_manh_cuong_brief.json):
    - Chọn bảng màu thương hiệu (`theme`: `cyan-pro`, `gold-luxury`, `crimson-sport`, `emerald-fresh`, hoặc `accent_color` hex riêng).
-   - Điền đường dẫn ảnh/clip vào mảng `"media": [...]`.
+   - Điền đường dẫn ảnh/clip vào mảng `"media": [...]`. **Mặc định tắt hạt bay (`particles: false`)** để khung hình sạch sẽ, sắc nét ảnh thật của khách!
+   - Nếu khách gửi kèm file nhạc nền riêng (`.mp3`/`.wav`), truyền `"bgm_file": "<đường dẫn>"` và `"bgm_volume": 0.25` (**20%–30%**, tự động chuẩn hóa và ducking nhẹ dưới voice để không bao giờ át giọng & SFX!).
 4. **Chạy xem trước QC 9 nhịp (`--preview-only`)**:
    ```powershell
    python .agents/skills/edit-video-social/scripts/render_social.py --brief _work_tmp/<Ten-Video>/brief.json --preview-only --skip-voice
    ```
    Soi ảnh `_work_tmp/<Ten-Video>/qc_sheet.jpg` bằng `read_file` để chắc chắn không tràn chữ, không che vùng safe-zone TikTok/Reels, đúng giá & đúng ảnh khách.
-5. **Render thành phẩm 1080×1920 + Giọng `social-tu-van` + Kho SFX thật `EDITORNGHIEPDU` + BGM (-14.0 LUFS)**:
+5. **Render thành phẩm 1080×1920 (4 luồng GPU ~50–70 fps) + Giọng `social-tu-van` + SFX mềm không spam + Nhạc nền 20–30% (-14.0 LUFS)**:
    ```powershell
-   python .agents/skills/edit-video-social/scripts/render_social.py --brief _work_tmp/<Ten-Video>/brief.json
+   python .agents/skills/edit-video-social/scripts/render_social.py --brief _work_tmp/<Ten-Video>/brief.json --workers 4
    ```
-   - Tự động gọi `voice\speak.py --voice social-tu-van` tạo `voice_only.wav` + `voice_timeline.json`.
+   - Tự động gọi `voice\speak.py --voice social-tu-van` tạo `voice_only.wav` + `voice_timeline.json` (đã có bộ lọc triệt 100% tiếng bật nghẹn đầu/cuối câu).
    - Khóa khớp **100% từng beat & từng dòng báo giá** theo `voice_timeline.json` (tuyệt đối không lệch hình – tiếng!).
-   - **Tích hợp kho SFX thật `editornghiepdu-sfx` (`scripts/editornghiepdu_sfx.py`)**: Tự động gọi API MCP chính thức của app `EDITORNGHIEPDU 2.0` (`sfx_status` → `sfx_search` → `sfx_resolve`) tải SFX thật đúng từng vai (`whoosh`, `pop`, `tick`, `slash`, `sub_drop`, `chime`, `coupon`, `cta`) — chỉ tự fallback sang SFX tổng hợp khi máy offline/chưa bật token.
-   - Trộn giọng + SFX thật (đã lọc chống chói) + BGM chill-beat 112 BPM tự ducking, master 2-pass EBU R128 **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`** (sạch 100%, không vỡ tiếng!).
+   - **Bộ SFX tinh tế, mềm mại, không cứng và không spam** (tự ưu tiên kéo file gốc từ API `editornghiepdu-sfx` khi đã bật token, fallback sang bộ tổng hợp mềm mượt trong `social_sfx.py`):
+     - `swoosh` (mềm mượt chuyển cảnh/thẻ), `pop` (nẩy mềm cho từng dòng bullet & thẻ Coupon), `counter_rise` (âm tăng dần vút lên theo số tiền chạy động), `cash_coin` (vừa đủ tinh tế ở đúng 3 mốc Tổng/Combo/Tiết kiệm — không spam), `bling` (lấp lánh nhẹ ở badge `TẶNG`, `Coupon` và nút `CTA`), `slash` (gạch giá).
+   - Trộn giọng + SFX + nhạc nền khách (`20–30%` có sidechain ducking), master 2-pass EBU R128 **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`** (sạch 100%, không vỡ tiếng!).
    - Xuất **DUY NHẤT** 1 file `.mp4` vào `output\<Ten-Video>\<Ten-Video>.mp4` và **tự động xóa sạch 100% thư mục `_work_tmp\<Ten-Video>\`** ngay sau khi ghép xong (tuân thủ nghiêm `AGENTS.md`).

@@ -261,17 +261,36 @@ def main():
                     "-f", "concat", "-safe", "0", "-i", c_list, "-c", "copy", raw_vid], check=True)
     print(f"All {n_frames} frames stitched in {time.time()-t_all:.1f}s ({n_frames/(time.time()-t_all):.1f} effective fps)!", flush=True)
 
-    # 4. Generate SFX + BGM, Mix with Sidechain Ducking & 2-Pass Master to -14.0 LUFS!
+    # 4. Generate refined SFX + prepare client custom BGM (or fallback BGM), Mix at 20-30% BGM with sidechain ducking & 2-Pass -14.0 LUFS!
     sfx_wav = os.path.join(work, "sfx_track.wav")
     bgm_wav = os.path.join(work, "bgm_track.wav")
-    build_social_audio(synced_beats, total_dur, sfx_wav, bgm_wav)
+    custom_bgm = brief.get("bgm_file")
+    if custom_bgm:
+        bgm_src = custom_bgm if os.path.isabs(custom_bgm) else os.path.join(brief_dir, custom_bgm)
+        if not os.path.isfile(bgm_src):
+            raise SystemExit(f"Custom bgm_file not found: {bgm_src}")
+        build_social_audio(synced_beats, total_dur, sfx_wav, out_bgm_wav=None)
+        # Normalize client MP3/WAV to consistent -16 LUFS + trim/loop to exact duration + smooth fade-in/out
+        fade_st = max(0.5, total_dur - 2.2)
+        subprocess.run(
+            ["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
+             "-stream_loop", "-1", "-i", bgm_src, "-t", f"{total_dur + 0.3:.3f}",
+             "-af", f"loudnorm=I=-16:TP=-2:LRA=7,afade=t=in:d=0.8,afade=t=out:st={fade_st:.3f}:d=2.2",
+             "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", bgm_wav],
+            check=True,
+        )
+        print(f"[CLIENT BGM] Loaded & balanced: {bgm_src}", flush=True)
+    else:
+        build_social_audio(synced_beats, total_dur, sfx_wav, out_bgm_wav=bgm_wav)
 
+    bgm_vol = float(brief.get("bgm_volume", 0.24))  # 20% ~ 30% clean bed behind voice & SFX
+    sfx_vol = float(brief.get("sfx_volume", 0.42))
     premix = os.path.join(work, "premix.wav")
     fc = (
         "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=1.0,asplit=2[v_m][v_sc];"
-        "[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.45[sfx];"
-        "[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=0.22[bgm_r];"
-        "[bgm_r][v_sc]sidechaincompress=threshold=0.025:ratio=4.5:attack=12:release=220:makeup=1[bgm_d];"
+        f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={sfx_vol:.3f}[sfx];"
+        f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={bgm_vol:.3f}[bgm_r];"
+        "[bgm_r][v_sc]sidechaincompress=threshold=0.03:ratio=3.2:attack=15:release=240:makeup=1[bgm_d];"
         "[v_m][sfx][bgm_d]amix=inputs=3:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.90[mix]"
     )
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",

@@ -12,16 +12,14 @@ import subprocess
 
 SFX_MCP_BIN = r"C:\Users\ASUS\AppData\Local\Programs\dmt-editornghiepdu\resources\agent\sfx-mcp\bin\sfx-mcp.js"
 
-# Curated Vietnamese/English queries matching every social-commercial editing beat
+# Curated Vietnamese/English queries matching every refined social-commercial editing beat
 ROLE_QUERIES = {
-    "whoosh":   {"query": "short smooth whoosh transition", "durationMax": 1.2},
-    "pop":      {"query": "ui bubble pop notification",     "durationMax": 0.8},
-    "tick":     {"query": "ui click check tick",            "durationMax": 0.6},
-    "slash":    {"query": "quick swish slash cut",          "durationMax": 1.0},
-    "sub_drop": {"query": "soft cinematic bass boom hit",   "durationMax": 2.0},
-    "chime":    {"query": "bright bell ding reward chime",  "durationMax": 1.8},
-    "coupon":   {"query": "card flip paper swipe",          "durationMax": 1.0},
-    "cta":      {"query": "button click notification ding", "durationMax": 1.2},
+    "whoosh":       {"query": "soft smooth swoosh whoosh transition", "durationMax": 1.0},
+    "pop":          {"query": "soft ui bubble pop bullet",            "durationMax": 0.6},
+    "counter_rise": {"query": "rising tick counter swell whoosh",     "durationMax": 1.2},
+    "cash_coin":    {"query": "subtle cash register coin clink",      "durationMax": 1.2},
+    "bling":        {"query": "sparkle bling magic chime shimmer",    "durationMax": 1.4},
+    "slash":        {"query": "quick soft swish slash cut",           "durationMax": 0.8},
 }
 
 
