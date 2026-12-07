@@ -267,8 +267,8 @@
   .cta-keyword {
     position: relative; overflow: hidden;
     display: inline-block; margin: 20px auto 22px; padding: 24px 68px; border-radius: 22px;
-    background: linear-gradient(180deg, #ffffff 0%, #e8f5ff 100%);
-    color: #0868cc; font-size: 62px; font-weight: 900; letter-spacing: 0.08em;
+    background: linear-gradient(180deg, #ffffff 0%, #fff2f2 100%);
+    color: var(--accent); font-size: 62px; font-weight: 900; letter-spacing: 0.08em;
     box-shadow: 0 14px 40px rgba(0,0,0,0.45), 0 0 42px rgba(255,255,255,0.45);
   }
   .cta-address {
@@ -306,7 +306,7 @@ const ICONS = {
   shield: `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 2l8 4v6c0 5.5-3.8 9.7-8 11-4.2-1.3-8-5.5-8-11V6l8-4z"/></svg>`,
   gift:   `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13M5 12v8a1 1 0 001 1h12a1 1 0 001-1v-8"/><path d="M12 8H8.5a2.5 2.5 0 010-5C11 3 12 8 12 8zm0 0h3.5a2.5 2.5 0 000-5C13 3 12 8 12 8z"/></svg>`,
   car:    `<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 14l1.5-5A2 2 0 018.4 7.5h7.2a2 2 0 011.9 1.5L19 14"/><rect x="3" y="14" width="18" height="5" rx="2"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/></svg>`,
-  check:  `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5ee3ff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path class="chk-path" d="M5 13l4.5 4.5L19 7"/></svg>`,
+  check:  `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path class="chk-path" d="M5 13l4.5 4.5L19 7"/></svg>`,
 };
 
 const clamp01 = (x) => Math.max(0, Math.min(1, x));
@@ -461,7 +461,7 @@ function renderBeatDOM(b) {
       <div class="glass-card" id="main-card" style="text-align:center;">
         <div class="card-shimmer" id="shimmer"></div>
         <div class="card-sub" style="font-size:34px;">${b.top_label || 'CHỈ'}</div>
-        <div class="hero-price gold" id="scar-main" style="font-size:96px;margin:6px 0;">${b.highlight || '10 SUẤT'}</div>
+        <div class="hero-price gold" id="scar-main" style="font-size:74px;line-height:1.1;margin:8px 0;">${b.highlight || '10 SUẤT'}</div>
         <div class="card-title" style="font-size:40px;margin-bottom:6px;">${b.sub_label || 'ƯU ĐÃI CUỐI NĂM'}</div>
         <div class="deadline-pill" id="dead-pill">${b.deadline || ''}</div>
       </div>`;
