@@ -54,10 +54,10 @@
   #fx-canvas {
     position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2;
   }
-  /* Flash transition overlay for punchy social cuts */
+  /* Subtle splash-light overlay — restrained ONLY to 2 climax beats (never spammed on every cut) */
   #cut-flash {
     position: absolute; inset: 0; pointer-events: none; z-index: 30;
-    background: radial-gradient(circle, rgba(160,225,255,0.55) 0%, rgba(24,168,255,0.0) 72%);
+    background: radial-gradient(circle, rgba(255,255,255,0.26) 0%, rgba(255,255,255,0.0) 68%);
     opacity: 0;
   }
 
@@ -141,11 +141,11 @@
     position: absolute; bottom: 20.5%; left: 6.5%; right: 7.5%; width: auto;
     padding: 28px 34px; border-radius: 22px;
   }
-  /* Animated specular glass shimmer sweeping diagonally across card */
+  /* Restrained single-pass specular shimmer (only sweeps ONCE on hero cards, never loops/spams) */
   .card-shimmer {
-    position: absolute; top: -40%; left: -60%; width: 45%; height: 180%;
-    background: linear-gradient(105deg, transparent 20%, rgba(255,255,255,0.14) 50%, transparent 80%);
-    transform: rotate(18deg); pointer-events: none;
+    position: absolute; top: -40%; left: -70%; width: 38%; height: 180%;
+    background: linear-gradient(105deg, transparent 22%, rgba(255,255,255,0.085) 50%, transparent 78%);
+    transform: rotate(18deg); pointer-events: none; opacity: 0;
   }
   .card-kicker {
     text-align: center; font-size: 28px; font-weight: 800; letter-spacing: 0.12em;
@@ -497,8 +497,15 @@ function animateBeat(b, localT, dur) {
   }
   const sh = document.getElementById('shimmer');
   if (sh) {
-    const p = ((localT * 0.42) % 1.4) - 0.2;
-    sh.style.left = `${-50 + p * 190}%`;
+    // Single restrained sweep ONLY on key climax cards (combo_hero, price_slash, cta_geo) — zero loop spam!
+    const allowShimmer = (BRIEF?.card_shimmer !== false) && ['combo_hero', 'price_slash', 'cta_geo'].includes(b.type);
+    const sp = (localT - 0.48) / 0.85;
+    if (allowShimmer && sp >= 0 && sp <= 1) {
+      sh.style.opacity = Math.sin(sp * Math.PI).toFixed(3);
+      sh.style.left = `${-55 + sp * 205}%`;
+    } else {
+      sh.style.opacity = 0;
+    }
   }
 
   if (b.type === 'hook') {
@@ -611,8 +618,14 @@ function animateBeat(b, localT, dur) {
     }
     const bs = document.getElementById('btn-shine');
     if (bs) {
-      const p = ((localT * 0.75) % 1.4) - 0.2;
-      bs.style.left = `${-50 + p * 190}%`;
+      // Single clean shine pass right after CTA button settles (no continuous loop spam)
+      const bp = (db - 0.55) / 0.72;
+      if (BRIEF?.card_shimmer !== false && bp >= 0 && bp <= 1) {
+        bs.style.opacity = Math.sin(bp * Math.PI).toFixed(3);
+        bs.style.left = `${-55 + bp * 205}%`;
+      } else {
+        bs.style.opacity = 0;
+      }
     }
   }
 }
@@ -668,9 +681,10 @@ window.__social = {
       }
     });
 
-    // Subtle light flash pulse right at beat cut transitions (0..0.18s)
+    // Restrained splash-light pulse ONLY at climax price reveals (combo_hero, price_slash) — never spammed on every cut!
     const fl = document.getElementById('cut-flash');
-    fl.style.opacity = (idx > 0 && localT < 0.18) ? ((1 - localT / 0.18) * 0.42).toFixed(3) : 0;
+    const isClimaxCut = (BRIEF?.cut_flash !== false) && (b.type === 'combo_hero' || b.type === 'price_slash');
+    fl.style.opacity = (isClimaxCut && idx > 0 && localT < 0.13) ? ((1 - localT / 0.13) * 0.14).toFixed(3) : 0;
 
     // 3. Build DOM once per beat, animate smoothly every frame!
     if (idx !== activeBeatIdx) {
