@@ -375,4 +375,4 @@ otherwise):
    - Khi người dùng yêu cầu giọng kể tiếng Việt: Gọi trực tiếp từ kho giọng chung `voice/` (xem `python voice\speak.py --list`, ví dụ `nam-minh-mac-dinh`, `vui-ve`):
      `python voice\speak.py --voice <ten-nhan-vat> --script _work_tmp\<Ten-Phim>\script.json --out-dir _work_tmp\<Ten-Phim>`.
      Nếu không chỉ định tên nhân vật giọng, mặc định dùng `nam-minh-mac-dinh` (`vi-VN-NamMinhNeural`).
-4. **Tương thích Windows GPU**: `scripts/capture.py` đã được vá để tự động ưu tiên `chrome` → **`msedge`** (dùng sẵn GPU `--use-angle=d3d11` trên Windows) → Chromium.
+4. **Tương thích Windows GPU & Tỷ lệ khung hình `16:9` / `9:16`**: `scripts/capture.py` đã được vá để tự động ưu tiên `chrome` → **`msedge`** (dùng sẵn GPU `--use-angle=d3d11` trên Windows) → Chromium; mặc định xuất `16:9` (`--size 1080p`), và khi người dùng yêu cầu bản dọc TikTok/Shorts thì dùng `--size 1080x1920` (canh chuẩn safe-zone `9:16` theo `references/formats.md`).

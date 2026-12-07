@@ -89,8 +89,8 @@ Skill này xây dựng trọn quy trình sản xuất video kể chuyện hoạt
   - Kiểm tra độ tách nền (DOF blur + rim light) và chuyển cảnh mờ đen mượt mà.
 - Sửa các shot chưa đạt trước khi render full.
 
-### Bước 6: Render 1080p@30fps, Trộn 3 Stem Audio (-14 LUFS) & XÓA SẠCH TÀI NGUYÊN TẠM
-1. Chụp chuỗi frame 30fps thông qua `window.renderAt(timeSec)` bằng Playwright/Chromium (hoặc pipe trực tiếp sang FFmpeg).
+### Bước 6: Render 1080p@30fps (`16:9` mặc định hoặc `9:16` TikTok khi yêu cầu), Trộn 3 Stem Audio (-14 LUFS) & XÓA SẠCH TÀI NGUYÊN TẠM
+1. Chụp chuỗi frame 30fps (hoặc encode trực tiếp GPU WebCodecs `1920×1080` cho YouTube `16:9`; khi người dùng yêu cầu bản dọc TikTok/Shorts thì dựng `1080×1920` tỷ lệ `9:16` canh chuẩn safe-zone TikTok, tránh vùng nút phải và 20% đáy).
 2. Trộn video + `voice_only.wav` + `sfx_track.wav` + `bgm_track.wav` (chuẩn hóa `-14 LUFS`) và xuất **DUY NHẤT** 1 file thành phẩm:
    `C:\Users\ASUS\Downloads\Train Skill Youtube\output\<Ten-Phim>\<Ten-Phim>.mp4`
 3. Kiểm duyệt QC nhanh (khớp thời lượng, đo `-14.0 ± 0.5 LUFS`, soi 6 frame đại diện).
