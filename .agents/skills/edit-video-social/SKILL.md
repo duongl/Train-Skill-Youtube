@@ -37,6 +37,7 @@ Skill chuyên dụng để dựng **video quảng cáo ưu đãi dịch vụ / b
 3. **Tạo file `brief.json`** dựa trên mẫu [resources/sample_manh_cuong_brief.json](./resources/sample_manh_cuong_brief.json):
    - Chọn bảng màu thương hiệu (`theme`: `cyan-pro`, `gold-luxury`, `crimson-sport`, `emerald-fresh`, hoặc `accent_color` hex riêng).
    - Điền đường dẫn ảnh/clip vào mảng `"media": [...]`. **Mặc định tắt hạt bay (`particles: false`)** để khung hình sạch sẽ, sắc nét ảnh thật của khách!
+   - Nếu khách cung cấp logo thương hiệu PNG nền trong suốt, truyền `"brand_logo": "<đường dẫn file .png>"` để tự động thay dòng chữ thương hiệu đầu màn hình bằng logo thật sắc nét có đổ bóng nổi.
    - Nếu khách gửi kèm file nhạc nền riêng (`.mp3`/`.wav`), truyền `"bgm_file": "<đường dẫn>"` và `"bgm_volume": 0.25` (**20%–30%**, tự động chuẩn hóa và ducking nhẹ dưới voice để không bao giờ át giọng & SFX!).
 4. **Chạy xem trước QC 9 nhịp (`--preview-only`)**:
    ```powershell

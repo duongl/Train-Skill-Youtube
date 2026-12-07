@@ -137,7 +137,7 @@ def main():
             sb["item_times"] = [round(base + phrase_offset(chk_line, it.get("cue_keyword", "")), 3) for it in b.get("items", [])]
         synced_beats.append(sb)
 
-    # Convert media file paths to embedded data URIs so headless browser loads them instantaneously
+    # Convert media file paths & optional transparent PNG brand_logo to embedded data URIs
     brief_dir = os.path.dirname(os.path.abspath(args.brief))
     media_uris = []
     for mp in brief.get("media", []):
@@ -146,9 +146,18 @@ def main():
         if uri:
             media_uris.append(uri)
 
+    brand_logo_uri = None
+    if brief.get("brand_logo"):
+        lp = brief["brand_logo"]
+        lp_abs = lp if os.path.isabs(lp) else os.path.join(brief_dir, lp)
+        brand_logo_uri = file_to_data_uri(lp_abs)
+        if not brand_logo_uri:
+            print(f"[WARN] brand_logo not found: {lp_abs}", flush=True)
+
     render_payload = {
         **brief,
         "media": media_uris,
+        "brand_logo": brand_logo_uri,
         "beats": synced_beats,
         "total_duration": round(total_dur, 3),
     }
