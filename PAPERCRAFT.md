@@ -49,3 +49,17 @@ Video mẫu chứng minh khả năng dựng phim điện ảnh **100% bằng cod
   - `measure.py`: Chấm điểm tự động chỉ số quang học (độ sáng, bão hòa, tỉ lệ dải nét `focusHeight`, độ trống `barePct`, tỉ lệ cháy sáng `< 1%`).
   - `ab_sheet.py`: Ghép ảnh đối chiếu A/B để tinh chỉnh từng vòng.
   - `extract_cutouts.py` & `paper_textures.py`: Tách phông xanh & sinh texture giấy.
+
+---
+
+## 3. Bản Nâng Cấp Đào Tạo Điện Ảnh v2.0 (Hollywood / Pixar / Ghibli / Shinkai / Donghua & Sử Việt Nam)
+
+Đã nâng cấp sâu toàn diện bộ skill `PAPERCRAFT` (áp dụng tự động cho mọi dự án tương lai mà không cần nhắc lại):
+
+1. **Giáo trình Đạo diễn & Mỹ thuật Sử Việt (`references/`)**:
+   - `cinematic-directing-mastery.md`: Quy tắc khóa khớp hình–tiếng 100% theo dòng/cụm từ (`voice_timeline.json`), tốc độ dựng thích ứng câu ngắn/dài, 8 góc máy điện ảnh 3D dọc & tâm lý, chuẩn mật độ làng quê/lò rèn/chiến trường sống động, chuẩn tạo hình nhân vật & đồ vật đa lớp.
+   - `vietnamese-heritage-bible.md`: Bách khoa trang phục, kiến trúc, binh khí, chiến thuật chống ngoại xâm & cổ tích Việt Nam chuẩn xác qua từng thời kỳ (Đông Sơn – Hùng Vương, Hai Bà Trưng – Bà Triệu, Ngô Quyền Bạch Đằng, Nhà Lý – Như Nguyệt, Nhà Trần – 3 lần chống Nguyên Mông, Hậu Lê – Lam Sơn, Tây Sơn – Quang Trung, Tứ Bất Tử & Cổ tích Việt Nam).
+2. **3 Thư viện Sản Xuất Chuyên Sâu mới (`assets/lib/`)**:
+   - **`paper-camera-3d.js`**: Hệ thống đồng bộ 1-1 (`buildVoiceSyncedShots`, `phraseTime`, `findPhraseTime`) + giàn camera 3D tự do góc ngẩng/cúi từ **`-84°` (ngước nhìn trời / ếch ngồi đáy giếng `wellLookup`)** tới **`+89°` (cúi nhìn vực sâu / giếng / hố / biển `lookdown`)**, quét dọc `tiltUp`/`tiltDown`, góc nghiêng `dutch` và `rackFocus`.
+   - **`paper-sky-dome.js`**: Vòm trời giấy lì 360° (`createPaperSkyDome`) với mây tầng Ghibli/Shinkai, tia nắng god-rays, sao/trăng ban đêm + thành giếng đá rêu 3D (`createWellShaft`) + vực/hố nhiều tầng giấy (`createAbyssPit`).
+   - **`paper-vn-art.js`**: Thư viện nhân vật & vật thể Việt Nam chi tiết cao `12–18` lớp cắt/mực (em bé tóc trái đào má hồng yếm đào, tráng sĩ giáp vảy cá mũ trụ áo choàng, nông dân gánh lúa/cụ già búi tóc bạc, thương tua rua đỏ, kiếm rồng, giá giáp sắt, cây đa rễ phụ 20+ tán lá, trâu sừng cong, ếch đáy giếng, lửa 3 tầng, vật thể bay trên không).

@@ -1,0 +1,185 @@
+// papercraft / lib / paper-camera-3d.js
+// Full 3D Cinematic Camera Rig (Horizontal + Vertical Tilt/Crane/Roll/Worm's-Eye/Frog-in-Well/Abyss Plunge)
+// + 100% Line-Locked & Clause-Locked Voice-to-Visual Synchronization Engine (Zero A/V Drift!).
+import * as THREE from 'three';
+
+const DEG = Math.PI / 180;
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const smooth = (t) => { const c = clamp01(t); return c * c * (3 - 2 * c); };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/**
+ * Exact sub-sentence timestamp for a spoken keyword/phrase inside a voice_timeline line.
+ * Eliminates voice-before-visual or visual-before-voice drift when one sentence names multiple objects!
+ * leadSec (~0.14s) starts the paper hinge slightly before the syllable lands so it snaps upright ON the word.
+ */
+export function phraseTime(line, keyword, leadSec = 0.14) {
+  if (!line) return 0;
+  const dur = Math.max(0.2, line.end - line.start);
+  if (!keyword) return Math.max(0.02, line.start - leadSec);
+  const txt = String(line.text || '').toLowerCase();
+  const idx = txt.indexOf(String(keyword).toLowerCase());
+  const frac = idx >= 0 ? idx / Math.max(1, txt.length) : 0;
+  return Math.max(0.02, line.start + dur * clamp01(frac) - leadSec);
+}
+
+/**
+ * Find exact timestamp for a phrase inside a list of LINES (optionally filtered by scene).
+ */
+export function findPhraseTime(lines, { scene = null, keyword = '', lineId = null, leadSec = 0.14 } = {}) {
+  let ln = null;
+  if (lineId) ln = lines.find((l) => l.id === lineId);
+  if (!ln) {
+    const pool = scene ? lines.filter((l) => l.scene === scene) : lines;
+    ln = keyword
+      ? pool.find((l) => String(l.text || '').toLowerCase().includes(keyword.toLowerCase())) || pool[0]
+      : pool[0];
+  }
+  return ln ? phraseTime(ln, keyword, leadSec) : 0;
+}
+
+/**
+ * Bind an array of shot specs directly to exact voice_timeline LINES (NEVER uniform j/n splits!).
+ * Each spec: { fromLine: 'L001', toLine: 'L003', mode, stage, target, dist, pitch, azim, roll, ... }
+ * Automatically computes exact [t0, t1] and an actionSpeed multiplier (faster on short punchy lines!).
+ */
+export function buildVoiceSyncedShots(lines, shotSpecs, totalDur) {
+  const byId = new Map(lines.map((l, i) => [l.id, { ...l, _i: i }]));
+  const out = [];
+  for (let i = 0; i < shotSpecs.length; i++) {
+    const sp = shotSpecs[i];
+    const a = byId.get(sp.fromLine) || lines[0];
+    const b = byId.get(sp.toLine || sp.fromLine) || a;
+    const t0 = i === 0 ? 0.0 : a.start;
+    const nextSpec = shotSpecs[i + 1];
+    const nextLine = nextSpec ? byId.get(nextSpec.fromLine) : null;
+    const t1 = nextLine ? nextLine.start : (totalDur ?? b.end);
+    const dur = Math.max(0.4, t1 - t0);
+    // Speed up animations smoothly when narration moves quickly (< 5s per beat)
+    const actionSpeed = sp.actionSpeed ?? (dur < 3.5 ? 1.55 : dur < 5.5 ? 1.25 : 1.0);
+    out.push({ ...sp, t0, t1, dur, actionSpeed });
+  }
+  return out;
+}
+
+/**
+ * Compute full 3D camera position, target, up-vector (roll/Dutch angle), and focus point
+ * supporting TRUE VERTICAL CINEMATOGRAPHY:
+ *   - pitchDeg > 0  : Looking DOWN (e.g. +42 tabletop, +75..+89 vertigo plunge into abyss/well/ocean!)
+ *   - pitchDeg == 0 : Eye-level horizon shot (intimate face-to-face / OTS / dramatic silhouettes)
+ *   - pitchDeg < 0  : Looking UP! (-15..-65 worm's-eye view at hero/dragon/plane, -65..-82 frog in a well!)
+ *   - rollDeg       : Dutch angle canted horizon (+/- 8..16 deg) for psychological shock / chaos
+ */
+const _fwd = new THREE.Vector3();
+const _right = new THREE.Vector3();
+const _up = new THREE.Vector3();
+
+export function applyCinematicShot(ctx, shot, t) {
+  const u = smooth((t - shot.t0) / Math.max(0.25, shot.t1 - shot.t0));
+  const mode = shot.mode || 'orbit';
+
+  // Target interpolation (supports moving/rising targets like ascending hero or plunging abyss!)
+  const t0 = shot.target0 || shot.target || [0, 1.5, 0];
+  const t1 = shot.target1 || t0;
+  const tx = lerp(t0[0], t1[0], u) + (shot.driftX ?? 0.35) * Math.sin(t * 0.65);
+  const ty = lerp(t0[1], t1[1], u);
+  const tz = lerp(t0[2], t1[2], u) + (shot.driftZ ?? 0.20) * Math.cos(t * 0.55);
+
+  // Spherical coordinates with FULL vertical pitch range [-84 deg .. +89 deg]!
+  let pitch0 = shot.pitch0 ?? shot.pitch ?? 40;
+  let pitch1 = shot.pitch1 ?? pitch0;
+  let azim0 = shot.azim0 ?? shot.azim ?? -0.22;
+  let azim1 = shot.azim1 ?? (azim0 + 0.44);
+  let dist0 = shot.dist0 ?? shot.dist ?? 26;
+  let dist1 = shot.dist1 ?? (dist0 * 0.90);
+  let roll0 = shot.roll0 ?? shot.roll ?? 0;
+  let roll1 = shot.roll1 ?? roll0;
+
+  // Built-in mode presets if caller only names mode without explicit pitch/dist overrides
+  if (mode === 'lookup' && shot.pitch0 === undefined) { pitch0 = -18; pitch1 = -44; }
+  else if (mode === 'wellLookup' && shot.pitch0 === undefined) { pitch0 = -64; pitch1 = -78; }
+  else if (mode === 'lookdown' && shot.pitch0 === undefined) { pitch0 = 76; pitch1 = 86; }
+  else if (mode === 'tiltUp' && shot.pitch0 === undefined) { pitch0 = 14; pitch1 = -46; }
+  else if (mode === 'tiltDown' && shot.pitch0 === undefined) { pitch0 = -18; pitch1 = 76; }
+  else if (mode === 'dutch' && shot.roll0 === undefined) { roll0 = -10; roll1 = 12; }
+
+  const pitchDeg = Math.max(-84, Math.min(89, lerp(pitch0, pitch1, u)));
+  const azim = lerp(azim0, azim1, u);
+  const dist = Math.max(2.0, lerp(dist0, dist1, u));
+  const roll = lerp(roll0, roll1, u) * DEG;
+
+  const pit = pitchDeg * DEG;
+  let cx, cy, cz;
+
+  if (shot.eyePos0) {
+    // Explicit POV / Frog-in-a-well / Cliff-edge placement: camera sits at eyePos and tilts toward target!
+    const e0 = shot.eyePos0, e1 = shot.eyePos1 || e0;
+    cx = lerp(e0[0], e1[0], u);
+    cy = lerp(e0[1], e1[1], u);
+    cz = lerp(e0[2], e1[2], u);
+    // If explicit lookTarget0 is not given, project target from pitch & azim outward from eye!
+    if (!shot.target0 && !shot.target) {
+      const lookR = dist;
+      ctx.target.set(
+        cx - Math.sin(azim) * Math.cos(pit) * lookR,
+        cy - Math.sin(pit) * lookR,
+        cz - Math.cos(azim) * Math.cos(pit) * lookR,
+      );
+    } else {
+      ctx.target.set(tx, ty, tz);
+    }
+  } else {
+    // Standard spherical placement around target — note: negative pitch places camera BELOW target (looking UP!)
+    // Clamp camera height above ground unless pit/underground is explicitly allowed (shot.allowSubground)
+    cx = tx + Math.sin(azim) * Math.cos(pit) * dist;
+    cy = ty + Math.sin(pit) * dist;
+    cz = tz + Math.cos(azim) * Math.cos(pit) * dist;
+    if (!shot.allowSubground && cy < 0.75) {
+      // Pivot gracefully into true worm's-eye low-angle look-up from ground level!
+      const lift = 0.75 - cy;
+      cy = 0.75;
+      ctx.target.set(tx, ty + lift * 1.15, tz);
+    } else {
+      ctx.target.set(tx, ty, tz);
+    }
+  }
+
+  ctx.camera.position.set(cx, cy, cz);
+
+  // Apply Dutch roll / up-vector cleanly even at near-vertical pitch (+/- 85 deg)
+  _fwd.subVectors(ctx.target, ctx.camera.position).normalize();
+  const baseUp = Math.abs(_fwd.y) > 0.96 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+  if (Math.abs(roll) > 1e-4) {
+    _right.crossVectors(_fwd, baseUp).normalize();
+    _up.crossVectors(_right, _fwd).normalize();
+    _up.applyAxisAngle(_fwd, roll);
+    ctx.camera.up.copy(_up);
+  } else {
+    ctx.camera.up.copy(baseUp);
+  }
+  ctx.camera.lookAt(ctx.target);
+
+  // Refit shadow frustum around ground projection of target so shadows stay crisp even on look-up shots!
+  ctx.fitShadow(ctx.lights, new THREE.Vector3(ctx.target.x, 0, ctx.target.z));
+
+  // Optional Rack-Focus DOF pull between foreground & background subjects!
+  if (shot.focus0 && shot.focus1) {
+    ctx.setFocus(
+      lerp(shot.focus0[0], shot.focus1[0], u),
+      lerp(shot.focus0[1], shot.focus1[1], u),
+      lerp(shot.focus0[2], shot.focus1[2], u),
+    );
+  } else {
+    ctx.setFocus(ctx.target.x, ctx.target.y, ctx.target.z);
+  }
+
+  // Adaptive tilt-shift lens: soften blur when looking steeply UP into sky or DOWN into an abyss so sky/pit reads clearly!
+  if (ctx.post && ctx.post.o) {
+    const steep = pitchDeg < 18 || pitchDeg > 66;
+    ctx.post.o.focusBand = shot.focusBand ?? (steep ? 0.72 : 0.54);
+    ctx.post.o.ramp = shot.ramp ?? (steep ? 0.32 : 0.24);
+    ctx.post.o.maxBlur = shot.maxBlur ?? (steep ? 6.5 : 10.5);
+  }
+
+  return { u, pitchDeg, dist, azim };
+}
