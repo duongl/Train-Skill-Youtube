@@ -30,3 +30,9 @@
 | **Con số báo giá & Gạch giá** | Hiện cứng trực tiếp | **Bộ đếm số tiền chạy động** (`0 → 2.200.000Đ`), **vạch laser đỏ-cam chém chéo gạch giá cũ**, thẻ Coupon có rãnh khuyết thật, nút CTA có vệt sáng quét & nhịp đập |
 | **SFX & Master Âm thanh** | True Peak **`+1.2 dBFS` (vỡ đỉnh)** | Bộ SFX chống chói (`whoosh`, `pop`, `tick`, `slash`, `sub_drop`, `chime`) + beat BGM 112 BPM tự ducking dưới giọng, master 2-pass chuẩn **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`** |
 | **Đồng bộ Voice – Hình** | Cắt tay thủ công | **Khóa 1-1 trực tiếp vào `voice_timeline.json`** (từng dòng báo giá & từng dấu tích khớp chính xác từng chữ giọng `social-tu-van`!) |
+
+---
+
+## 3. Tích Hợp Kho SFX Thật `EDITORNGHIEPDU 2.0` (`editornghiepdu-sfx` MCP)
+- Đã cấu hình MCP server `editornghiepdu-sfx` trong `C:\Users\ASUS\.gemini\config\mcp_config.json` trỏ thẳng tới `C:\Users\ASUS\AppData\Local\Programs\dmt-editornghiepdu\resources\agent\sfx-mcp\bin\sfx-mcp.js`.
+- Đã tích hợp cầu nối [editornghiepdu_sfx.py](.agents/skills/edit-video-social/scripts/editornghiepdu_sfx.py) trực tiếp vào `social_sfx.py` & `render_social.py` để tìm và lấy **file SFX gốc chất lượng phòng thu** cho 8 nhóm âm thanh quảng cáo (`whoosh`, `pop`, `tick`, `slash`, `sub_drop`, `chime`, `coupon`, `cta`), ghép xong ra đúng 1 file `.mp4` trong `output\<Ten-Video>\` rồi **tự động xóa sạch 100% tài nguyên tạm trong `_work_tmp\`**.

@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--fps", type=int, default=30)
     ap.add_argument("--preview-only", action="store_true", help="Only render 9-beat QC contact sheet without full MP4")
     ap.add_argument("--skip-voice", action="store_true", help="Use mock uniform timings (only for visual template QC)")
+    ap.add_argument("--keep-tmp", action="store_true", help="Keep _work_tmp files (default: auto-delete 100% after MP4 export)")
     args = ap.parse_args()
 
     with open(args.brief, "r", encoding="utf-8") as f:
@@ -251,6 +252,11 @@ def main():
                     "-i", raw_vid, "-i", master_wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", "-shortest", out_mp4], check=True)
     print(f"DONE! Final MP4 exported to: {out_mp4}")
+
+    # 5. Strictly clean 100% of temporary working assets after final MP4 export (AGENTS.md Rule #3!)
+    if not args.keep_tmp and os.path.isdir(work):
+        shutil.rmtree(work, ignore_errors=True)
+        print(f"CLEANED 100% temporary folder: {work}")
 
 
 if __name__ == "__main__":

@@ -42,12 +42,12 @@ Skill chuyên dụng để dựng **video quảng cáo ưu đãi dịch vụ / b
    python .agents/skills/edit-video-social/scripts/render_social.py --brief _work_tmp/<Ten-Video>/brief.json --preview-only --skip-voice
    ```
    Soi ảnh `_work_tmp/<Ten-Video>/qc_sheet.jpg` bằng `read_file` để chắc chắn không tràn chữ, không che vùng safe-zone TikTok/Reels, đúng giá & đúng ảnh khách.
-5. **Render thành phẩm 1080×1920 + Giọng `social-tu-van` + SFX + BGM (-14.0 LUFS)**:
+5. **Render thành phẩm 1080×1920 + Giọng `social-tu-van` + Kho SFX thật `EDITORNGHIEPDU` + BGM (-14.0 LUFS)**:
    ```powershell
    python .agents/skills/edit-video-social/scripts/render_social.py --brief _work_tmp/<Ten-Video>/brief.json
    ```
    - Tự động gọi `voice\speak.py --voice social-tu-van` tạo `voice_only.wav` + `voice_timeline.json`.
    - Khóa khớp **100% từng beat & từng dòng báo giá** theo `voice_timeline.json` (tuyệt đối không lệch hình – tiếng!).
-   - Sinh SFX (`whoosh`, `pop`, `tick`, `slash`, `sub_drop`, `chime`) & BGM chill-beat 112 BPM có sidechain ducking, master 2-pass EBU R128 **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`** (sạch 100%, không vỡ tiếng!).
-   - Xuất **DUY NHẤT** 1 file `.mp4` vào `output\<Ten-Video>\<Ten-Video>.mp4`.
-6. **Xóa sạch 100% `_work_tmp\`** sau khi kiểm tra thành phẩm đạt chuẩn (tuân thủ nghiêm `AGENTS.md`).
+   - **Tích hợp kho SFX thật `editornghiepdu-sfx` (`scripts/editornghiepdu_sfx.py`)**: Tự động gọi API MCP chính thức của app `EDITORNGHIEPDU 2.0` (`sfx_status` → `sfx_search` → `sfx_resolve`) tải SFX thật đúng từng vai (`whoosh`, `pop`, `tick`, `slash`, `sub_drop`, `chime`, `coupon`, `cta`) — chỉ tự fallback sang SFX tổng hợp khi máy offline/chưa bật token.
+   - Trộn giọng + SFX thật (đã lọc chống chói) + BGM chill-beat 112 BPM tự ducking, master 2-pass EBU R128 **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`** (sạch 100%, không vỡ tiếng!).
+   - Xuất **DUY NHẤT** 1 file `.mp4` vào `output\<Ten-Video>\<Ten-Video>.mp4` và **tự động xóa sạch 100% thư mục `_work_tmp\<Ten-Video>\`** ngay sau khi ghép xong (tuân thủ nghiêm `AGENTS.md`).

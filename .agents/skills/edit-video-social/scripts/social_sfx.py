@@ -4,10 +4,29 @@ price slash swish, warm sub-drop, celebratory chime, coupon flutter, CTA click) 
 import json
 import math
 import os
+import subprocess
 import wave
 import numpy as np
 
 SR = 48000
+
+
+def load_real_sfx(path, max_sec=1.6, target_peak=0.32):
+    """Decode any real SFX audio file (WAV/MP3/OGG/FLAC) from EDITORNGHIEPDU into clean 48kHz mono float32."""
+    p = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-loglevel", "error", "-i", path,
+         "-t", f"{max_sec:.2f}",
+         "-af", "highpass=f=45,lowpass=f=6200,afade=t=out:st=" + f"{max(0.1, max_sec - 0.12):.2f}:d=0.12",
+         "-ar", str(SR), "-ac", "1", "-f", "f32le", "-"],
+        capture_output=True, check=True,
+    )
+    arr = np.frombuffer(p.stdout, dtype=np.float32).copy()
+    if len(arr) == 0:
+        return None
+    pk = float(np.max(np.abs(arr)))
+    if pk > 1e-6:
+        arr *= (target_peak / pk)
+    return arr
 
 
 def lowpass_1pole(x, fc, sr=SR):
@@ -72,10 +91,29 @@ def sfx_chime(dur=0.52, amp=0.22):
     return (sig * env * amp).astype(np.float32)
 
 
-def build_social_audio(beats, total_dur, out_sfx_wav, out_bgm_wav):
+def build_social_audio(beats, total_dur, out_sfx_wav, out_bgm_wav, use_api=True):
     n_tot = int(math.ceil((total_dur + 0.5) * SR))
     sL = np.zeros(n_tot, dtype=np.float32)
     sR = np.zeros(n_tot, dtype=np.float32)
+
+    # Pull real studio SFX from EDITORNGHIEPDU SFX API when connected!
+    real_clips = {}
+    if use_api:
+        try:
+            from editornghiepdu_sfx import EditorNghiepDuSFX
+            with EditorNghiepDuSFX() as cli:
+                pack, _ = cli.fetch_role_pack()
+            for role, fp in pack.items():
+                clip = load_real_sfx(fp, max_sec=1.5, target_peak=0.32)
+                if clip is not None:
+                    real_clips[role] = clip
+            if real_clips:
+                print(f"[EDITORNGHIEPDU API] Loaded {len(real_clips)} real SFX roles: {sorted(real_clips.keys())}")
+        except Exception as e:
+            print(f"[INFO] EDITORNGHIEPDU API unavailable ({e}); using built-in warm SFX fallback.")
+
+    def get_clip(role, fallback_arr):
+        return real_clips.get(role, fallback_arr)
 
     def place(bufL, bufR, sec, arr, pan=0.0):
         idx = int(max(0.0, sec) * SR)
@@ -86,48 +124,48 @@ def build_social_audio(beats, total_dur, out_sfx_wav, out_bgm_wav):
         bufL[idx:end] += seg * math.sqrt(0.5 * (1.0 - pan))
         bufR[idx:end] += seg * math.sqrt(0.5 * (1.0 + pan))
 
-    # 1. Place beat-synchronized SFX!
+    # 1. Place beat-synchronized SFX (real EDITORNGHIEPDU files first, fallback to warm synth)!
     for i, b in enumerate(beats):
         t0 = float(b["t0"])
         dur = max(0.4, float(b["t1"]) - t0)
         tp = b["type"]
         if i > 0:
-            place(sL, sR, max(0.0, t0 - 0.06), sfx_whoosh(0.24, 0.22), 0.0)
+            place(sL, sR, max(0.0, t0 - 0.06), get_clip("whoosh", sfx_whoosh(0.24, 0.22)), 0.0)
         if tp == "hook":
-            place(sL, sR, t0 + 0.02, sfx_sub_drop(0.38, 0.28), 0.0)
-            place(sL, sR, t0 + min(1.2, dur * 0.35), sfx_pop(0.11, 380, 720, 0.24), 0.0)
+            place(sL, sR, t0 + 0.02, get_clip("sub_drop", sfx_sub_drop(0.38, 0.28)), 0.0)
+            place(sL, sR, t0 + min(1.2, dur * 0.35), get_clip("pop", sfx_pop(0.11, 380, 720, 0.24)), 0.0)
         elif tp == "bridge":
-            place(sL, sR, t0 + 0.02, sfx_pop(0.12, 420, 820, 0.26), 0.0)
+            place(sL, sR, t0 + 0.02, get_clip("pop", sfx_pop(0.12, 420, 820, 0.26)), 0.0)
         elif tp == "retail_anchor":
             for j, st in enumerate(b.get("item_times", [])):
-                place(sL, sR, t0 + st, sfx_pop(0.11, 340 + j * 45, 620 + j * 60, 0.25), -0.15 if j % 2 == 0 else 0.15)
+                place(sL, sR, t0 + st, get_clip("pop", sfx_pop(0.11, 340 + j * 45, 620 + j * 60, 0.25)), -0.15 if j % 2 == 0 else 0.15)
             t_tot = t0 + b.get("total_time", dur * 0.68)
-            place(sL, sR, t_tot, sfx_sub_drop(0.42, 0.30), 0.0)
-            place(sL, sR, t_tot + 0.06, sfx_chime(0.45, 0.18), 0.0)
+            place(sL, sR, t_tot, get_clip("sub_drop", sfx_sub_drop(0.42, 0.30)), 0.0)
+            place(sL, sR, t_tot + 0.06, get_clip("chime", sfx_chime(0.45, 0.18)), 0.0)
         elif tp == "combo_hero":
-            place(sL, sR, t0 + 0.35, sfx_sub_drop(0.48, 0.34), 0.0)
-            place(sL, sR, t0 + 0.40, sfx_chime(0.55, 0.22), 0.0)
+            place(sL, sR, t0 + 0.35, get_clip("sub_drop", sfx_sub_drop(0.48, 0.34)), 0.0)
+            place(sL, sR, t0 + 0.40, get_clip("chime", sfx_chime(0.55, 0.22)), 0.0)
             items = b.get("items", [])
             for j, st in enumerate(b.get("item_times", [])):
                 if j < len(items) and items[j].get("gift"):
-                    place(sL, sR, t0 + st, sfx_chime(0.48, 0.24), 0.1)
+                    place(sL, sR, t0 + st, get_clip("chime", sfx_chime(0.48, 0.24)), 0.1)
                 else:
-                    place(sL, sR, t0 + st, sfx_tick(0.09, 0.24), 0.0)
+                    place(sL, sR, t0 + st, get_clip("tick", sfx_tick(0.09, 0.24)), 0.0)
         elif tp == "price_slash":
             t_sl = t0 + b.get("slash_time", dur * 0.24)
             t_sv = t0 + b.get("save_time", dur * 0.50)
-            place(sL, sR, t_sl, sfx_slash(0.24, 0.28), 0.0)
-            place(sL, sR, t_sv, sfx_sub_drop(0.42, 0.30), 0.0)
-            place(sL, sR, t_sv + 0.05, sfx_chime(0.55, 0.24), 0.0)
+            place(sL, sR, t_sl, get_clip("slash", sfx_slash(0.24, 0.28)), 0.0)
+            place(sL, sR, t_sv, get_clip("sub_drop", sfx_sub_drop(0.42, 0.30)), 0.0)
+            place(sL, sR, t_sv + 0.05, get_clip("chime", sfx_chime(0.55, 0.24)), 0.0)
         elif tp == "bonus_coupons":
             for j in range(b.get("coupon_count", 3)):
-                place(sL, sR, t0 + 0.25 + j * 0.20, sfx_pop(0.10, 440 + j * 65, 760 + j * 80, 0.23), (j - 1) * 0.25)
-            place(sL, sR, t0 + b.get("val_time", dur * 0.42), sfx_chime(0.52, 0.24), 0.0)
+                place(sL, sR, t0 + 0.25 + j * 0.20, get_clip("coupon", sfx_pop(0.10, 440 + j * 65, 760 + j * 80, 0.23)), (j - 1) * 0.25)
+            place(sL, sR, t0 + b.get("val_time", dur * 0.42), get_clip("chime", sfx_chime(0.52, 0.24)), 0.0)
         elif tp == "scarcity":
-            place(sL, sR, t0 + 0.05, sfx_sub_drop(0.40, 0.30), 0.0)
-            place(sL, sR, t0 + b.get("deadline_time", dur * 0.42), sfx_tick(0.10, 0.25), 0.0)
+            place(sL, sR, t0 + 0.05, get_clip("sub_drop", sfx_sub_drop(0.40, 0.30)), 0.0)
+            place(sL, sR, t0 + b.get("deadline_time", dur * 0.42), get_clip("tick", sfx_tick(0.10, 0.25)), 0.0)
         elif tp == "cta_geo":
-            place(sL, sR, t0 + b.get("cta_time", dur * 0.28), sfx_chime(0.55, 0.24), 0.0)
+            place(sL, sR, t0 + b.get("cta_time", dur * 0.28), get_clip("cta", sfx_chime(0.55, 0.24)), 0.0)
 
     def write_wav(path, L, R, norm_peak=0.72):
         pk = max(float(np.max(np.abs(L))), float(np.max(np.abs(R))), 1e-6)
