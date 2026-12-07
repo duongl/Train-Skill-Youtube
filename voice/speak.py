@@ -22,8 +22,8 @@ VOICE_ROOT = os.path.join(WORKSPACE_ROOT, "voice")
 OMNIVOICE_PYTHON = os.path.join(WORKSPACE_ROOT, "tools", "OmniVoice", ".venv", "Scripts", "python.exe")
 
 DEFAULT_EQ = (
-    "highpass=f=75,equalizer=f=145:t=q:w=1.1:g=2.2,equalizer=f=3400:t=q:w=1.4:g=1.8,"
-    "acompressor=threshold=-18dB:ratio=3.0:attack=8:release=110,loudnorm=I=-15:TP=-1.5:LRA=4"
+    "highpass=f=80,equalizer=f=145:t=q:w=1.1:g=2.0,equalizer=f=3200:t=q:w=1.4:g=1.4,"
+    "acompressor=threshold=-16dB:ratio=2.4:attack=10:release=140,loudnorm=I=-15:TP=-1.5:LRA=6"
 )
 
 DEFAULT_TONES = {
@@ -141,8 +141,54 @@ def synth_omnivoice(lines, prof, tmp_dir):
         }, f, ensure_ascii=False)
 
     worker_code = r"""
-import json, os, sys, torch, soundfile as sf
+import json, os, sys, numpy as np, torch, soundfile as sf
 from omnivoice import OmniVoice, VoiceClonePrompt
+
+def clean_omnivoice_clip(wav_np, sr=24000):
+    x = np.asarray(wav_np, dtype=np.float32).flatten()
+    if len(x) < int(0.3 * sr):
+        return x
+    # Remove DC offset
+    x = x - float(np.mean(x))
+    # 1. Strip leaked OmniVoice prompt-boundary phantom glottal blip (<220ms burst followed by >=80ms silence in first 0.55s)
+    hop = int(0.01 * sr)  # 10ms frames
+    n_fr = len(x) // hop
+    rms = np.array([float(np.sqrt(np.mean(x[i*hop:(i+1)*hop]**2))) for i in range(n_fr)])
+    peak = max(float(np.max(rms)), 1e-6)
+    thr = max(0.012, peak * 0.055)
+    active = rms > thr
+    # Find speech runs (start_frame, end_frame)
+    runs = []
+    i = 0
+    while i < n_fr:
+        if active[i]:
+            j = i
+            while j < n_fr and active[j]:
+                j += 1
+            runs.append((i, j))
+            i = j
+        else:
+            i += 1
+    start_fr = 0
+    end_fr = n_fr
+    if runs:
+        # Drop any tiny isolated leading artifact burst (<= 220ms) separated by >= 70ms quiet gap from real speech!
+        while len(runs) >= 2 and runs[0][0] < 45 and (runs[0][1] - runs[0][0]) <= 22 and (runs[1][0] - runs[0][1]) >= 7:
+            runs.pop(0)
+        # Drop any tiny isolated trailing artifact pop (<= 160ms) separated by >= 80ms quiet gap after real speech!
+        while len(runs) >= 2 and (runs[-1][1] - runs[-1][0]) <= 16 and (runs[-1][0] - runs[-2][1]) >= 8:
+            runs.pop()
+        start_fr = max(0, runs[0][0] - 2)
+        end_fr = min(n_fr, runs[-1][1] + 5)
+    x = x[start_fr * hop : end_fr * hop].copy()
+    # 2. Apply silky micro fade-in (18ms) and fade-out (35ms) to eliminate hard splice clicks/chokes!
+    fi = min(len(x) // 4, int(0.018 * sr))
+    fo = min(len(x) // 3, int(0.035 * sr))
+    if fi > 1:
+        x[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)
+    if fo > 1:
+        x[-fo:] *= np.linspace(1.0, 0.0, fo, dtype=np.float32)
+    return x
 
 with open(sys.argv[1], "r", encoding="utf-8") as f:
     job = json.load(f)
@@ -166,8 +212,10 @@ for i, ln in enumerate(job["lines"]):
         num_step=job["num_step"],
         guidance_scale=job["guidance_scale"],
     )
+    raw = audio[0].detach().cpu().numpy() if hasattr(audio[0], "detach") else audio[0]
+    cleaned = clean_omnivoice_clip(raw, sr=24000)
     out_wav = os.path.join(job["tmp_dir"], f"line_{i:03d}.wav")
-    sf.write(out_wav, audio[0], 24000)
+    sf.write(out_wav, cleaned, 24000)
 """
     worker_py = os.path.join(tmp_dir, "omni_worker.py")
     with open(worker_py, "w", encoding="utf-8") as f:
