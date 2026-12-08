@@ -58,7 +58,7 @@ Skill sản xuất trọn gói video kể chuyện **thuần hoạt hình 2D Chi
 
 ## 2. Quy Trình Sản Xuất 1 Lệnh (`storyboard.json` → `.mp4`)
 
-1. **Đọc Persona giọng nói** (`voice\vui-ve\persona.md` hoặc `voice\nam-minh-mac-dinh\persona.md`) và lập `_work_tmp\<Ten-Phim>\storyboard.json` (mặc định dùng engine `@VuiVe` 2D: `"engine": "vuive2d"`).
+1. **Đọc Persona giọng nói** (`voice\vui-ve\persona.md` hoặc `voice\nam-minh-mac-dinh\persona.md`) và lập `_work_tmp\<Ten-Phim>\storyboard.json` (mặc định dùng engine `@VuiVe` 2D: `"engine": "vuive2d"`, xem mẫu chuẩn đầy đủ tại [sample_hayho_2d.json](./resources/sample_hayho_2d.json)).
 2. **Xem trước QC Contact Sheet (~3 giây)**:
    ```powershell
    python .agents/skills/phim-ke-chuyen-2d-vector/scripts/render_2d.py --storyboard _work_tmp/<Ten-Phim>/storyboard.json --preview-only --skip-voice

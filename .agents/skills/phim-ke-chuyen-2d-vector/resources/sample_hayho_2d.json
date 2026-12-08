@@ -1,0 +1,107 @@
+{
+  "project_name": "Mau-Chuan-Hay-Ho-2D",
+  "aspect": "16:9",
+  "engine": "vuive2d",
+  "voice": "vui-ve",
+  "default_bgm_mood": "folktale_warm",
+  "shots": [
+    {
+      "env": "white_desk",
+      "cam": "wide",
+      "bgm_mood": "playful_intro",
+      "title": "Mẫu Chuẩn Kênh Hây Hô 2D",
+      "editor_note": "*hây hô: Nhớ mở đầu tự nhiên bằng giọng tôi – anh em nha!",
+      "fade_in": true,
+      "characters": [
+        { "id": "hayho", "archetype": "hayho", "x": 1165, "y": 845, "scale": 1.06, "pose": "explain_both", "expr": "happy" }
+      ],
+      "voice_lines": [
+        { "speaker": "hayho", "tone": "banter", "text": "Chào anh em, hôm nay cậu Hây Hô kể cho các ông nghe một tích xưa cực cuốn nhé!" }
+      ]
+    },
+    {
+      "env": "photo_backdrop",
+      "bg_photo": { "wiki_title": "Núi Ba Vì", "lang": "vi" },
+      "bg_photo_mode": "mono_blur",
+      "photo_caption": "Quần thể Núi Ba Vì & Đền Và (Sơn Tây, Hà Nội) — Tự co giãn trên tầng HUD không bao giờ tràn viền",
+      "cam_from": "wide",
+      "cam_to": "medium",
+      "characters": [
+        { "id": "hayho", "archetype": "hayho", "x": 380, "y": 900, "scale": 1.0, "pose": "point_up", "expr": "happy" }
+      ],
+      "props": [
+        {
+          "type": "photo_card", "wiki_title": "Đền Và", "lang": "vi", "frame": "polaroid",
+          "x": 1240, "y": 485, "width": 560, "height": 345, "angle": 2.4,
+          "caption": "Di tích Đền Và (Sơn Tây, Hà Nội) — Chú thích dài tự xuống 2 dòng gọn gàng",
+          "cue_keyword": "tư liệu"
+        }
+      ],
+      "voice_lines": [
+        { "speaker": "hayho", "tone": "normal", "text": "Khi lọ mọ xem lại tư liệu thực tế quanh vùng núi Ba Vì, ta thấy khung cảnh xưa hiện ra cực sống động." }
+      ]
+    },
+    {
+      "env": "vn_palace_ink",
+      "cam_from": "wide",
+      "cam_to": "medium",
+      "characters": [
+        { "id": "vua_hung", "archetype": "vua_hung", "prop": "royal_scepter", "x": 560, "y": 885, "scale": 1.05, "pose": "hold_prop", "expr": "calm" },
+        { "id": "my_nuong", "archetype": "my_nuong", "x": 980, "y": 895, "scale": 0.96, "pose": "idle", "expr": "happy", "flip": true },
+        { "id": "thuy_tinh", "archetype": "thuy_tinh", "x": 1420, "y": 900, "scale": 0.98, "pose": "point_up", "expr": "anger", "action": "shake_anger", "reaction": "anger", "flip": true }
+      ],
+      "voice_lines": [
+        { "speaker": "vua_hung", "bubble": "Mai ai mang đủ sính lễ tới trước thì rước Mỵ Nương!", "text": "Ngày mai ai mang đủ voi chín ngà, gà chín cựa, ngựa chín hồng mao tới trước thì rước con gái ta!" },
+        { "speaker": "thuy_tinh", "bubble": "Khoan đã! Ngoài biển lấy đâu ra voi với ngựa?!", "text": "Khoan đã bệ hạ! Đồ trên rừng lấy đâu ra ngoài biển khơi chứ!" },
+        { "speaker": "my_nuong", "bubble": "Thiếp xin theo ý phụ vương ạ!", "text": "Thiếp xin vâng theo ý phụ vương ạ!" }
+      ]
+    },
+    {
+      "env": "storm_flood_ink",
+      "cam_from": "wide",
+      "cam_to": "medium",
+      "bgm_mood": "battle_epic",
+      "title": "Minh Họa Hành Động Tức Thì",
+      "characters": [
+        {
+          "id": "son_tinh", "archetype": "son_tinh", "prop": "mountain_staff", "x": 500, "y": 890, "scale": 1.06, "pose": "hold_prop", "expr": "determined",
+          "keyframes": [{ "cue_keyword": "lao vào", "x": 740, "dur": 0.35, "action": "lunge_right", "expr": "anger" }]
+        },
+        {
+          "id": "thuy_tinh", "archetype": "thuy_tinh", "prop": "trident_sea", "x": 1420, "y": 890, "scale": 1.06, "flip": true, "pose": "hold_prop", "expr": "anger",
+          "keyframes": [
+            { "cue_keyword": "lao vào", "x": 1180, "dur": 0.35, "action": "lunge_left", "expr": "anger" },
+            { "cue_keyword": "bật lùi", "x": 1350, "dur": 0.4, "action": "recoil_right", "expr": "shock", "reaction": "bang" }
+          ]
+        }
+      ],
+      "props": [
+        { "type": "speed_lines", "x": 960, "y": 540, "color": "#fef08a", "cue_keyword": "lao vào", "sfx": "" },
+        { "type": "impact_star", "text": "CHOANG!", "color": "#facc15", "x": 960, "y": 540, "duration": 2.0, "cue_keyword": "lao vào", "sfx": "sword_clash" }
+      ],
+      "sfx": [{ "type": "thunder_boom", "cue_keyword": "bật lùi", "shake": true, "gain": 0.62 }],
+      "voice_lines": [
+        { "speaker": "hayho", "tone": "suspense", "text": "Hai vị thần lập tức lao vào nhau va chạm tóe lửa khiến Thủy Tinh bật lùi giữa sóng dữ!" }
+      ]
+    },
+    {
+      "env": "white_stage",
+      "banquet": true,
+      "cam_from": "wide",
+      "cam_to": "medium",
+      "fade_out": true,
+      "characters": [
+        { "id": "vua_hung", "archetype": "vua_hung", "x": 620, "y": 780, "scale": 0.96, "pose": "explain_both", "expr": "happy", "action": "eat_feast" },
+        { "id": "son_tinh", "archetype": "son_tinh", "x": 960, "y": 780, "scale": 1.0, "pose": "explain_both", "expr": "happy", "action": "jump_cheer" },
+        { "id": "my_nuong", "archetype": "my_nuong", "x": 1290, "y": 785, "scale": 0.96, "flip": true, "pose": "idle", "expr": "happy", "action": "eat_feast" }
+      ],
+      "props": [
+        { "type": "comic_banner", "text": "SAU TRẬN ĐẠI CHIẾN — LIÊN HOAN THÔI!", "color": "#16a34a", "x": 960, "y": 125, "cue_keyword": "tiệc" },
+        { "type": "heart_pop", "x": 1125, "y": 460, "cue_keyword": "ăn mừng" }
+      ],
+      "voice_lines": [
+        { "speaker": "hayho", "tone": "banter", "text": "Xong trận, cả nhà mở ngay bữa tiệc linh đình ăn mừng chiến thắng!" }
+      ]
+    }
+  ]
+}
