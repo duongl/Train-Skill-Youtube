@@ -43,7 +43,7 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def start_local_server(directory: str, html_file: str = "story3d_v4.html"):
+def start_local_server(directory: str, html_file: str = "vuive_2d_engine.html"):
     handler = functools.partial(_QuietHandler, directory=directory)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = srv.server_address[1]
@@ -248,8 +248,9 @@ def main():
     with open(os.path.join(work, "compiled_payload.json"), "w", encoding="utf-8") as f:
         json.dump(render_payload, f, ensure_ascii=False, indent=2)
 
-    # 3. Serve resources/ via ephemeral localhost HTTP server (defaults to Three.js v4.0 engine!)
-    engine_html = "story2d_v3.html" if story.get("engine") == "svg" else "story3d_v4.html"
+    # 3. Serve resources/ via ephemeral localhost HTTP server (defaults 100% to @VuiVe 2D Chibi-Comic Engine!)
+    eng = story.get("engine", "vuive2d")
+    engine_html = "story3d_v4.html" if eng == "threejs" else ("story2d_v3.html" if eng == "svg_legacy" else "vuive_2d_engine.html")
     srv, engine_url = start_local_server(RESOURCES_DIR, engine_html)
     W, H = (1080, 1920) if aspect == "9:16" else (1920, 1080)
 

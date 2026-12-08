@@ -2,75 +2,56 @@
 name: phim-ke-chuyen-2d-vector
 description: >-
   Use this skill when the user wants to plan, script, narrate via the unified
-  workspace voice library (`voice/speak.py`: OmniVoice GPU clones or Edge-TTS),
-  and render a 2D Textured-Vector 2.5D Parallax cinematic storytelling animation
-  video (upgraded Kurzgesagt / HCN Studio / OverSimplified style) across ANY genre:
-  mythology & game lore, Vietnamese & world folktales, urban legends, Chinese
-  jiangshi & Taiwanese/Asian ghost stories, real-life true-crime investigations,
-  or history/biography — complete with cel-shaded 2-bone IK rigged characters,
-  secondary motion, smoothed viseme lip-sync, 4-layer parallax environments,
-  keyword-locked props, 23+ anti-harshness SFX (+ EDITORNGHIEPDU API hook),
-  multi-chapter adaptive BGM, 4-worker GPU ~60fps renderer (`16:9` & `9:16`),
-  strictly MP4-only export into output/<Ten-Phim>/, and automatic temp cleanup.
+  workspace voice library (`voice/speak.py`: `vui-ve` OmniVoice clone or
+  `nam-minh-mac-dinh`), and render a pure 2D Chibi-Comic Storytelling animation
+  video 100% in the style of Vietnamese YouTube channel `@VuiVe` (Vui Vẻ /
+  OverSimplified comic style) across ANY genre: Vietnamese & world folktales,
+  mythology & game lore, funny history, urban legends, Asian ghost/jiangshi
+  stories, or true-crime — complete with 1:1.15 chibi pawn-body characters (bold
+  ink outlines, ZERO stick legs or floating necks), almond eyes with catchlights,
+  deadpan/comic mouths, expressive 4-finger gesturing hands, alternating white
+  host-laptop commentary cutaways (`*editor:` notes + thought bubbles + bold
+  Vietnamese titles), blurred monochrome backdrops & full hand-inked 2D worlds,
+  31+ nature/foley SFX, 4-worker GPU ~60fps renderer (`16:9` & `9:16`), strictly
+  MP4-only export into output/<Ten-Phim>/, and automatic temp cleanup.
 ---
 
-# Phim Kể Chuyện Hoạt Hình Stylized 3D / 2.5D PBR (`phim-ke-chuyen-2d-vector` v4.0 — Three.js Engine)
+# Phim Kể Chuyện Hoạt Hình 2D Chuẩn 100% Style `@VuiVe` (`phim-ke-chuyen-2d-vector`)
 
-Skill sản xuất trọn gói video kể chuyện hoạt hình **Three.js WebGL PBR điện ảnh (v4.0)** (và vẫn giữ tương thích ngược 2D SVG khi cần `"engine": "svg"`) cho mọi thể loại (Sử Việt & Cổ tích, Thần thoại/Game Lore, Truyền thuyết đô thị, Ma cương thi/Ma Á Đông, Vụ án True Crime, Lịch sử/Tiểu sử) — hỗ trợ đồng thời **`16:9` (`1920×1080`)** và **`9:16` (`1080×1920`)**, chạy **4 luồng Edge GPU** và xuất **CHỈ DUY NHẤT 1 file `.mp4`** vào `output\<Ten-Phim>\`.
-
----
-
-## 1. Kiến Trúc Nâng Cấp v4.0 (Three.js PBR Thật — Xóa Bỏ Hình Khối Vector Sơ Khai)
-
-1. **Vật Liệu PBR Thật & Ánh Sáng Gaussian Lan Mịn ([pbr-materials-3d.js](./resources/pbr-materials-3d.js))**:
-   - Phản chiếu kim loại thực qua **PMREM Environment Map** + Bump/Roughness Map thủ tục cho mọi vật liệu: **Đồng Đông Sơn (`bronze`, `bronzeStatue`, `dongSonDrum` chạm nổi 14 tia & chim Lạc), Vàng cổ (`gold`), Sắt rèn (`iron`), Bạch kim/Nhôm (`platinum`), Ngọc lục bảo/Pha lê/Kim cương (`jade`, `aquaCrystal`, `diamond`), Đá núi địa tầng (`stone`), Gỗ sơn son (`lacquerWood`) và Thảm cung đình nhung đỏ dệt hoa văn Đông Sơn (`royalCarpet`)**.
-   - **Ánh sáng Glow Gaussian (`exp(-r²·4.8)`)** lan mềm tự nhiên không viền tròn cứng; **Mây & sương mù thể tích đa tần fBM** không hình tròn; **Mặt nước & Sông uốn lượn GLSL** có sóng chảy ngẫu nhiên, bọt sóng và phản quang!
-2. **Nhân Vật Điêu Khắc 3D Liền Khối — Gương Mặt, Tóc Đa Lọn, Tai Giải Phẫu & Râu Nhiều Lớp ([sculpted-cast-3d.js](./resources/sculpted-cast-3d.js))**:
-   - Thân hình `LatheGeometry` liền khối cổ–vai–lưng, khớp vai/khuỷu tay/đầu gối liên kết mượt; **đầu điêu khắc 1 khối liền mạch biến dạng theo từng nhân vật** (quai hàm vuông nam tính, gò má V-line sắc lạnh, mặt trái xoan thanh tú...).
-   - **Tóc đa lọn cong 3D (`CatmullRomCurve3` tapered strands)** có mái rẽ & đuôi chảy lớp, **tai giải phẫu** có vành `helix` + hốc `concha` + dái tai (hoặc vây rồng có xương vàng kim), **râu bạc 7 lớp + ria mép cong vuốt nhọn**, kết hợp **viền mực mảnh 2D (`2.4%` warm ink silhouette)** kế thừa tinh tế từ `lam-video-pov` (giữ trọn chất 2D/2.5D Donghua, không biến chất thành POV kinh dị).
-   - Hỗ trợ điêu khắc sinh vật & bảo vật 3D trực tiếp trong cảnh (`white_serpent`, `sacred_gifts`, `iron_net`, `bronze_statue`).
-3. **Thế Giới 3D, Ánh Sáng 4 Màu, Vòm Trời 360° & Hệ Sinh Thái Động ([worlds-3d.js](./resources/worlds-3d.js) + [story-atmosphere-3d.js](./resources/story-atmosphere-3d.js) + [story3d_v4.html](./resources/story3d_v4.html))**:
-   - Kế thừa chọn lọc từ repo đã train (`lights.json`, `paper-sky-dome.js`, `paper-life.js` — bỏ hoàn toàn vân giấy/giấy gấp để giữ bản sắc 2D/2.5D điện ảnh): **bộ ánh sáng 4 màu đo chuẩn** (`day`, `golden-hour`, `palace`, `mist`, `storm`, `night`), **vòm trời sơn họa 360° + tia nắng xuyên mây**, **đàn chim bay lượn quanh núi, đom đóm rừng, tàn lửa cung điện**.
-   - Núi địa hình đa tầng fBM phủ cây rừng & tượng đồng cổ, sông chảy uốn lượn ngẫu nhiên, lá rừng rơi bay trong gió, đá rêu & lư hương tiền cảnh, **tia sét 3D phân nhánh fractal** chiếu sáng mặt sóng, hỗ trợ góc máy ngước trời (`lookup`), cúi vực (`lookdown`), Dutch tilt và cắt cảnh liên tục theo đúng từng ý lời kể.
-4. **Kho SFX 31+ Foley & Âm Thanh Thiên Nhiên + Nhạc Nền Đa Chương ([build_sfx_track.py](./scripts/build_sfx_track.py))**:
-   - Thứ tự ưu tiên: Foley thật trong `assets/sfx/` → API **`editornghiepdu-sfx`** (khi đã bật token) → **31 hiệu ứng tổng hợp chống chói** bao gồm đầy đủ âm thanh rừng & biển: **`wolf_howl` (sói hú), `owl_hoot` (chim cú), `crow_caw` (quạ kêu), `wind_whistle` (gió rít), `forest_ambience` (gió rừng lá rơi), `ocean_waves` (sóng biển rì rào & đập bờ đá), `river_flow` (sông suối chảy), `lightning_crack` (sét nổ rền vang)** cùng toàn bộ SFX chiến đấu & cung đình.
-   - **Nhạc nền tự chuyển 6 tâm trạng theo chương** (`folktale_warm`, `mystery`, `epic_battle`, `horror_drone`, `true_crime_pulse`, `emotional_outro`), trộn sidechain ducking dịu (`ratio 1.8`) và master 2-pass chuẩn **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`**.
+Skill sản xuất trọn gói video kể chuyện **thuần hoạt hình 2D Chibi-Comic chuẩn 100% phong cách kênh YouTube `@VuiVe` (Vui Vẻ)** — tuyệt đối giữ trọn chất 2D vẽ tay mực đậm duyên dáng, hài hước và sắc nét (KHÔNG biến chất sang 3D, POV kinh dị hay giấy gấp Papercraft). Hỗ trợ đồng thời **`16:9` (YouTube `1920×1080`)** và **`9:16` (TikTok/Shorts `1080×1920`)**, render song song 4 luồng GPU (~60 fps) và xuất **CHỈ DUY NHẤT 1 file `.mp4`** vào `output\<Ten-Phim>\`.
 
 ---
 
-## 2. Quy Tắc Bắt Buộc (Visual-First, Di Sản Sử Việt & Clean Output)
+## 1. DNA Mỹ Thuật 100% `@VuiVe` (Đóng Gói Trong Engine Mặc Định `vuive_2d_engine.html`)
 
-- **Visual-First (KHÔNG chữ thừa / KHÔNG subtitle)**: Tuyệt đối không gắn phụ đề cứng, không mũi tên ghi tên nhân vật, không vẽ hộp chữ thay minh họa (chỉ dùng chữ *diegetic* thuộc vật thể như số `1, 2, 3`, đồng hồ, tờ hồ sơ).
-- **Di sản Sử Việt & Đạo diễn Điện ảnh**: Luôn đối chiếu [vietnamese-heritage-bible.md](../papercraft/references/vietnamese-heritage-bible.md) và [cinematic-directing-mastery.md](../papercraft/references/cinematic-directing-mastery.md) (đúng trang phục, giáp vảy cá, thương tua đỏ, kiến trúc mái cong theo triều đại; chủ động góc ngước trời / cúi vực sâu / Dutch tilt).
-- **Kho Giọng Nói Thống Nhất (`voice/speak.py`)**:
-  - Đọc `voice\<ten-nhan-vat>\persona.md` trước khi viết thoại; mặc định `nam-minh-mac-dinh` (hoặc giọng clone OmniVoice GPU như `vui-ve` khi yêu cầu).
-  - Tách riêng 100% `voice_only.wav` khỏi SFX; số tiền/tên riêng/từ tiếng Anh viết phiên âm chuẩn theo `persona.md`.
-- **Xuất File & Dọn Rác (`AGENTS.md`)**:
-  - CHỈ xuất đúng **1 file `.mp4`** duy nhất vào `output\<Ten-Phim>\<Ten-Phim>.mp4` (hoặc `output\<Ten-Phim>-9x16\<Ten-Phim>-9x16.mp4` với bản dọc).
-  - Tự động xóa sạch **100% `_work_tmp\`** ngay sau khi QC đạt.
+1. **Tạo Hình Nhân Vật Chibi-Comic Chuẩn `@VuiVe` ([vuive-cast-2d.js](./resources/vuive-cast-2d.js))**:
+   - **Tỉ lệ Chibi `1 : 1.15`**: Đầu lớn má bầu (hoặc đầu vuông bo góc cho Host Mascot) ngồi **trực tiếp lên cổ áo — KHÔNG vẽ cổ gầy rời, KHÔNG vẽ chân que/khớp robot**. Thân hình chuông/quân cờ gọn gàng bật nảy (*squash & stretch* + nhún nhảy nhịp nói).
+   - **Nét mực kỹ thuật số đậm đồng đều (`#121114`, `5.5–6.5px` ở 1080p)** bao ngoài + nét mảnh hơn cho nếp áo/tóc bồng bềnh; tô màu phẳng rực rỡ phối tối đa 1 mảng bóng/highlight tối giản, da hồng nhạt `#ffe7db`, **bỏ mũi**.
+   - **Mắt & Biểu cảm đặc trưng**: Nhân vật truyện dùng **mắt hạnh nhân có đốm sáng trắng** (thêm đuôi mi cong cho nhân vật nữ); Host Mascot dùng mắt vạch/chấm tối giản. **Miệng ẩn hoàn toàn ở dáng *deadpan*** và chỉ bật miệng chữ `"O"` / cười / nói khớp voice khi tương tác, kèm icon phản ứng (`!`, `?`, `💢`, `💧`, `✨`).
+   - **Đôi tay truyện tranh diễn xuất thật**: 7 bộ bàn tay 4 ngón vẽ mực (`idle`, `think_chin` vuốt cằm, `point_up` giơ ngón trỏ, `explain_both` xòe 2 tay giải thích, `shock_both` ôm mặt sốc, `angry_fist` nắm đấm, `hold_prop` cầm bảo vật).
+   - **Dàn nhân vật sẵn dùng**: `host_vuive` (Host áo vàng túi chéo tím ngồi laptop), `son_tinh`, `thuy_tinh`, `vua_hung`, `my_nuong`, `thai_bach`, `jiangshi` (cương thi chuẩn thumbnail `@VuiVe`), `villager`.
+2. **3 Kiểu Bối Cảnh Chuyển Nhịp Linh Hoạt Của `@VuiVe` ([vuive-worlds-2d.js](./resources/vuive-worlds-2d.js))**:
+   - **Kiểu 1 — Nền Trắng Sạch Dẫn Chuyện & Chọc Hài (`white_desk`, `white_stage`)**: Host ngồi bàn gỗ với laptop hồng + ghi chú viết tay góc trái **`*editor: ...`**, hoặc cảnh bàn tiệc + **bong bóng suy nghĩ có icon bên trong** + **tiêu đề tiếng Việt viền đậm nổi** (kiểu *"Hoàng đế Francis II"*).
+   - **Kiểu 2 — Bối Cảnh 2D Vẽ Mực Đầy Đủ (`vn_palace_ink`, `forest_river_ink`, `mountain_peak_ink`, `storm_flood_ink`, `night_garden_ink`, `wood_interior_ink`)**: Nền vẽ nét mực đậm + chuyển sắc mềm airbrush, sao đêm, tường gạch, ván sàn phối cảnh, bụi hoa, thảm hoa văn cung đình, sông uốn lượn gợn sóng, lá rơi & sấm chớp vẽ tay.
+   - **Kiểu 3 — Nền Mờ Đơn Sắc (`mono_palace`)**: Phông cảnh đen trắng làm mờ nhẹ giúp dàn nhân vật 2D đầy màu sắc bật hẳn lên khung hình.
+3. **Nhịp Cắt Cảnh, Đồng Bộ Voice 1-1 & Giọng Kể (`voice/speak.py`)**:
+   - **Giọng kể**: Dùng kho `voice/speak.py` — chọn **`--voice vui-ve`** (đã clone sẵn + đọc `voice/vui-ve/persona.md` trước khi viết thoại hài/tếu táo!) hoặc **`nam-minh-mac-dinh`** cho mạch kể nghiêm túc.
+   - Khóa 100% từng shot, hành động tay (`keyframes[].cue_keyword`), bong bóng suy nghĩ, ghi chú `*editor:` và SFX theo `voice_timeline.json`. **Tuyệt đối cắt cảnh nhanh mỗi `3–6 giây`** xen kẽ cảnh truyện ↔ cảnh Host bình luận ↔ cận biểu cảm ↔ bong bóng icon (không đứng 1 chỗ nói dài!).
+4. **Kho SFX 31+ Foley & Thiên Nhiên + Nhạc Nền Đa Chương ([build_sfx_track.py](./scripts/build_sfx_track.py))**:
+   - Ưu tiên Foley thật `assets/sfx/` → API **`editornghiepdu-sfx`** → **31 hiệu ứng chống chói** (gồm đầy đủ `pop_soft`, `whoosh_soft`, `wolf_howl`, `owl_hoot`, `crow_caw`, `wind_whistle`, `forest_ambience`, `ocean_waves`, `river_flow`, `lightning_crack`, `sword_clash`, `magic_cast`...), mix sidechain dịu + master 2-pass **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`**.
 
 ---
 
-## 3. Quy Trình Sản Xuất 1 Lệnh (`storyboard.json` → `.mp4`)
+## 2. Quy Trình Sản Xuất 1 Lệnh (`storyboard.json` → `.mp4`)
 
-1. **Lập `storyboard.json`** (dựa theo mẫu [sample_storyboard_v3.json](./resources/sample_storyboard_v3.json) và 6 preset thể loại tại [genre-presets.md](./references/genre-presets.md)), lưu vào `_work_tmp\<Ten-Phim>\storyboard.json`.
-2. **Xem trước QC Contact Sheet (chỉ mất ~3 giây)**:
+1. **Đọc Persona giọng nói** (`voice\vui-ve\persona.md` hoặc `voice\nam-minh-mac-dinh\persona.md`) và lập `_work_tmp\<Ten-Phim>\storyboard.json` (mặc định dùng engine `@VuiVe` 2D: `"engine": "vuive2d"`).
+2. **Xem trước QC Contact Sheet (~3 giây)**:
    ```powershell
    python .agents/skills/phim-ke-chuyen-2d-vector/scripts/render_2d.py --storyboard _work_tmp/<Ten-Phim>/storyboard.json --preview-only --skip-voice
    ```
-   Soi `_work_tmp/<Ten-Phim>/qc_sheet.jpg` bằng `read_file` để duyệt bố cục, góc máy, nhân vật, đạo cụ & vùng an toàn trước khi render full.
-3. **Render Thành Phẩm 4 Luồng GPU (~60 fps) + Voice + SFX + Multi-Chapter BGM (-14.0 LUFS)**:
+   Soi `_work_tmp/<Ten-Phim>/qc_sheet.jpg` bằng `read_file` để kiểm duyệt tạo hình Chibi, tay diễn xuất, bong bóng suy nghĩ, tiêu đề & ghi chú `*editor:`.
+3. **Render Thành Phẩm 4 Luồng GPU (~60 fps) + Voice + SFX + BGM (-14.0 LUFS)**:
    ```powershell
    python .agents/skills/phim-ke-chuyen-2d-vector/scripts/render_2d.py --storyboard _work_tmp/<Ten-Phim>/storyboard.json --workers 4
    ```
-   - Tự gọi `voice\speak.py`, trích xuất RMS 30fps lái khẩu hình mượt, khóa 1-1 theo từng từ khóa, render song song 4 luồng GPU, trộn SFX + BGM đa chương chuẩn `-14.0 LUFS`, xuất duy nhất `.mp4` vào `output\<Ten-Phim>\` và xóa sạch 100% `_work_tmp\<Ten-Phim>\`.
-
----
-
-## 4. Tài Liệu Tham Chiếu Chuyên Sâu Đi Kèm
-
-- Bộ 6 Preset Thể Loại: [genre-presets.md](./references/genre-presets.md)
-- Đặc tả Rig & Biểu cảm: [visual-rig-and-vfx-spec.md](./references/visual-rig-and-vfx-spec.md)
-- Đặc tả VFX Tan biến, Sương mù & Chiến đấu: [vfx-dissolve-fog-combat-spec.md](./references/vfx-dissolve-fog-combat-spec.md)
-- Thư viện VFX tất định 30fps: [vfx-library.js](./resources/vfx-library.js)
-- Đặc tả Kịch bản & Âm thanh: [storytelling-and-audio-spec.md](./references/storytelling-and-audio-spec.md)
+   - Tự động xuất **DUY NHẤT** 1 file `.mp4` vào `output\<Ten-Phim>\<Ten-Phim>.mp4` (hoặc `output\<Ten-Phim>-9x16\<Ten-Phim>-9x16.mp4` khi `aspect: "9:16"`) và **xóa sạch 100% `_work_tmp\<Ten-Phim>\`** ngay sau khi ghép xong (tuân thủ nghiêm `AGENTS.md`).

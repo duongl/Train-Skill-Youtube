@@ -1,0 +1,430 @@
+/**
+ * Phim Kể Chuyện 2D Vector — Authentic 100% @VuiVe (Vui Vẻ) Hand-Inked 2D Worlds,
+ * Clean White Commentary Cutaways, Thought/Speech Bubbles, Title Banners & `*editor:` Gags!
+ */
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const INK = '#121114';
+
+function mk(tag, attrs = {}, parent = null) {
+  const n = document.createElementNS(SVG_NS, tag);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function clear(node) {
+  while (node && node.firstChild) node.removeChild(node.firstChild);
+}
+
+/** Paint a subtle starry night sky texture (inspired by @VuiVe step_24!) */
+function drawStars(parent, count = 85, maxY = 420) {
+  for (let i = 0; i < count; i++) {
+    const x = ((i * 4993 + 73) % 1920);
+    const y = 18 + ((i * 2311 + 41) % maxY);
+    const r = (i % 5 === 0) ? 2.6 : 1.3;
+    mk('circle', { cx: x, cy: y, r, fill: '#f8fafc', opacity: (0.28 + (i % 5) * 0.14).toFixed(2) }, parent);
+  }
+}
+
+/** Draw a hand-inked leafy bush with optional red flowers (like step_24!) */
+function drawInkedBush(parent, cx, cy, rx, ry, fill = '#164e3f', flowers = false) {
+  const g = mk('g', {}, parent);
+  mk('path', {
+    d: `M ${cx - rx},${cy + ry * 0.4} Q ${cx - rx * 1.05},${cy - ry * 0.4} ${cx - rx * 0.45},${cy - ry * 0.65} `
+     + `Q ${cx},${cy - ry * 1.15} ${cx + rx * 0.48},${cy - ry * 0.62} `
+     + `Q ${cx + rx * 1.05},${cy - ry * 0.35} ${cx + rx},${cy + ry * 0.4} Z`,
+    fill, stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round',
+  }, g);
+  if (flowers) {
+    for (const [fx, fy] of [[-0.48, -0.1], [0.15, -0.35], [0.55, 0.0]]) {
+      mk('circle', { cx: cx + fx * rx, cy: cy + fy * ry, r: 12, fill: '#e11d48', stroke: INK, 'stroke-width': 3 }, g);
+      mk('circle', { cx: cx + fx * rx, cy: cy + fy * ry, r: 4, fill: '#fda4af' }, g);
+    }
+  }
+}
+
+/** Draw hand-inked comic animal/relic icons inside Thought Bubbles or Standalone Cutaways! */
+export function drawComicIcon(parent, iconType, cx = 0, cy = 0, scale = 1.0) {
+  const g = mk('g', { transform: `translate(${cx}, ${cy}) scale(${scale})` }, parent);
+  if (iconType === 'crown') {
+    mk('path', { d: 'M -64,34 L -78,-26 L -34,6 L 0,-42 L 34,6 L 78,-26 L 64,34 Z', fill: '#fde047', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round' }, g);
+    mk('rect', { x: -66, y: 26, width: 132, height: 18, rx: 6, fill: '#f59e0b', stroke: INK, 'stroke-width': 5 }, g);
+    mk('circle', { cx: 0, cy: 2, r: 11, fill: '#fb7185', stroke: INK, 'stroke-width': 4 }, g);
+  } else if (iconType === 'elephant_9') {
+    // Adorable hand-inked comic White Elephant with 9 golden ivory tusks!
+    mk('ellipse', { cx: -12, cy: 8, rx: 52, ry: 38, fill: '#f8fafc', stroke: INK, 'stroke-width': 5.5 }, g);
+    mk('rect', { x: -46, y: 32, width: 18, height: 26, rx: 5, fill: '#e2e8f0', stroke: INK, 'stroke-width': 4.5 }, g);
+    mk('rect', { x: 8, y: 32, width: 18, height: 26, rx: 5, fill: '#e2e8f0', stroke: INK, 'stroke-width': 4.5 }, g);
+    mk('circle', { cx: 36, cy: -8, r: 30, fill: '#f8fafc', stroke: INK, 'stroke-width': 5.5 }, g);
+    mk('ellipse', { cx: 18, cy: -6, rx: 16, ry: 24, fill: '#e2e8f0', stroke: INK, 'stroke-width': 4.5 }, g);
+    mk('path', { d: 'M 60,-2 Q 82,18 66,38', fill: 'none', stroke: '#f8fafc', 'stroke-width': 14, 'stroke-linecap': 'round' }, g);
+    mk('path', { d: 'M 60,-2 Q 82,18 66,38', fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    for (let k = -2; k <= 2; k++) {
+      mk('path', { d: `M 48,8 Q ${72 + k * 4},${-4 + k * 8} ${88},${-10 + k * 10}`, fill: 'none', stroke: '#facc15', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    }
+    mk('circle', { cx: 44, cy: -14, r: 5, fill: INK }, g);
+  } else if (iconType === 'rooster_9') {
+    mk('path', { d: 'M -36,6 Q -78,-36 -54,-48 Q -32,-26 -20,-6 Z', fill: '#15803d', stroke: INK, 'stroke-width': 5 }, g);
+    mk('ellipse', { cx: -4, cy: 10, rx: 42, ry: 30, fill: '#dc2626', stroke: INK, 'stroke-width': 5.5 }, g);
+    mk('circle', { cx: 30, cy: -18, r: 21, fill: '#f59e0b', stroke: INK, 'stroke-width': 5 }, g);
+    mk('path', { d: 'M 18,-36 Q 30,-58 42,-38 Q 52,-48 48,-28 Z', fill: '#ef4444', stroke: INK, 'stroke-width': 4.5 }, g);
+    mk('polygon', { points: '48,-22 68,-15 48,-8', fill: '#facc15', stroke: INK, 'stroke-width': 4 }, g);
+    mk('circle', { cx: 36, cy: -22, r: 4.5, fill: INK }, g);
+    mk('path', { d: 'M -6,38 L -6,68 M 10,38 L 10,68 M -6,48 L -24,44 M -6,58 L -24,58 M 10,48 L 28,44 M 10,58 L 28,58', stroke: '#facc15', 'stroke-width': 5.5, 'stroke-linecap': 'round' }, g);
+  } else if (iconType === 'horse_9') {
+    // Adorable chibi brown horse with 9 fiery crimson mane tufts!
+    mk('ellipse', { cx: -14, cy: 20, rx: 42, ry: 22, fill: '#92400e', stroke: INK, 'stroke-width': 5 }, g);
+    // 4 tidy comic legs
+    for (const lx of [-42, -24, 6, 20]) {
+      mk('rect', { x: lx, y: 34, width: 11, height: 24, rx: 4, fill: '#78350f', stroke: INK, 'stroke-width': 4 }, g);
+    }
+    // Flowing red tail
+    mk('path', { d: 'M -52,16 Q -78,24 -72,48 Q -58,40 -48,26 Z', fill: '#ef4444', stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round' }, g);
+    // Arched horse neck + cute snout + ears
+    mk('path', { d: 'M 8,14 L 22,-32 Q 32,-46 56,-34 Q 68,-26 62,-12 Q 46,-8 34,-6 L 28,22 Z', fill: '#b45309', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
+    mk('polygon', { points: '24,-34 18,-54 36,-42', fill: '#92400e', stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
+    // 9 Vibrant crimson mane spikes along neck!
+    mk('path', { d: 'M 22,-38 L 4,-44 L 16,-28 L -4,-30 L 12,-16 L -8,-14 L 10,-2 L -6,4 L 14,12', fill: 'none', stroke: '#ef4444', 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    mk('circle', { cx: 42, cy: -26, r: 4.5, fill: INK }, g);
+  } else if (iconType === 'scroll') {
+    mk('rect', { x: -56, y: -38, width: 112, height: 76, rx: 8, fill: '#fef3c7', stroke: INK, 'stroke-width': 5.5 }, g);
+    mk('rect', { x: -68, y: -44, width: 18, height: 88, rx: 6, fill: '#facc15', stroke: INK, 'stroke-width': 5 }, g);
+    mk('rect', { x: 50, y: -44, width: 18, height: 88, rx: 6, fill: '#facc15', stroke: INK, 'stroke-width': 5 }, g);
+    mk('circle', { cx: 0, cy: 0, r: 22, fill: '#10b981', stroke: INK, 'stroke-width': 4.5 }, g);
+  } else if (iconType === 'serpent') {
+    // Sacred hand-inked coiled White Serpent (Thần Rắn Trắng) with golden crown crest & emerald eyes!
+    mk('circle', { cx: 10, cy: -10, r: 72, fill: 'url(#vv-glow-emerald)', opacity: 0.45 }, g);
+    mk('path', { d: 'M -68,38 Q -28,58 12,32 Q 52,6 10,-16 Q -28,-36 16,-50 Q 42,-56 54,-40', fill: 'none', stroke: INK, 'stroke-width': 28, 'stroke-linecap': 'round' }, g);
+    mk('path', { d: 'M -68,38 Q -28,58 12,32 Q 52,6 10,-16 Q -28,-36 16,-50 Q 42,-56 54,-40', fill: 'none', stroke: '#f8fafc', 'stroke-width': 17, 'stroke-linecap': 'round' }, g);
+    mk('path', { d: 'M -52,44 Q -18,52 10,32 Q 36,12 10,-12', fill: 'none', stroke: '#cbd5e1', 'stroke-width': 4, 'stroke-dasharray': '6 8' }, g);
+    // Cute rounded dragon-serpent head + tiny golden crown + flicking tongue
+    mk('ellipse', { cx: 52, cy: -42, rx: 20, ry: 14, fill: '#ffffff', stroke: INK, 'stroke-width': 5 }, g);
+    mk('polygon', { points: '40,-54 46,-68 54,-56 62,-68 64,-52', fill: '#facc15', stroke: INK, 'stroke-width': 3.5, 'stroke-linejoin': 'round' }, g);
+    mk('circle', { cx: 58, cy: -44, r: 4.5, fill: '#10b981' }, g);
+    mk('circle', { cx: 59, cy: -45, r: 1.8, fill: '#ffffff' }, g);
+    mk('path', { d: 'M 70,-40 L 82,-38 M 78,-39 L 85,-44 M 78,-39 L 85,-33', fill: 'none', stroke: '#ef4444', 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
+  } else if (iconType === 'iron_net') {
+    mk('rect', { x: -72, y: -48, width: 144, height: 96, rx: 8, fill: '#0369a1', stroke: INK, 'stroke-width': 6 }, g);
+    for (let x = -48; x <= 48; x += 24) mk('line', { x1: x, y1: -46, x2: x, y2: 46, stroke: '#cbd5e1', 'stroke-width': 5 }, g);
+    for (let y = -24; y <= 24; y += 24) mk('line', { x1: -70, y1: y, x2: 70, y2: y, stroke: '#cbd5e1', 'stroke-width': 5 }, g);
+  } else if (iconType === 'drum') {
+    mk('circle', { cx: 0, cy: 0, r: 58, fill: '#b45309', stroke: INK, 'stroke-width': 6 }, g);
+    mk('circle', { cx: 0, cy: 0, r: 44, fill: 'none', stroke: '#fde047', 'stroke-width': 3.5, 'stroke-dasharray': '8 6' }, g);
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
+      mk('polygon', { points: `${Math.cos(a - 0.16) * 14},${Math.sin(a - 0.16) * 14} ${Math.cos(a) * 38},${Math.sin(a) * 38} ${Math.cos(a + 0.16) * 14},${Math.sin(a + 0.16) * 14}`, fill: '#fde047' }, g);
+    }
+    mk('circle', { cx: 0, cy: 0, r: 14, fill: '#fef08a', stroke: INK, 'stroke-width': 3 }, g);
+  }
+  return g;
+}
+
+/**
+ * Mount a 100% @VuiVe-Style 2D Background Scene into `bgLayer` & `fgLayer`!
+ * Supports: 'white_desk', 'white_stage', 'vn_palace_ink', 'forest_river_ink',
+ *           'mountain_peak_ink', 'storm_flood_ink', 'night_garden_ink', 'wood_interior_ink', 'mono_palace'
+ */
+export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
+  clear(bgLayer);
+  clear(fgLayer);
+
+  const animated = { clouds: [], waves: [], leaves: [], flames: [], lightning: null };
+
+  if (envName === 'white_desk') {
+    // Signature @VuiVe clean white host commentary cutaway with pink laptop on wooden desk (exact step_18!)
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#ffffff' }, bgLayer);
+    mk('rect', { x: 420, y: 845, width: 1080, height: 118, rx: 38, fill: '#a67b6b', stroke: INK, 'stroke-width': 7.5 }, fgLayer);
+    // Open angled pink/lavender laptop right in front of Host Mascot!
+    mk('polygon', { points: '535,610 785,610 845,845 595,845', fill: '#f3d1e6', stroke: INK, 'stroke-width': 7.5, 'stroke-linejoin': 'round' }, fgLayer);
+    mk('polygon', { points: '558,632 768,632 820,822 610,822', fill: '#fae8f3' }, fgLayer);
+    mk('rect', { x: 805, y: 824, width: 245, height: 24, rx: 8, fill: '#f3d1e6', stroke: INK, 'stroke-width': 6.5 }, fgLayer);
+
+  } else if (envName === 'white_stage') {
+    // Clean white storybook cutaway (like Francis II banquet table in step_14!)
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#ffffff' }, bgLayer);
+    if (opts.banquet) {
+      mk('rect', { x: 320, y: 745, width: 1280, height: 265, fill: '#92623a', stroke: INK, 'stroke-width': 6.5 }, fgLayer);
+      mk('path', {
+        d: 'M 300,735 L 1620,735 L 1640,895 Q 1560,922 1480,895 Q 1400,922 1320,895 Q 1240,922 1160,895 Q 1080,922 1000,895 Q 920,922 840,895 Q 760,922 680,895 Q 600,922 520,895 Q 440,922 360,895 Q 320,908 300,895 Z',
+        fill: '#f4a8b8', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round',
+      }, fgLayer);
+      // Hand-inked royal banquet feast platters along the table (matching Francis II step_14!)
+      for (const [dx, col, w] of [[470, '#fde047', 66], [660, '#b45309', 88], [960, '#facc15', 112], [1260, '#b45309', 88], [1450, '#fde047', 66]]) {
+        mk('path', { d: `M ${dx - w},735 Q ${dx - w * 0.7},682 ${dx},682 Q ${dx + w * 0.7},682 ${dx + w},735 Z`, fill: col, stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, fgLayer);
+        mk('ellipse', { cx: dx, cy: 735, rx: w + 12, ry: 14, fill: '#f8fafc', stroke: INK, 'stroke-width': 5 }, fgLayer);
+      }
+      for (const cx of [560, 1360]) {
+        mk('rect', { x: cx - 26, y: 678, width: 52, height: 56, rx: 10, fill: '#f8fafc', stroke: INK, 'stroke-width': 5 }, fgLayer);
+        mk('ellipse', { cx, cy: 678, rx: 28, ry: 10, fill: '#fde68a', stroke: INK, 'stroke-width': 4.5 }, fgLayer);
+      }
+    }
+
+  } else if (envName === 'vn_palace_ink' || envName === 'mono_palace') {
+    const isMono = envName === 'mono_palace';
+    const g = mk('g', isMono ? { filter: 'url(#vv-mono-blur)' } : {}, bgLayer);
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-palace)' }, g);
+    // Wooden carved beam eaves at top
+    mk('path', { d: 'M -80,0 L 2000,0 L 2000,175 Q 960,245 -80,175 Z', fill: '#7f1d1d', stroke: INK, 'stroke-width': 7 }, g);
+    mk('path', { d: 'M -40,152 Q 960,220 1960,152', fill: 'none', stroke: '#facc15', 'stroke-width': 8 }, g);
+    // Perspective wooden palace floor + Ornate Crimson-Gold Đông Sơn Carpet!
+    mk('rect', { x: -200, y: 775, width: 2320, height: 420, fill: '#8a5a3a', stroke: INK, 'stroke-width': 6 }, g);
+    for (let x = -100; x <= 2020; x += 180) {
+      mk('line', { x1: x, y1: 775, x2: 960 + (x - 960) * 1.45, y2: 1180, stroke: INK, 'stroke-width': 3.5, opacity: 0.45 }, g);
+    }
+    mk('polygon', { points: '650,775 1270,775 1510,1160 410,1160', fill: '#991b1b', stroke: INK, 'stroke-width': 6 }, g);
+    mk('polygon', { points: '690,775 1230,775 1440,1160 480,1160', fill: 'none', stroke: '#facc15', 'stroke-width': 7, 'stroke-dasharray': '22 14' }, g);
+    // Giant Hand-Inked Ngọc Lũ Đông Sơn Bronze Drum gleaming in center!
+    const dr = mk('g', { transform: 'translate(960, 480)' }, g);
+    mk('circle', { cx: 0, cy: 0, r: 220, fill: '#92400e', stroke: INK, 'stroke-width': 7 }, dr);
+    mk('circle', { cx: 0, cy: 0, r: 196, fill: 'none', stroke: '#facc15', 'stroke-width': 7 }, dr);
+    mk('circle', { cx: 0, cy: 0, r: 156, fill: 'none', stroke: '#fde047', 'stroke-width': 5, 'stroke-dasharray': '14 10' }, dr);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      mk('polygon', { points: `${Math.cos(a - 0.14) * 44},${Math.sin(a - 0.14) * 44} ${Math.cos(a) * 136},${Math.sin(a) * 136} ${Math.cos(a + 0.14) * 44},${Math.sin(a + 0.14) * 44}`, fill: '#fde047', stroke: INK, 'stroke-width': 2.5 }, dr);
+    }
+    mk('circle', { cx: 0, cy: 0, r: 48, fill: '#fef08a', stroke: INK, 'stroke-width': 4.5 }, dr);
+    // Crimson lacquered pillars with ink wood grain & gold bands!
+    for (const px of [150, 480, 1440, 1770]) {
+      mk('rect', { x: px - 38, y: 155, width: 76, height: 645, fill: '#b91c1c', stroke: INK, 'stroke-width': 6 }, g);
+      mk('rect', { x: px - 38, y: 155, width: 22, height: 645, fill: '#7f1d1d', opacity: 0.6 }, g);
+      mk('rect', { x: px - 46, y: 210, width: 92, height: 22, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, g);
+      mk('rect', { x: px - 46, y: 710, width: 92, height: 22, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, g);
+    }
+    // Flickering warm hand-inked braziers
+    for (const bx of [315, 1605]) {
+      mk('path', { d: `M ${bx - 34},740 L ${bx + 34},740 L ${bx + 24},798 L ${bx - 24},798 Z`, fill: '#78350f', stroke: INK, 'stroke-width': 5 }, g);
+      const fl = mk('g', { transform: `translate(${bx}, 735)` }, g);
+      mk('circle', { cx: 0, cy: -22, r: 66, fill: 'url(#vv-glow-warm)' }, fl);
+      mk('path', { d: 'M -22,0 Q -28,-38 0,-64 Q 28,-38 22,0 Z', fill: '#f97316', stroke: INK, 'stroke-width': 4.5 }, fl);
+      mk('path', { d: 'M -10,0 Q -12,-22 0,-40 Q 12,-22 10,0 Z', fill: '#fde047' }, fl);
+      animated.flames.push({ node: fl, x: bx, y: 735 });
+    }
+
+  } else if (envName === 'forest_river_ink') {
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-day)' }, bgLayer);
+    mk('circle', { cx: 1560, cy: 190, r: 120, fill: 'url(#vv-glow-warm)' }, bgLayer);
+    mk('circle', { cx: 1560, cy: 190, r: 58, fill: '#fef08a', stroke: INK, 'stroke-width': 4.5, opacity: 0.92 }, bgLayer);
+    // Layered hand-inked mountain backdrop
+    mk('path', { d: 'M -120,660 Q 240,360 560,570 Q 940,310 1380,550 Q 1700,380 2060,640 L 2060,1180 L -120,1180 Z', fill: '#5b8a72', stroke: INK, 'stroke-width': 5.5 }, bgLayer);
+    mk('path', { d: 'M -120,700 Q 480,620 960,690 Q 1480,750 2060,670 L 2060,1180 L -120,1180 Z', fill: '#65a34e', stroke: INK, 'stroke-width': 5.5 }, bgLayer);
+    // Organic winding hand-inked river!
+    mk('path', { d: 'M -120,810 Q 380,745 860,825 Q 1340,905 2060,790 L 2060,910 Q 1360,1015 860,930 Q 360,845 -120,910 Z', fill: '#38bdf8', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    for (let i = 0; i < 8; i++) {
+      const w = mk('path', { d: `M ${120 + i * 225},${845 + (i % 3) * 18} Q ${165 + i * 225},${835 + (i % 3) * 18} ${210 + i * 225},${845 + (i % 3) * 18}`, fill: 'none', stroke: '#e0f2fe', 'stroke-width': 5, 'stroke-linecap': 'round' }, bgLayer);
+      animated.waves.push({ node: w, phase: i * 0.9 });
+    }
+    // Foreground meadow & inked forest trunks + flowering bushes + mossy stones!
+    mk('path', { d: 'M -120,895 Q 520,865 960,905 Q 1460,945 2060,890 L 2060,1220 L -120,1220 Z', fill: '#84a955', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    // Organic hand-inked branching forest trunks + ruffled layered canopies (matching @VuiVe step_24!)
+    for (const [tx, tw, h] of [[140, 52, 740], [345, 38, 600], [1595, 42, 630], [1785, 56, 760]]) {
+      const topY = 820 - h;
+      mk('path', {
+        d: `M ${tx - tw * 0.6},820 Q ${tx - tw * 0.45},${topY + h * 0.5} ${tx - tw * 0.3},${topY + 30} `
+         + `L ${tx + tw * 0.3},${topY + 30} Q ${tx + tw * 0.45},${topY + h * 0.5} ${tx + tw * 0.6},820 Z`,
+        fill: '#6b4226', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round',
+      }, bgLayer);
+      // Hand-inked branching limbs & bark lines
+      mk('path', { d: `M ${tx - 6},${topY + 180} Q ${tx - 64},${topY + 110} ${tx - 88},${topY + 70} M ${tx + 6},${topY + 150} Q ${tx + 60},${topY + 95} ${tx + 82},${topY + 60}`, fill: 'none', stroke: '#6b4226', 'stroke-width': 18, 'stroke-linecap': 'round' }, bgLayer);
+      mk('path', { d: `M ${tx - 6},${topY + 180} Q ${tx - 64},${topY + 110} ${tx - 88},${topY + 70} M ${tx + 6},${topY + 150} Q ${tx + 60},${topY + 95} ${tx + 82},${topY + 60}`, fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' }, bgLayer);
+      mk('path', { d: `M ${tx - 8},${topY + 120} L ${tx - 10},770 M ${tx + 9},${topY + 260} L ${tx + 12},790`, stroke: INK, 'stroke-width': 3, opacity: 0.42 }, bgLayer);
+      // Multi-puff organic ruffled foliage canopy!
+      drawInkedBush(bgLayer, tx - 68, topY + 65, tw * 1.9, tw * 1.25, '#166534', false);
+      drawInkedBush(bgLayer, tx + 68, topY + 68, tw * 1.8, tw * 1.2, '#14532d', false);
+      drawInkedBush(bgLayer, tx, topY + 24, tw * 2.5, tw * 1.55, '#15803d', false);
+    }
+    // Hand-inked riverbank stepping stones (step_24 style!)
+    for (const [sx, sy, rx] of [[520, 940, 38], [620, 975, 44], [1290, 955, 42], [1400, 985, 36]]) {
+      mk('ellipse', { cx: sx, cy: sy, rx, ry: rx * 0.34, fill: '#94a3b8', stroke: INK, 'stroke-width': 4.5 }, bgLayer);
+    }
+    drawInkedBush(fgLayer, 140, 995, 165, 86, '#166534', true);
+    drawInkedBush(fgLayer, 1790, 995, 175, 88, '#166534', true);
+    // Tumbling hand-inked falling autumn leaves!
+    for (let i = 0; i < 16; i++) {
+      const lf = mk('ellipse', { cx: 120 + i * 115, cy: 120 + (i % 5) * 140, rx: 14, ry: 7, fill: i % 2 === 0 ? '#f59e0b' : '#22c55e', stroke: INK, 'stroke-width': 2.5 }, fgLayer);
+      animated.leaves.push({ node: lf, x0: 120 + i * 115, y0: (i * 83) % 900, spd: 42 + (i % 4) * 16, ph: i * 1.2 });
+    }
+
+  } else if (envName === 'mountain_peak_ink') {
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-golden)' }, bgLayer);
+    mk('circle', { cx: 1450, cy: 230, r: 150, fill: 'url(#vv-glow-warm)' }, bgLayer);
+    mk('circle', { cx: 1450, cy: 230, r: 68, fill: '#fef08a', stroke: INK, 'stroke-width': 4.5 }, bgLayer);
+    mk('path', { d: 'M -120,760 L 240,340 L 620,620 L 980,250 L 1420,600 L 1800,340 L 2100,740 L 2100,1180 L -120,1180 Z', fill: '#3f7d58', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bgLayer);
+    // Soft hand-inked drifting cumulus cloud bands
+    for (let i = 0; i < 5; i++) {
+      const cg = mk('g', { transform: `translate(${180 + i * 420}, ${180 + (i % 3) * 90})` }, bgLayer);
+      mk('path', { d: 'M -85,18 Q -98,-12 -64,-18 Q -48,-52 -8,-42 Q 26,-62 56,-26 Q 96,-22 86,18 Z', fill: '#fffdf7', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, cg);
+      animated.clouds.push({ node: cg, x0: 180 + i * 420, y0: 180 + (i % 3) * 90, spd: 18 + (i % 3) * 8 });
+    }
+    // Summit rocky terrace with hand-inked stones
+    mk('path', { d: 'M -120,825 Q 480,780 960,810 Q 1460,840 2080,795 L 2080,1220 L -120,1220 Z', fill: '#64748b', stroke: INK, 'stroke-width': 6.5 }, bgLayer);
+    mk('path', { d: 'M -120,825 Q 480,780 960,810 Q 1460,840 2080,795 L 2080,860 Q 1460,895 960,870 Q 480,842 -120,875 Z', fill: '#22c55e', stroke: INK, 'stroke-width': 5 }, bgLayer);
+    drawInkedBush(fgLayer, 110, 990, 140, 75, '#14532d', false);
+    drawInkedBush(fgLayer, 1810, 990, 140, 75, '#14532d', false);
+
+  } else if (envName === 'storm_flood_ink') {
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-night)' }, bgLayer);
+    drawStars(bgLayer, 55, 360);
+    // Jagged hand-inked branching lightning bolt!
+    const bolt = mk('g', { opacity: 0 }, bgLayer);
+    mk('path', { d: 'M 1450,-20 L 1360,210 L 1445,235 L 1280,540 M 1360,210 L 1230,335', fill: 'none', stroke: '#7dd3fc', 'stroke-width': 20, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }, bolt);
+    mk('path', { d: 'M 1450,-20 L 1360,210 L 1445,235 L 1280,540 M 1360,210 L 1230,335', fill: 'none', stroke: '#ffffff', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, bolt);
+    animated.lightning = bolt;
+
+    // Left: Organic hand-inked layered Tản Viên Mountain Peaks with pine tree ridges!
+    mk('path', { d: 'M -160,1200 Q -60,520 120,420 Q 260,340 420,460 Q 560,260 720,370 Q 860,460 1040,780 L 1040,1200 Z', fill: '#1b4332', stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, bgLayer);
+    mk('path', { d: 'M -160,1200 Q 80,580 310,500 Q 520,420 760,640 Q 900,740 1020,860 L 1020,1200 Z', fill: '#2d6a4f', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bgLayer);
+    drawInkedBush(bgLayer, 140, 790, 150, 74, '#14532d', false);
+    drawInkedBush(bgLayer, 740, 810, 125, 62, '#14532d', false);
+    mk('path', { d: 'M -160,830 Q 320,800 840,835 L 980,1220 L -160,1220 Z', fill: '#475569', stroke: INK, 'stroke-width': 6.5 }, bgLayer);
+
+    // Optional Forged Iron Net (Lưới sắt sông Từ Liêm!) drawn in crisp comic ink!
+    if (opts.ironNet) {
+      const ng = mk('g', {}, bgLayer);
+      for (const px of [840, 1020, 1200, 1380]) {
+        mk('rect', { x: px - 12, y: 540, width: 24, height: 340, rx: 6, fill: '#334155', stroke: INK, 'stroke-width': 5 }, ng);
+        mk('circle', { cx: px, cy: 536, r: 16, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, ng);
+      }
+      for (let y = 590; y <= 810; y += 44) mk('line', { x1: 840, y1: y, x2: 1380, y2: y, stroke: '#cbd5e1', 'stroke-width': 6 }, ng);
+      for (let x = 876; x <= 1350; x += 48) mk('line', { x1: x, y1: 580, x2: x, y2: 830, stroke: '#94a3b8', 'stroke-width': 5 }, ng);
+    }
+
+    // Right: Organic curling tsunami waves sweeping smoothly across (no hard chopped vertical box!)
+    const w1 = mk('path', { d: 'M 720,920 Q 860,640 1120,660 Q 1340,540 1620,640 Q 1860,540 2180,680 L 2180,1240 L 680,1240 Z', fill: '#0369a1', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, bgLayer);
+    const w2 = mk('path', { d: 'M 640,980 Q 880,760 1160,820 Q 1460,690 1760,800 Q 1980,730 2180,820 L 2180,1250 L 600,1250 Z', fill: '#0284c7', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
+    const w3 = mk('path', { d: 'M 520,1060 Q 860,890 1240,960 Q 1620,860 2180,950 L 2180,1280 L 480,1280 Z', fill: '#0c4a6e', stroke: '#bae6fd', 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
+    animated.waves.push({ node: w1, phase: 0 }, { node: w2, phase: 1.5 }, { node: w3, phase: 3.0 });
+
+  } else if (envName === 'night_garden_ink') {
+    // 100% Authentic @VuiVe step_24 starry night brick-wall rose garden!
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-night)' }, bgLayer);
+    drawStars(bgLayer, 95, 340);
+    // Hand-inked grey-blue brick wall across mid-ground
+    mk('rect', { x: -40, y: 265, width: 2000, height: 325, fill: '#4e677a', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    for (let row = 0; row < 7; row++) {
+      const y = 265 + row * 46;
+      mk('line', { x1: -40, y1: y, x2: 1960, y2: y, stroke: INK, 'stroke-width': 4 }, bgLayer);
+      const off = (row % 2) * 58;
+      for (let x = -40 + off; x < 1960; x += 116) {
+        mk('line', { x1: x, y1: y, x2: x, y2: y + 46, stroke: INK, 'stroke-width': 4 }, bgLayer);
+      }
+    }
+    mk('rect', { x: -40, y: 585, width: 2000, height: 600, fill: '#335263', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    // Dark winter trees + flowering rose bushes + stepping stones!
+    for (const tx of [180, 620, 1080]) {
+      mk('path', { d: `M ${tx},640 L ${tx - 14},380 L ${tx - 78},200 M ${tx - 14},380 L ${tx + 46},170 M ${tx + 12},640 L ${tx + 18},360 L ${tx + 92},230`, fill: 'none', stroke: '#2c3d4f', 'stroke-width': 22, 'stroke-linecap': 'round' }, bgLayer);
+      mk('path', { d: `M ${tx},640 L ${tx - 14},380 L ${tx - 78},200 M ${tx - 14},380 L ${tx + 46},170`, fill: 'none', stroke: INK, 'stroke-width': 6, 'stroke-linecap': 'round' }, bgLayer);
+    }
+    for (let bx = 120; bx <= 1840; bx += 290) drawInkedBush(bgLayer, bx, 585, 165, 76, '#14443f', true);
+    for (const [sx, sy, rx] of [[990, 660, 56], [920, 760, 64], [1020, 860, 52]]) {
+      mk('ellipse', { cx: sx, cy: sy, rx, ry: rx * 0.34, fill: '#64748b', stroke: INK, 'stroke-width': 5 }, bgLayer);
+    }
+
+  } else {
+    // wood_interior_ink — 100% Authentic @VuiVe step_30 Rapunzel tower wooden room!
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#cbb18b' }, bgLayer);
+    // Arched stone window showing blue sky
+    mk('path', { d: 'M 630,365 Q 630,40 960,40 Q 1290,40 1290,365 Z', fill: '#a89272', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    mk('path', { d: 'M 710,340 Q 710,95 960,95 Q 1210,95 1210,340 Z', fill: '#6c92b8', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    mk('rect', { x: 585, y: 345, width: 750, height: 34, rx: 6, fill: '#7c5234', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    // Stone base molding + angled perspective wooden floorboards!
+    mk('rect', { x: -40, y: 545, width: 2000, height: 170, fill: '#a6967a', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    mk('rect', { x: -40, y: 710, width: 2000, height: 480, fill: '#94623d', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    for (let x = -200; x <= 2120; x += 210) {
+      mk('line', { x1: x, y1: 710, x2: 960 + (x - 960) * 1.48, y2: 1180, stroke: INK, 'stroke-width': 5 }, bgLayer);
+    }
+    // Tall foreground wood posts
+    for (const px of [240, 1660]) {
+      mk('rect', { x: px, y: -20, width: 110, height: 745, fill: '#7c4c2c', stroke: INK, 'stroke-width': 6.5 }, bgLayer);
+      mk('line', { x1: px + 36, y1: 40, x2: px + 36, y2: 680, stroke: INK, 'stroke-width': 3.5, opacity: 0.45 }, bgLayer);
+    }
+  }
+
+  return {
+    update(t) {
+      for (const c of animated.clouds) {
+        const x = ((c.x0 + t * c.spd + 220) % 2360) - 220;
+        c.node.setAttribute('transform', `translate(${x.toFixed(1)}, ${c.y0})`);
+      }
+      for (const w of animated.waves) {
+        const dx = Math.sin(t * 2.1 + w.phase) * 26;
+        const dy = Math.cos(t * 1.8 + w.phase) * 8;
+        w.node.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
+      }
+      for (const l of animated.leaves) {
+        const y = ((l.y0 + t * l.spd) % 980) + 40;
+        const x = l.x0 + Math.sin(t * 2.4 + l.ph) * 48;
+        l.node.setAttribute('cx', x.toFixed(1));
+        l.node.setAttribute('cy', y.toFixed(1));
+      }
+      for (const f of animated.flames) {
+        const sc = 0.92 + Math.sin(t * 14 + f.x) * 0.10;
+        f.node.setAttribute('transform', `translate(${f.x}, ${f.y}) scale(${sc.toFixed(3)}, ${(1 / sc).toFixed(3)})`);
+      }
+      if (animated.lightning) {
+        const cyc = t % 4.4;
+        const on = (cyc > 1.2 && cyc < 1.34) || (cyc > 1.40 && cyc < 1.48);
+        animated.lightning.setAttribute('opacity', on ? '1' : '0');
+      }
+    },
+  };
+}
+
+/** Mount a Hand-Inked @VuiVe Comic Overlay / Prop (Thought Bubble, Speech Bubble, 3 Sacred Gifts, Serpent!) */
+export function mountVuiVeProp(parent, cfg) {
+  const g = mk('g', { opacity: 0 }, parent);
+  const { type = 'thought_bubble', x = 560, y = 340, scale = 1.0 } = cfg;
+  const inner = mk('g', {}, g);
+
+  if (type === 'thought_bubble') {
+    // Classic thick-inked @VuiVe fluffy thought bubble with trailing circles (step_14!)
+    const tailDir = cfg.tail_dir ?? 1;
+    mk('circle', { cx: tailDir * 145, cy: 132, r: 24, fill: '#ffffff', stroke: INK, 'stroke-width': 6 }, inner);
+    mk('circle', { cx: tailDir * 188, cy: 162, r: 15, fill: '#ffffff', stroke: INK, 'stroke-width': 5.5 }, inner);
+    mk('circle', { cx: tailDir * 218, cy: 180, r: 9,  fill: '#ffffff', stroke: INK, 'stroke-width': 4.5 }, inner);
+    mk('path', {
+      d: 'M -130,36 Q -168,18 -154,-24 Q -172,-78 -114,-96 Q -82,-142 -12,-132 Q 52,-154 96,-106 Q 158,-96 154,-36 Q 178,18 134,54 Q 114,104 42,96 Q -14,122 -72,94 Q -138,98 -130,36 Z',
+      fill: '#ffffff', stroke: INK, 'stroke-width': 7.5, 'stroke-linejoin': 'round',
+    }, inner);
+    if (cfg.icon) drawComicIcon(inner, cfg.icon, 0, cfg.text ? -26 : -10, cfg.text ? 0.96 : 1.15);
+    if (cfg.text) {
+      const tx = mk('text', { x: 0, y: cfg.icon ? 64 : 10, 'text-anchor': 'middle', fill: INK, 'font-size': 28, 'font-weight': 800, 'font-family': 'Mali, Be Vietnam Pro, Segoe UI' }, inner);
+      tx.textContent = cfg.text;
+    }
+  } else if (type === 'speech_bubble') {
+    const w = cfg.width || 360;
+    const h = cfg.height || 120;
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 34, fill: '#ffffff', stroke: INK, 'stroke-width': 6.5 }, inner);
+    mk('polygon', { points: `${(cfg.tail_dir ?? 1) * 40},${h / 2 - 4} ${(cfg.tail_dir ?? 1) * 85},${h / 2 + 42} ${(cfg.tail_dir ?? 1) * 10},${h / 2 - 4}`, fill: '#ffffff', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, inner);
+    const tx = mk('text', { x: 0, y: 10, 'text-anchor': 'middle', fill: INK, 'font-size': 32, 'font-weight': 800, 'font-family': 'Mali, Be Vietnam Pro, Segoe UI' }, inner);
+    tx.textContent = cfg.text || '';
+  } else if (type === 'wedding_gifts_comic') {
+    // 3 hand-inked comic medallions + crisp labels: Voi 9 ngà, Gà 9 cựa, Ngựa 9 hồng mao!
+    const list = [['elephant_9', -275, 'Voi 9 ngà'], ['rooster_9', 0, 'Gà 9 cựa'], ['horse_9', 275, 'Ngựa 9 hồng mao']];
+    list.forEach(([ic, ox, lbl]) => {
+      mk('circle', { cx: ox, cy: 0, r: 108, fill: '#fffbeb', stroke: INK, 'stroke-width': 7 }, inner);
+      mk('circle', { cx: ox, cy: 0, r: 96, fill: 'none', stroke: '#facc15', 'stroke-width': 5 }, inner);
+      drawComicIcon(inner, ic, ox, -4, 0.94);
+      const tLbl = mk('text', {
+        x: ox, y: 146, 'text-anchor': 'middle', fill: '#fef08a', stroke: INK, 'stroke-width': 9, 'paint-order': 'stroke',
+        'font-size': 30, 'font-weight': 800, 'font-family': 'Mali, Be Vietnam Pro, Segoe UI',
+      }, inner);
+      tLbl.textContent = lbl;
+    });
+  } else if (type === 'white_serpent_comic') {
+    drawComicIcon(inner, 'serpent', 0, 0, 1.85);
+  } else {
+    drawComicIcon(inner, type, 0, 0, 1.35);
+  }
+
+  return {
+    update(t, tShow, tHide) {
+      if (t < tShow || t > tHide) { g.setAttribute('opacity', '0'); return; }
+      const u = Math.min(1, (t - tShow) / 0.26);
+      const pop = 1 + 2.1 * Math.pow(u - 1, 3) + 1.1 * Math.pow(u - 1, 2);
+      const bob = Math.sin((t - tShow) * 3.2) * 5;
+      g.setAttribute('opacity', Math.min(1, u * 3).toFixed(3));
+      g.setAttribute('transform', `translate(${x}, ${(y + bob).toFixed(1)}) scale(${(scale * (0.7 + 0.3 * pop)).toFixed(3)})`);
+    },
+  };
+}

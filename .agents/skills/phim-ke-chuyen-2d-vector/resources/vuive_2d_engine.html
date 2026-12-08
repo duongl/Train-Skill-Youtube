@@ -1,0 +1,271 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phim Kể Chuyện 2D — 100% @VuiVe Chibi-Comic Engine</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@700;800;900&family=Mali:ital,wght@0,600;0,700;1,600&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    width: 100%; height: 100%; overflow: hidden;
+    background: #ffffff;
+    font-family: 'Be Vietnam Pro', 'Segoe UI', Arial, sans-serif;
+  }
+  #stage-wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  svg#stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* Signature @VuiVe Bold Outlined Vietnamese Title Header (like "Hoàng đế Francis II" in step_14!) */
+  #vv-title {
+    position: absolute; top: 5.5%; left: 5%; right: 5%; z-index: 15;
+    text-align: center; pointer-events: none;
+    font-family: 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
+    font-size: 66px; font-weight: 700; line-height: 1.15;
+    color: #ef4b38;
+    -webkit-text-stroke: 12px #1c0c09;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 0 5px rgba(255,255,255,0.68)) drop-shadow(0 4px 0 rgba(255,255,255,0.92));
+    opacity: 0;
+  }
+  /* Signature @VuiVe Handwritten `*editor: ...` Comedic Corner Note (step_18!) */
+  #vv-editor-note {
+    position: absolute; top: 4.5%; left: 4.5%; z-index: 16;
+    max-width: 72%; pointer-events: none;
+    font-family: 'Mali', 'Comic Sans MS', cursive;
+    font-size: 34px; font-weight: 600; color: #16161a;
+    text-shadow: 0 2px 0 rgba(255,255,255,0.85);
+    opacity: 0;
+  }
+  #cinema-curtain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 25;
+    background: #0d0e12; opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="stage-wrap">
+  <svg id="stage" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="vv-grad-day" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#60b3e8" />
+        <stop offset="60%" stop-color="#bae6fd" />
+        <stop offset="100%" stop-color="#fef9c3" />
+      </linearGradient>
+      <linearGradient id="vv-grad-golden" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#5d8cc4" />
+        <stop offset="55%" stop-color="#f2b880" />
+        <stop offset="100%" stop-color="#fef08a" />
+      </linearGradient>
+      <linearGradient id="vv-grad-palace" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#3b120e" />
+        <stop offset="65%" stop-color="#7c2d12" />
+        <stop offset="100%" stop-color="#b45309" />
+      </linearGradient>
+      <linearGradient id="vv-grad-night" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#142942" />
+        <stop offset="60%" stop-color="#294c70" />
+        <stop offset="100%" stop-color="#1f364d" />
+      </linearGradient>
+      <radialGradient id="vv-glow-warm">
+        <stop offset="0%" stop-color="#fef08a" stop-opacity="0.88" />
+        <stop offset="45%" stop-color="#fb923c" stop-opacity="0.32" />
+        <stop offset="100%" stop-color="#fb923c" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="vv-glow-emerald">
+        <stop offset="0%" stop-color="#a7f3d0" stop-opacity="0.92" />
+        <stop offset="50%" stop-color="#10b981" stop-opacity="0.34" />
+        <stop offset="100%" stop-color="#10b981" stop-opacity="0" />
+      </radialGradient>
+      <radialGradient id="vv-glow-aqua">
+        <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92" />
+        <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.36" />
+        <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+      </radialGradient>
+      <filter id="vv-mono-blur">
+        <feColorMatrix type="saturate" values="0.04" />
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.55" intercept="0.24" />
+          <feFuncG type="linear" slope="1.55" intercept="0.24" />
+          <feFuncB type="linear" slope="1.55" intercept="0.24" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="6.0" />
+      </filter>
+    </defs>
+
+    <g id="cam-root">
+      <g id="layer-bg"></g>
+      <g id="layer-cast"></g>
+      <g id="layer-fg"></g>
+      <g id="layer-props"></g>
+    </g>
+  </svg>
+  <div id="vv-title"></div>
+  <div id="vv-editor-note"></div>
+  <div id="cinema-curtain"></div>
+</div>
+
+<script type="module">
+import { createVuiVeCharacter } from './vuive-cast-2d.js';
+import { mountVuiVeWorld, mountVuiVeProp } from './vuive-worlds-2d.js';
+
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const easeOut = (x) => 1 - Math.pow(1 - clamp01(x), 3);
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const svg = document.getElementById('stage');
+const camRoot = document.getElementById('cam-root');
+const L_BG = document.getElementById('layer-bg');
+const L_CAST = document.getElementById('layer-cast');
+const L_FG = document.getElementById('layer-fg');
+const L_PROPS = document.getElementById('layer-props');
+const titleEl = document.getElementById('vv-title');
+const noteEl = document.getElementById('vv-editor-note');
+
+let SHOTS = [];
+let VOICE_RMS = [];
+let FPS = 30;
+let activeShotIdx = -1;
+let curWorld = null;
+let curChars = {};
+let curProps = [];
+
+const CAM_MAP = {
+  wide:      { zoom: 1.00, x: 960, y: 540 },
+  medium:    { zoom: 1.14, x: 960, y: 560 },
+  closeup:   { zoom: 1.38, x: 960, y: 560 },
+  left_cu:   { zoom: 1.36, x: 640, y: 560 },
+  right_cu:  { zoom: 1.36, x: 1280, y: 560 },
+};
+
+function clearNode(g) { while (g.firstChild) g.removeChild(g.firstChild); }
+
+function getSmoothedMouth(t) {
+  if (!VOICE_RMS.length) return 0;
+  const idx = Math.floor(t * FPS);
+  let sum = 0, cnt = 0;
+  for (let k = -1; k <= 1; k++) {
+    const i = idx + k;
+    if (i >= 0 && i < VOICE_RMS.length) { sum += VOICE_RMS[i]; cnt++; }
+  }
+  const avg = cnt ? sum / cnt : 0;
+  return avg < 0.09 ? 0 : clamp01((avg - 0.09) / 0.42);
+}
+
+function buildShot(shot) {
+  clearNode(L_CAST);
+  clearNode(L_PROPS);
+  curChars = {};
+  curProps = [];
+
+  curWorld = mountVuiVeWorld(shot.env || 'white_stage', L_BG, L_FG, {
+    banquet: Boolean(shot.banquet),
+    ironNet: Boolean(shot.iron_net),
+  });
+
+  for (const c of (shot.characters || [])) {
+    curChars[c.id] = { cfg: c, inst: createVuiVeCharacter(L_CAST, c) };
+  }
+  for (const p of (shot.props || [])) {
+    curProps.push({ cfg: p, inst: mountVuiVeProp(L_PROPS, p) });
+  }
+
+  titleEl.textContent = shot.title || '';
+  titleEl.style.color = shot.title_color || '#e64532';
+  noteEl.textContent = shot.editor_note || '';
+}
+
+window.__story2d = {
+  ready: false,
+  init(payload) {
+    SHOTS = payload.shots || [];
+    VOICE_RMS = payload.voice_rms || [];
+    FPS = payload.fps || 30;
+    if (payload.aspect === '9:16') {
+      svg.setAttribute('viewBox', '620 40 680 1208');
+    } else {
+      svg.setAttribute('viewBox', '0 0 1920 1080');
+    }
+    activeShotIdx = -1;
+    this.ready = true;
+    this.seek(0);
+  },
+
+  seek(t) {
+    if (!SHOTS.length) return;
+    let idx = SHOTS.length - 1;
+    for (let i = 0; i < SHOTS.length; i++) {
+      if (t < SHOTS[i].t1) { idx = i; break; }
+    }
+    const shot = SHOTS[idx];
+    const localT = Math.max(0, t - shot.t0);
+    const dur = Math.max(0.25, shot.t1 - shot.t0);
+    const u = easeOut(localT / dur);
+
+    if (idx !== activeShotIdx) {
+      activeShotIdx = idx;
+      buildShot(shot);
+    }
+
+    if (curWorld) curWorld.update(t);
+
+    // Smooth gentle 2D comic camera reframing + optional comedic impact shake
+    const c0 = { ...(CAM_MAP[shot.cam_from || shot.cam || 'wide'] || CAM_MAP.wide), ...(shot.cam_start || {}) };
+    const c1 = { ...(CAM_MAP[shot.cam_to || shot.cam || 'wide'] || CAM_MAP.wide), ...(shot.cam_end || {}) };
+    const zoom = lerp(c0.zoom, c1.zoom, u);
+    const camX = lerp(c0.x, c1.x, u);
+    const camY = lerp(c0.y, c1.y, u);
+    let sx = 0, sy = 0;
+    if (shot.shake_at != null && t >= shot.shake_at && t < shot.shake_at + 0.42) {
+      const dec = 1 - (t - shot.shake_at) / 0.42;
+      sx = Math.sin(t * 70) * 18 * dec;
+      sy = Math.cos(t * 62) * 14 * dec;
+    }
+    camRoot.setAttribute('transform',
+      `translate(${960 + sx}, ${540 + sy}) scale(${zoom.toFixed(4)}) translate(${(-camX).toFixed(1)}, ${(-camY).toFixed(1)})`
+    );
+
+    // Animate @VuiVe chibi characters with bouncy hop-talk & gesture keyframes!
+    const mouth = getSmoothedMouth(t);
+    for (const [id, item] of Object.entries(curChars)) {
+      const c = item.cfg;
+      const st = {
+        x: c.move_to_x != null ? lerp(c.x, c.move_to_x, u) : c.x,
+        y: c.move_to_y != null ? lerp(c.y, c.move_to_y, u) : c.y,
+        flip: c.flip,
+        scale: c.scale,
+        pose: c.pose || (c.prop && c.prop !== 'none' ? 'hold_prop' : 'idle'),
+        expr: c.expr || 'calm',
+        reaction: c.reaction || null,
+        walk: Boolean(c.walk),
+        mouthOpen: c.speaking ? mouth : 0,
+        enterT: localT,
+      };
+      for (const kf of (c.keyframes || [])) {
+        if (t >= kf.t) {
+          if (kf.pose) st.pose = kf.pose;
+          if (kf.expr) st.expr = kf.expr;
+          if (kf.reaction !== undefined) st.reaction = kf.reaction;
+        }
+      }
+      item.inst.render(t, st);
+    }
+
+    // Animate thought bubbles, speech bubbles & comic props!
+    for (const p of curProps) {
+      p.inst.update(t, p.cfg.t_show ?? shot.t0, p.cfg.t_hide ?? shot.t1);
+    }
+
+    // Bold Vietnamese title banner & handwritten `*editor:` note pop-in
+    titleEl.style.opacity = shot.title ? clamp01(localT / 0.22).toFixed(3) : '0';
+    noteEl.style.opacity = shot.editor_note ? clamp01((localT - 0.15) / 0.22).toFixed(3) : '0';
+
+    const cur = document.getElementById('cinema-curtain');
+    let fade = 0;
+    if (shot.fade_in && localT < 0.35) fade = Math.max(fade, 1 - localT / 0.35);
+    if (shot.fade_out && (shot.t1 - t) < 0.35) fade = Math.max(fade, 1 - (shot.t1 - t) / 0.35);
+    cur.style.opacity = clamp01(fade).toFixed(3);
+  },
+};
+</script>
+</body>
+</html>
