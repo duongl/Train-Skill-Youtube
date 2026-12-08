@@ -190,6 +190,7 @@ def main():
     ap.add_argument("--skip-voice", action="store_true", help="Mock uniform timings strictly for visual layout QC")
     ap.add_argument("--reuse-voice", action="store_true", help="Reuse existing voice_only.wav & voice_timeline.json")
     ap.add_argument("--workers", type=int, default=4, help="Parallel Edge GPU render workers (default: 4)")
+    ap.add_argument("--out-mp4", help="Optional custom output MP4 path (for multi-chapter assembly inside _work_tmp)")
     ap.add_argument("--keep-tmp", action="store_true", help="Keep _work_tmp folder (default: auto-delete 100%)")
     args = ap.parse_args()
 
@@ -442,10 +443,14 @@ def main():
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                     "-i", premix, "-af", ln2, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", master_wav], check=True)
 
-    # 5. Export strictly ONE .mp4 into output/<Ten-Phim>/<Ten-Phim>.mp4 & clean 100% of _work_tmp!
-    out_dir = os.path.join(ROOT, "output", out_folder_name)
-    os.makedirs(out_dir, exist_ok=True)
-    out_mp4 = os.path.join(out_dir, f"{out_folder_name}.mp4")
+    # 5. Export strictly ONE .mp4 into output/<Ten-Phim>/<Ten-Phim>.mp4 (or --out-mp4) & clean 100% of _work_tmp!
+    if args.out_mp4:
+        out_mp4 = os.path.abspath(args.out_mp4)
+        os.makedirs(os.path.dirname(out_mp4), exist_ok=True)
+    else:
+        out_dir = os.path.join(ROOT, "output", out_folder_name)
+        os.makedirs(out_dir, exist_ok=True)
+        out_mp4 = os.path.join(out_dir, f"{out_folder_name}.mp4")
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                     "-i", raw_vid, "-i", master_wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
                     "-movflags", "+faststart", "-shortest", out_mp4], check=True)

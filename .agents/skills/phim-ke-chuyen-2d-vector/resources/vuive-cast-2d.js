@@ -75,9 +75,9 @@ function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false)
   }, gFist);
   mk('path', { d: 'M 78,-146 L 78,-118 M 92,-148 L 92,-118 M 106,-144 L 106,-118 M 68,-116 Q 92,-108 112,-116', fill: 'none', stroke: INK, 'stroke-width': 3.5, 'stroke-linecap': 'round' }, gFist);
 
-  // 6. hold_prop: Expressive comic hand gripping character's signature hand-inked prop!
+  // 6. hold_prop: Expressive comic hand gripping character's signature hand-inked prop angled cleanly OUTWARD from face!
   const gHold = mk('g', { 'data-pose': 'hold_prop', style: 'display:none' }, wrap);
-  const propG = mk('g', { transform: 'translate(84, -92) rotate(-14)' }, gHold);
+  const propG = mk('g', { transform: 'translate(92, -92) rotate(12)' }, gHold);
   if (propName === 'mountain_staff') {
     mk('rect', { x: -7, y: -185, width: 14, height: 295, rx: 6, fill: '#854d0e', stroke: INK, 'stroke-width': 5 }, propG);
     for (const ry of [-115, -40, 35]) {
@@ -111,8 +111,42 @@ function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false)
   } else if (propName === 'magnifier') {
     mk('circle', { cx: 0, cy: -74, r: 34, fill: '#bae6fd', opacity: 0.72, stroke: INK, 'stroke-width': 6 }, propG);
     mk('line', { x1: 0, y1: -40, x2: 0, y2: 18, stroke: '#78350f', 'stroke-width': 12, 'stroke-linecap': 'round' }, propG);
+  } else if (propName === 'sky_pillar') {
+    mk('rect', { x: -20, y: -210, width: 40, height: 270, rx: 8, fill: '#94a3b8', stroke: INK, 'stroke-width': 5.5 }, propG);
+    mk('rect', { x: -34, y: -224, width: 68, height: 24, rx: 6, fill: '#cbd5e1', stroke: INK, 'stroke-width': 5 }, propG);
+    mk('path', { d: 'M -12,-160 L 10,-150 M -10,-90 L 12,-76', stroke: '#475569', 'stroke-width': 4, 'stroke-linecap': 'round' }, propG);
+  } else if (propName === 'bamboo_bundle') {
+    for (const [bx, rot] of [[-12, -8], [0, 0], [12, 8]]) {
+      const bg = mk('g', { transform: `translate(${bx}, 0) rotate(${rot})` }, propG);
+      mk('rect', { x: -7, y: -215, width: 14, height: 260, rx: 5, fill: '#eab308', stroke: INK, 'stroke-width': 4.5 }, bg);
+      for (const ny of [-165, -110, -55, 0]) mk('line', { x1: -8, y1: ny, x2: 8, y2: ny, stroke: INK, 'stroke-width': 4 }, bg);
+    }
+    mk('path', { d: 'M -8,-210 Q -48,-248 -20,-260 Q 4,-240 -8,-210 Z M 8,-205 Q 52,-242 28,-258 Q 2,-234 8,-205 Z', fill: '#22c55e', stroke: INK, 'stroke-width': 4.5 }, propG);
+  } else if (propName === 'bamboo_cane') {
+    mk('rect', { x: -6, y: -175, width: 12, height: 280, rx: 5, fill: '#ca8a04', stroke: INK, 'stroke-width': 5 }, propG);
+    for (const ny of [-120, -60, 0, 55]) mk('line', { x1: -7, y1: ny, x2: 7, y2: ny, stroke: INK, 'stroke-width': 4 }, propG);
+    mk('path', { d: 'M -6,-165 Q 24,-192 28,-162 Q 10,-152 -6,-165 Z', fill: '#22c55e', stroke: INK, 'stroke-width': 4 }, propG);
+  } else if (propName === 'lotus_lamp') {
+    mk('circle', { cx: 0, cy: -102, r: 44, fill: 'url(#vv-glow-warm)' }, propG);
+    mk('path', { d: 'M -34,-82 Q -22,-132 0,-138 Q 22,-132 34,-82 Q 0,-68 -34,-82 Z', fill: '#fb7185', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, propG);
+    mk('path', { d: 'M -16,-84 Q 0,-126 16,-84 Z', fill: '#fde047', stroke: INK, 'stroke-width': 4 }, propG);
+    mk('rect', { x: -5, y: -74, width: 10, height: 95, rx: 4, fill: '#d97706', stroke: INK, 'stroke-width': 4.5 }, propG);
+  } else if (propName === 'tran_sword') {
+    mk('polygon', { points: '0,-228 15,-178 12,-28 -12,-28 -15,-178', fill: '#e2e8f0', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, propG);
+    mk('line', { x1: 0, y1: -210, x2: 0, y2: -34, stroke: '#94a3b8', 'stroke-width': 3.5 }, propG);
+    mk('path', { d: 'M -32,-32 Q 0,-18 32,-32 L 26,-16 Q 0,-6 -26,-16 Z', fill: '#facc15', stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round' }, propG);
+    mk('rect', { x: -7, y: -18, width: 14, height: 46, rx: 4, fill: '#991b1b', stroke: INK, 'stroke-width': 4.5 }, propG);
+    mk('circle', { cx: 0, cy: 32, r: 10, fill: '#facc15', stroke: INK, 'stroke-width': 4 }, propG);
+  } else if (propName === 'carp_gold') {
+    mk('ellipse', { cx: 0, cy: -84, rx: 44, ry: 24, fill: '#f97316', stroke: INK, 'stroke-width': 5 }, propG);
+    mk('polygon', { points: '-42,-84 -70,-108 -62,-84 -70,-60', fill: '#facc15', stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round' }, propG);
+    mk('circle', { cx: 24, cy: -88, r: 5, fill: INK }, propG);
+    mk('path', { d: 'M -10,-108 Q 6,-124 20,-106', fill: '#facc15', stroke: INK, 'stroke-width': 4 }, propG);
+  } else if (propName === 'rice_gold') {
+    mk('path', { d: 'M -36,-76 L 36,-76 L 26,-42 L -26,-42 Z', fill: '#facc15', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, propG);
+    mk('ellipse', { cx: 0, cy: -76, rx: 22, ry: 12, fill: '#fde047', stroke: INK, 'stroke-width': 4.5 }, propG);
   }
-  mk('circle', { cx: 84, cy: -92, r: 20, fill: skinHex, stroke: INK, 'stroke-width': 5.5 }, gHold);
+  mk('circle', { cx: 92, cy: -92, r: 20, fill: skinHex, stroke: INK, 'stroke-width': 5.5 }, gHold);
 
   // 7. idle: Pure @VuiVe clean pawn look (arms tucked cleanly inside costume — ZERO stray floating ball!)
   mk('g', { 'data-pose': 'idle' }, wrap);
@@ -284,41 +318,55 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
     thuy_tinh: '#e0f4ff',
     jiangshi:  '#9dd49a',
     son_tinh:  '#f5d5be',
+    than_tru_troi: '#eec8a8',
+    thanh_giong: '#f5d2b8',
+    chu_dong_tu: '#f5d5be',
   };
   const skin = skinMap[role] || '#ffe7db';
 
   // ---- LAYER 1: BACK HAIR / BACK CLOAK (drawn cleanly behind body & head!) ----
   const backLayer = mk('g', { class: 'vv-back' }, flipG);
   if (isHost) {
-    // Youthful trendy short-curly orange side puffs (stops cleanly by ears/temples — energetic Gen-Z curly look, NOT a long bob!)
     mk('path', {
       d: 'M -80,-272 Q -108,-258 -98,-228 Q -104,-204 -80,-196 L 80,-196 Q 104,-204 98,-228 Q 108,-258 80,-272 Z',
       fill: '#ea580c', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
     }, backLayer);
-  } else if (role === 'my_nuong') {
-    // Lush Rapunzel-like cascading dark hair flowing down to bottom hem with curled tail (like step_30!)
+  } else if (role === 'my_nuong' || role === 'au_co' || role === 'mau_lieu_hanh' || role === 'ba_chua_kho') {
     mk('path', {
       d: 'M -82,-275 Q -108,-160 -106,-18 Q -138,-6 -144,-34 Q -120,-32 -118,-10 Q -85,12 85,4 Q 108,-20 96,-145 Q 92,-250 76,-275 Z',
       fill: '#1e1b22', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
     }, backLayer);
     mk('path', { d: 'M -78,-140 Q -84,-60 -78,-18 M 68,-130 Q 74,-60 68,-18', fill: 'none', stroke: '#3f3b4a', 'stroke-width': 3.5, 'stroke-linecap': 'round' }, backLayer);
+  } else if (role === 'huyen_thien') {
+    mk('path', {
+      d: 'M -84,-280 Q -122,-180 -116,-14 L 116,-14 Q 122,-180 84,-280 Z',
+      fill: '#111827', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
+    }, backLayer);
+  } else if (role === 'than_tru_troi') {
+    mk('path', {
+      d: 'M -92,-290 Q -136,-255 -118,-205 Q -142,-160 -104,-120 L 104,-120 Q 142,-160 118,-205 Q 136,-255 92,-290 Z',
+      fill: '#e2e8f0', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
+    }, backLayer);
   } else if (role === 'thuy_tinh') {
-    // Wild billowing wavy ocean-blue curly hair (inspired by Witch in step_24 & Louis XIV in step_16!)
     mk('path', {
       d: 'M -86,-290 Q -134,-265 -120,-212 Q -146,-172 -114,-122 Q -128,-74 -84,-52 L 88,-52 Q 130,-78 118,-128 Q 144,-175 118,-218 Q 130,-268 84,-290 Z',
       fill: '#0c4a6e', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
     }, backLayer);
     mk('path', { d: 'M -98,-195 Q -108,-140 -90,-95 M 98,-195 Q 108,-140 90,-95', fill: 'none', stroke: '#38bdf8', 'stroke-width': 3.5, 'stroke-linecap': 'round', opacity: 0.7 }, backLayer);
   } else if (role === 'son_tinh') {
-    // Flowing dark green mountain cloak behind compact body
     mk('path', {
       d: 'M -68,-132 Q -96,-64 -102,4 L 102,4 Q 96,-64 68,-132 Z',
       fill: '#14532d', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
     }, backLayer);
-  } else if (role === 'vua_hung') {
+  } else if (role === 'vua_hung' || role === 'tran_hung_dao' || role === 'lac_long_quan') {
     mk('path', {
       d: 'M -74,-134 Q -108,-58 -114,4 L 114,4 Q 108,-58 74,-134 Z',
-      fill: '#7f1d1d', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
+      fill: role === 'lac_long_quan' ? '#075985' : '#7f1d1d', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
+    }, backLayer);
+  } else if (role === 'thanh_giong') {
+    mk('path', {
+      d: 'M -70,-132 Q -104,-58 -110,4 L 110,4 Q 104,-58 70,-132 Z',
+      fill: '#b91c1c', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
     }, backLayer);
   }
 
@@ -381,6 +429,54 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
     mk('path', { d: 'M -56,-134 Q 0,-142 56,-134 L 76,0 Q 0,12 -76,0 Z', fill: '#f8fafc', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
     mk('path', { d: 'M -36,-132 L 0,-72 L 36,-132', fill: 'none', stroke: '#eab308', 'stroke-width': 7 }, bodyG);
     mk('rect', { x: -62, y: -50, width: 124, height: 15, rx: 4, fill: '#eab308', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+  } else if (role === 'than_tru_troi') {
+    mk('path', { d: 'M -66,-134 Q 0,-144 66,-134 L 84,0 Q 0,14 -84,0 Z', fill: '#0369a1', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -66,-134 L 24,-120 L -46,4 L -84,0 Z', fill: '#f59e0b', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+    mk('rect', { x: -72, y: -44, width: 144, height: 18, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+  } else if (role === 'lac_long_quan') {
+    mk('path', { d: 'M -62,-134 Q 0,-144 62,-134 L 80,0 Q 0,14 -80,0 Z', fill: '#0369a1', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -24,-132 L 24,-132 L 32,6 L -32,6 Z', fill: '#b91c1c', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+    mk('circle', { cx: 0, cy: -84, r: 22, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+    mk('circle', { cx: 0, cy: -84, r: 10, fill: '#dc2626', stroke: INK, 'stroke-width': 3 }, bodyG);
+    mk('rect', { x: -68, y: -46, width: 136, height: 16, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+  } else if (role === 'au_co') {
+    mk('path', { d: 'M -50,-132 Q 0,-140 50,-132 L 76,0 Q 0,12 -76,0 Z', fill: '#f59e0b', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -22,-132 L 0,-82 L 22,-132 Z', fill: '#dc2626', stroke: INK, 'stroke-width': 4 }, bodyG);
+    mk('path', { d: 'M -16,-74 L 16,-74 L 30,6 L -30,6 Z', fill: '#fef08a', stroke: INK, 'stroke-width': 4 }, bodyG);
+    mk('rect', { x: -54, y: -76, width: 108, height: 15, rx: 4, fill: '#dc2626', stroke: INK, 'stroke-width': 4 }, bodyG);
+  } else if (role === 'thanh_giong') {
+    mk('path', { d: 'M -60,-134 Q 0,-144 60,-134 L 78,0 Q 0,12 -78,0 Z', fill: '#64748b', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -60,-134 L -18,-138 L -28,5 L -78,0 Z', fill: '#475569', opacity: 0.72 }, bodyG);
+    mk('circle', { cx: 0, cy: -84, r: 22, fill: '#cbd5e1', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+    mk('circle', { cx: 0, cy: -84, r: 10, fill: '#facc15', stroke: INK, 'stroke-width': 3.5 }, bodyG);
+    mk('rect', { x: -68, y: -46, width: 136, height: 18, rx: 4, fill: '#dc2626', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+  } else if (role === 'chu_dong_tu') {
+    mk('path', { d: 'M -54,-134 Q 0,-142 54,-134 L 72,0 Q 0,12 -72,0 Z', fill: '#a16207', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -30,-132 L 0,-74 L 30,-132', fill: 'none', stroke: '#fef3c7', 'stroke-width': 7 }, bodyG);
+    mk('rect', { x: -62, y: -48, width: 124, height: 16, rx: 4, fill: '#15803d', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+  } else if (role === 'mau_lieu_hanh') {
+    mk('path', { d: 'M -52,-132 Q 0,-140 52,-132 L 78,0 Q 0,14 -78,0 Z', fill: '#dc2626', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -24,-132 L 0,-84 L 24,-132 Z', fill: '#facc15', stroke: INK, 'stroke-width': 4 }, bodyG);
+    mk('rect', { x: -15, y: -102, width: 30, height: 106, fill: '#facc15', stroke: INK, 'stroke-width': 4 }, bodyG);
+    mk('circle', { cx: 0, cy: -74, r: 14, fill: '#fde047', stroke: INK, 'stroke-width': 3.5 }, bodyG);
+  } else if (role === 'huyen_thien') {
+    mk('path', { d: 'M -60,-134 Q 0,-144 60,-134 L 78,0 Q 0,12 -78,0 Z', fill: '#1e293b', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -38,-132 L 0,-68 L 38,-132', fill: 'none', stroke: '#facc15', 'stroke-width': 8 }, bodyG);
+    mk('rect', { x: -66, y: -48, width: 132, height: 16, rx: 4, fill: '#eab308', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+    mk('circle', { cx: 0, cy: -84, r: 16, fill: '#facc15', stroke: INK, 'stroke-width': 4 }, bodyG);
+  } else if (role === 'tran_hung_dao') {
+    mk('path', { d: 'M -62,-134 Q 0,-144 62,-134 L 82,0 Q 0,14 -82,0 Z', fill: '#991b1b', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -46,-132 Q 0,-104 46,-132 L 38,-60 Q 0,-46 -38,-60 Z', fill: '#eab308', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+    mk('circle', { cx: 0, cy: -88, r: 18, fill: '#b91c1c', stroke: INK, 'stroke-width': 4 }, bodyG);
+    mk('rect', { x: -70, y: -44, width: 140, height: 16, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+  } else if (role === 'ong_tao') {
+    mk('path', { d: 'M -58,-134 Q 0,-144 58,-134 L 76,0 Q 0,12 -76,0 Z', fill: '#dc2626', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('rect', { x: -24, y: -102, width: 48, height: 42, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+    mk('rect', { x: -64, y: -46, width: 128, height: 15, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, bodyG);
+  } else if (role === 'ba_chua_kho') {
+    mk('path', { d: 'M -50,-132 Q 0,-140 50,-132 L 76,0 Q 0,12 -76,0 Z', fill: '#0f766e', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -22,-132 L 0,-84 L 22,-132 Z', fill: '#fef08a', stroke: INK, 'stroke-width': 4 }, bodyG);
+    mk('rect', { x: -54, y: -72, width: 108, height: 15, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 4 }, bodyG);
   } else if (role === 'jiangshi') {
     // Authentic @VuiVe thumbnail Jiangshi Qing official robe (step_4!)
     mk('path', { d: 'M -58,-134 Q 0,-142 58,-134 L 76,0 Q 0,12 -76,0 Z', fill: '#1d4ed8', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
@@ -409,16 +505,17 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
   }
 
   // ---- LAYER 4: BEARDED CHIN BEARD (BELOW MOUTH!) -> FACE & MOUTH -> MUSTACHE (CLEANLY ABOVE MOUTH!) ----
-  const isFemale = role === 'my_nuong';
-  const hasBeard = role === 'vua_hung' || role === 'thai_bach';
-  const eyeColor = role === 'thuy_tinh' ? '#0284c7' : role === 'my_nuong' ? '#2c1810' : '#1a1414';
+  const isFemale = role === 'my_nuong' || role === 'au_co' || role === 'mau_lieu_hanh' || role === 'ba_chua_kho';
+  const hasBeard = role === 'vua_hung' || role === 'thai_bach' || role === 'than_tru_troi' || role === 'tran_hung_dao' || role === 'ong_tao' || role === 'huyen_thien';
+  const eyeColor = role === 'thuy_tinh' || role === 'lac_long_quan' ? '#0284c7' : isFemale ? '#2c1810' : '#1a1414';
 
   // 4a. Draw flowing chin beard starting at y=64 (cleanly BELOW the mouth so talking NEVER gets tangled in beard!)
   if (hasBeard) {
-    const bLen = role === 'thai_bach' ? 122 : 90;
+    const bLen = (role === 'thai_bach' || role === 'than_tru_troi') ? 122 : (role === 'tran_hung_dao' ? 76 : 90);
+    const bCol = (role === 'tran_hung_dao' || role === 'huyen_thien' || role === 'ong_tao') ? '#1e293b' : '#f1f5f9';
     mk('path', {
       d: `M -34,64 Q -40,${68 + bLen * 0.58} 0,${62 + bLen} Q 40,${68 + bLen * 0.58} 34,64 Q 0,74 -34,64 Z`,
-      fill: '#f1f5f9', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round',
+      fill: bCol, stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round',
     }, headG);
   }
 
@@ -427,9 +524,10 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
 
   // 4c. Hand-inked mustache arching cleanly ABOVE the mouth (y=18..36 -> ZERO red mouth peeking above mustache!)
   if (hasBeard) {
+    const mCol = (role === 'tran_hung_dao' || role === 'huyen_thien' || role === 'ong_tao') ? '#1e293b' : '#f8fafc';
     mk('path', {
       d: 'M -52,32 Q -28,14 0,26 Q 28,14 52,32 Q 36,44 16,35 Q 0,31 -16,35 Q -36,44 -52,32 Z',
-      fill: '#f8fafc', stroke: INK, 'stroke-width': 4.8, 'stroke-linejoin': 'round',
+      fill: mCol, stroke: INK, 'stroke-width': 4.8, 'stroke-linejoin': 'round',
     }, headG);
   }
 
@@ -498,6 +596,48 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
     mk('circle', { cx: 0, cy: -116, r: 28, fill: '#f8fafc', stroke: INK, 'stroke-width': 5.5 }, crownG);
     mk('line', { x1: -44, y1: -116, x2: 44, y2: -116, stroke: '#eab308', 'stroke-width': 8, 'stroke-linecap': 'round' }, crownG);
     mk('path', { d: 'M -88,-24 Q -90,-102 0,-104 Q 90,-102 88,-24 Q 48,-58 0,-58 Q -48,-58 -88,-24 Z', fill: '#f8fafc', stroke: INK, 'stroke-width': 6 }, crownG);
+  } else if (role === 'than_tru_troi') {
+    mk('path', { d: 'M -92,-24 Q -108,-112 -36,-116 Q 0,-142 36,-116 Q 108,-112 92,-24 Q 52,-58 0,-56 Q -52,-58 -92,-24 Z', fill: '#f1f5f9', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, crownG);
+  } else if (role === 'lac_long_quan') {
+    mk('path', { d: 'M -90,-26 Q -94,-104 0,-108 Q 94,-104 90,-26 Q 52,-58 0,-58 Q -52,-58 -90,-26 Z', fill: '#1e293b', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('path', { d: 'M -80,-68 L -64,-136 L -28,-96 L 0,-152 L 28,-96 L 64,-136 L 80,-68 Q 0,-52 -80,-68 Z', fill: '#facc15', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, crownG);
+    mk('circle', { cx: 0, cy: -86, r: 15, fill: '#38bdf8', stroke: INK, 'stroke-width': 4.5 }, crownG);
+  } else if (role === 'au_co') {
+    mk('circle', { cx: 0, cy: -116, r: 34, fill: '#1e1b22', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('path', { d: 'M -86,-22 Q -90,-102 0,-104 Q 90,-102 86,-22 Q 56,-62 12,-54 Q 0,-64 -12,-54 Q -56,-62 -86,-22 Z', fill: '#1e1b22', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, crownG);
+    mk('path', { d: 'M -76,-84 Q -36,-152 0,-122 Q 36,-152 76,-84 Q 0,-64 -76,-84 Z', fill: '#facc15', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round' }, crownG);
+    mk('circle', { cx: 0, cy: -94, r: 12, fill: '#dc2626', stroke: INK, 'stroke-width': 4 }, crownG);
+  } else if (role === 'thanh_giong') {
+    mk('path', { d: 'M -92,-38 Q 0,-148 92,-38 Q 0,-18 -92,-38 Z', fill: '#94a3b8', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, crownG);
+    mk('polygon', { points: '-10,-124 0,-174 10,-124', fill: '#facc15', stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round' }, crownG);
+    mk('path', { d: 'M -88,-42 Q 0,-22 88,-42', fill: 'none', stroke: '#facc15', 'stroke-width': 8 }, crownG);
+  } else if (role === 'chu_dong_tu') {
+    mk('path', { d: 'M -86,-26 Q -88,-96 0,-98 Q 88,-96 86,-26 Q 48,-54 0,-54 Q -48,-54 -86,-26 Z', fill: '#2c1e16', stroke: INK, 'stroke-width': 5.5 }, crownG);
+    mk('polygon', { points: '-132,-54 0,-170 132,-54', fill: '#fde68a', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, crownG);
+    mk('path', { d: 'M -88,-92 Q 0,-78 88,-92 M -44,-130 Q 0,-120 44,-130', fill: 'none', stroke: '#d97706', 'stroke-width': 4 }, crownG);
+  } else if (role === 'mau_lieu_hanh') {
+    mk('path', { d: 'M -86,-22 Q -90,-102 0,-104 Q 90,-102 86,-22 Q 56,-62 12,-54 Q 0,-64 -12,-54 Q -56,-62 -86,-22 Z', fill: '#1e1b22', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('ellipse', { cx: 0, cy: -86, rx: 94, ry: 32, fill: '#dc2626', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('path', { d: 'M -74,-86 Q 0,-102 74,-86', fill: 'none', stroke: '#facc15', 'stroke-width': 7 }, crownG);
+    mk('circle', { cx: 0, cy: -94, r: 15, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, crownG);
+  } else if (role === 'huyen_thien') {
+    mk('path', { d: 'M -90,-22 Q -94,-106 0,-108 Q 94,-106 90,-22 Q 48,-58 0,-58 Q -48,-58 -90,-22 Z', fill: '#111827', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('path', { d: 'M -84,-64 Q 0,-80 84,-64', fill: 'none', stroke: '#facc15', 'stroke-width': 9, 'stroke-linecap': 'round' }, crownG);
+  } else if (role === 'tran_hung_dao') {
+    mk('path', { d: 'M -86,-28 Q -88,-96 0,-98 Q 88,-96 86,-28 Q 48,-56 0,-56 Q -48,-56 -86,-28 Z', fill: '#1e293b', stroke: INK, 'stroke-width': 5.5 }, crownG);
+    mk('path', { d: 'M -74,-66 Q -70,-142 0,-148 Q 70,-142 74,-66 Z', fill: '#991b1b', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('rect', { x: -86, y: -82, width: 172, height: 26, rx: 8, fill: '#facc15', stroke: INK, 'stroke-width': 5.5 }, crownG);
+    mk('circle', { cx: 0, cy: -69, r: 12, fill: '#dc2626', stroke: INK, 'stroke-width': 4 }, crownG);
+  } else if (role === 'ong_tao') {
+    mk('path', { d: 'M -74,-64 Q -72,-142 0,-146 Q 72,-142 74,-64 Z', fill: '#dc2626', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('rect', { x: -82, y: -76, width: 164, height: 22, rx: 6, fill: '#facc15', stroke: INK, 'stroke-width': 5 }, crownG);
+    mk('ellipse', { cx: -116, cy: -88, rx: 40, ry: 14, fill: '#facc15', stroke: INK, 'stroke-width': 5, transform: 'rotate(-12, -116, -88)' }, crownG);
+    mk('ellipse', { cx: 116, cy: -88, rx: 40, ry: 14, fill: '#facc15', stroke: INK, 'stroke-width': 5, transform: 'rotate(12, 116, -88)' }, crownG);
+    mk('circle', { cx: 0, cy: -102, r: 12, fill: '#fde047', stroke: INK, 'stroke-width': 4 }, crownG);
+  } else if (role === 'ba_chua_kho') {
+    mk('path', { d: 'M -86,-22 Q -90,-102 0,-104 Q 90,-102 86,-22 Q 56,-62 12,-54 Q 0,-64 -12,-54 Q -56,-62 -86,-22 Z', fill: '#1e1b22', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('ellipse', { cx: 0, cy: -86, rx: 92, ry: 30, fill: '#facc15', stroke: INK, 'stroke-width': 6 }, crownG);
+    mk('circle', { cx: 0, cy: -92, r: 13, fill: '#0f766e', stroke: INK, 'stroke-width': 4 }, crownG);
   } else if (role === 'jiangshi') {
     // Authentic @VuiVe thumbnail Jiangshi hat + glowing yellow paper talisman on forehead!
     mk('ellipse', { cx: 0, cy: -66, rx: 102, ry: 26, fill: '#1e293b', stroke: INK, 'stroke-width': 6 }, crownG);

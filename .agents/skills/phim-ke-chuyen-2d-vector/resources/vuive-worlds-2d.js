@@ -452,7 +452,49 @@ export function mountVuiVeProp(parent, cfg) {
   const inner = mk('g', {}, g);
   let kbImg = null;
 
-  if (type === 'photo_card') {
+  if (type === 'disclaimer_card') {
+    // Clean Respectful Disclaimer & Warning Card (e.g., cultural heritage sourcing & legal/folk-religion notice!)
+    const w = cfg.width || 920;
+    const h = cfg.height || 440;
+    const lines = cfg.lines || [];
+    mk('rect', { x: -w / 2 + 10, y: -h / 2 + 12, width: w, height: h, rx: 24, fill: '#000000', opacity: 0.16 }, inner);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 24, fill: '#fffbeb', stroke: INK, 'stroke-width': 7 }, inner);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: 82, rx: 20, fill: '#f59e0b', stroke: INK, 'stroke-width': 6 }, inner);
+    const hdr = mk('text', {
+      x: 0, y: -h / 2 + 54, 'text-anchor': 'middle', fill: '#ffffff', stroke: INK, 'stroke-width': 8, 'paint-order': 'stroke',
+      'font-size': 34, 'font-weight': 900, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+    }, inner);
+    hdr.textContent = cfg.heading || '⚠️ LƯU Ý & NGUỒN TƯ LIỆU';
+    lines.forEach((ln, idx) => {
+      const tx = mk('text', {
+        x: -w / 2 + 44, y: -h / 2 + 136 + idx * 54, fill: INK,
+        'font-size': cfg.font_size || 27, 'font-weight': 700, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+      }, inner);
+      tx.textContent = ln;
+    });
+
+  } else if (type === 'info_card') {
+    // Documentary Quick-Fact / Classical Source Citation Card!
+    const w = cfg.width || 560;
+    const h = cfg.height || 260;
+    const lines = cfg.lines || [];
+    mk('rect', { x: -w / 2 + 8, y: -h / 2 + 10, width: w, height: h, rx: 20, fill: '#000000', opacity: 0.18 }, inner);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 20, fill: '#f0f9ff', stroke: INK, 'stroke-width': 6 }, inner);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: 64, rx: 16, fill: '#0284c7', stroke: INK, 'stroke-width': 5.5 }, inner);
+    const hdr = mk('text', {
+      x: 0, y: -h / 2 + 43, 'text-anchor': 'middle', fill: '#ffffff',
+      'font-size': 28, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+    }, inner);
+    hdr.textContent = cfg.heading || 'HỒ SƠ DI SẢN';
+    lines.forEach((ln, idx) => {
+      const tx = mk('text', {
+        x: -w / 2 + 30, y: -h / 2 + 108 + idx * 44, fill: INK,
+        'font-size': 24, 'font-weight': 700, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+      }, inner);
+      tx.textContent = ln;
+    });
+
+  } else if (type === 'photo_card') {
     // Signature @VuiVe Pop-In Real-World Photograph / Archival Painting / Documentary Evidence Card!
     const w = cfg.width || 560;
     const h = cfg.height || 360;
