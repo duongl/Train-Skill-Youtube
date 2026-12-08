@@ -1,0 +1,52 @@
+# Bộ Nhận Diện Nhân Vật Chính — Cậu **Hayho** (`charactor/`)
+
+Nhân vật đại diện chính thức 100% nguyên bản cho hệ sinh thái kênh **Hay Ho** (YouTube `@HayHoChuyenXua` & TikTok `@1208.hayho`).
+
+## 1. Danh sách Asset Đã Lưu Trong `charactor/`
+- **`avatar_hayho_youtube_tiktok.png`** (`1024×1024 px`): Ảnh đại diện **dùng chung cho cả YouTube và TikTok** (tối ưu crop tròn, nền sáng nổi bật trên cả giao diện sáng & tối).
+- **`banner_hayho_youtube_2560x1440.png`** (`2560×1440 px`): Ảnh bìa YouTube nền trắng tươi sáng, có dòng chữ đặc trưng `*hayho: ...`, ghi rõ chủ đề kênh, nút kêu gọi đăng ký và cậu Hayho ngồi bàn laptop góc dưới (100% nằm gọn trong vùng an toàn `1546×423 px` cho điện thoại & máy tính).
+- **`hayho_desk_1920x1080.png`** (`1920×1080 px`): Ảnh góc ngồi bàn laptop + ly nước Full HD chuẩn làm thumbnail/video.
+- **`hayho_poses_transparent.png`** (`1920×640 px`, nền trong suốt): 4 biểu cảm chuẩn của cậu Hayho (*Vui vẻ*, *Giải thích*, *Bất ngờ `!`*, *Bật mí / CTA*).
+- **`watermark_hayho_150x150.png`** (`150×150 px`, nền trong suốt): Logo góc video YouTube.
+
+## 2. Quy Chuẩn Nhân Vật & Phong Cách
+- **Mã nhân vật trong engine 2D**: `"archetype": "hayho"` (hoặc `"host_main"`).
+- **Tạo hình cố định**: Tóc xoăn ngắn bồng bềnh màu cam tươi (`#f97316`, highlight `#fed7aa`), áo hoodie xanh dương (`#0284c7`) có dây rút trắng đầu cam, tai nghe đen–cam đeo cổ, laptop vỏ bạc xanh dán sticker sao cam, ly nước cam–xanh trên bàn gỗ sáng (`#c69972`), nét mực đậm `#121114`.
+- **Ghi chú góc màn hình trong video**: Luôn dùng chữ viết tay font `Mali` cú pháp **`*hayho: ...`** (thay cho `*editor: ...`).
+
+---
+
+## 3. Bio TikTok (`@1208.hayho` — Tối đa 80 ký tự)
+
+**Mẫu 1 (Khuyên dùng — 78/80 ký tự):**
+```text
+Hoạt hình 2D kể chuyện Thần thoại, Lịch sử & Bí ẩn ✨
+YT: @HayHoChuyenXua
+```
+
+**Mẫu 2 (Vui vẻ gần gũi — 77/80 ký tự):**
+```text
+*hayho: kể chuyện xưa & bí ẩn bằng 2D siêu cuốn 👀
+Full dài: @HayHoChuyenXua
+```
+
+---
+
+## 4. Tên & Bio YouTube (`@HayHoChuyenXua`)
+
+- **Gợi ý đổi Tên kênh YouTube** (hiện đang là `Súp Cua Audio` trong YouTube Studio): đổi sang **`Hay Ho`** hoặc **`Hay Ho Chuyện Xưa`** để đồng bộ 100% với ảnh bìa, avatar và TikTok `@1208.hayho`.
+
+**Mô tả / Bio YouTube (Copy dán trực tiếp vào YouTube Studio → Hồ sơ → Mô tả):**
+```text
+*hayho: Chào mừng bạn ghé góc kể chuyện của cậu Hayho! 🍊✨
+
+Tại đây, mình kể lại những câu chuyện cực cuốn bằng phong cách hoạt hình 2D Chibi kết hợp tư liệu lịch sử thực tế:
+📚 Thần thoại & Cổ tích Việt Nam – Thế giới (có cả những chi tiết ẩn ít người biết)
+🏛️ Huyền sử, Tín ngưỡng dân gian & Di sản văn hóa
+🔍 Truyền thuyết đô thị, Bí ẩn lịch sử & những câu chuyện kỳ thú khắp năm châu
+
+⚠️ Lưu ý nhỏ: Mọi kiến thức trên kênh đều do mình tự tìm đọc, góp nhặt và tổng hợp từ cổ thư, sử liệu và nguồn tư liệu công khai. Vì nhiều truyền thuyết có dị bản khác nhau theo từng vùng miền, nếu có thiếu sót rất mong các bạn bình luận góp ý và hoan hỉ bỏ qua nhé! Nội dung hoàn toàn mang tính giải trí – chia sẻ kiến thức văn hóa, không cổ súy mê tín dị đoan.
+
+👉 Bấm ĐĂNG KÝ KÊNH và bật chuông để nghe chuyện hay cùng cậu Hayho mỗi tuần nha!
+🎵 TikTok: https://www.tiktok.com/@1208.hayho
+```

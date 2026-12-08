@@ -300,9 +300,9 @@ function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = 
  *  - 'villager'    (Dân làng Văn Lang áo nâu/chàm duyên dáng)
  */
 export function createVuiVeCharacter(parentSvg, cfg = {}) {
-  // Always route legacy 'host_vuive' to 100% original copyright-safe 'host_main' (youthful curly orange hair!)
+  // Always route 'hayho' & legacy 'host_vuive' to 100% original copyright-safe 'host_main' (cậu Hayho tóc xoăn cam!)
   const rawRole = cfg.archetype || 'host_main';
-  const role = rawRole === 'host_vuive' ? 'host_main' : rawRole;
+  const role = (rawRole === 'host_vuive' || rawRole === 'hayho') ? 'host_main' : rawRole;
   const isHost = role === 'host_main';
   const sc = cfg.scale ?? 1.0;
   const flip = cfg.flip ? -1 : 1;
