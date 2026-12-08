@@ -37,17 +37,19 @@ Full dài: @HayHoChuyenXua
 
 - **Tên kênh YouTube**: **`Hây Hô`** (hoặc `Hây Hô Chuyện Xưa`) — đồng bộ 100% với avatar, ảnh bìa và TikTok `@1208.hayho`.
 
-**Mô tả / Bio YouTube (Copy dán trực tiếp vào YouTube Studio → Hồ sơ → Mô tả):**
+**Mô tả / Thông tin mô tả YouTube (Copy dán trực tiếp vào YouTube Studio → Hồ sơ → Thông tin mô tả — chuẩn < 1.000 ký tự):**
 ```text
-*hây hô: Chào mừng bạn ghé góc kể chuyện của cậu Hây Hô! 🍊✨
+*hây hô: Chào mừng bạn đến với Hây Hô — Kênh hoạt hình 2D kể chuyện Thần Thoại, Cổ Tích, Lịch Sử Việt Nam và những bí ẩn kỳ thú khắp thế giới! 🍊✨
 
-Tại đây, mình kể lại những câu chuyện cực cuốn bằng phong cách hoạt hình 2D Chibi kết hợp tư liệu lịch sử thực tế:
-📚 Thần thoại & Cổ tích Việt Nam – Thế giới (có cả những chi tiết ẩn ít người biết)
-🏛️ Huyền sử, Tín ngưỡng dân gian & Di sản văn hóa
-🔍 Truyền thuyết đô thị, Bí ẩn lịch sử & những câu chuyện kỳ thú khắp năm châu
+Tại Hây Hô, mỗi câu chuyện đều được cậu Hây Hô kể lại bằng phong cách hoạt hình 2D Chibi kết hợp tư liệu thực tế — gần gũi, hài hước và dễ hiểu:
+📚 Thần thoại & Cổ tích Việt Nam – Thế giới (gồm cả các chi tiết ẩn ít người biết)
+🏛️ Huyền sử, Tín ngưỡng dân gian & Di sản văn hóa Việt Nam
+🔍 Truyền thuyết đô thị, Bí ẩn lịch sử & chuyện kỳ thú năm châu
 
-⚠️ Lưu ý nhỏ: Mọi kiến thức trên kênh đều do mình tự tìm đọc, góp nhặt và tổng hợp từ cổ thư, sử liệu và nguồn tư liệu công khai. Vì nhiều truyền thuyết có dị bản khác nhau theo từng vùng miền, nếu có thiếu sót rất mong các bạn bình luận góp ý và hoan hỉ bỏ qua nhé! Nội dung hoàn toàn mang tính giải trí – chia sẻ kiến thức văn hóa, không cổ súy mê tín dị đoan.
+⚠️ Lưu ý: Mọi thông tin trên Hây Hô được tổng hợp từ cổ thư, sử liệu và tư liệu công khai. Nếu có dị bản hoặc thiếu sót, mong các bạn góp ý và hoan hỉ bỏ qua nhé! Nội dung chia sẻ kiến thức văn hóa, không cổ súy mê tín.
 
-👉 Bấm ĐĂNG KÝ KÊNH và bật chuông để nghe chuyện hay cùng cậu Hây Hô mỗi tuần nha!
+👉 Bấm ĐĂNG KÝ KÊNH & bật chuông nghe chuyện mới cùng cậu Hây Hô mỗi tuần nha!
 🎵 TikTok: https://www.tiktok.com/@1208.hayho
+
+#HâyHô #KeChuyen2D #ThanThoaiVietNam #LichSuVietNam
 ```
