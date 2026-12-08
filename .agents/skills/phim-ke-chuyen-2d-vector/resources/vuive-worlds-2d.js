@@ -188,13 +188,24 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
     }
 
   } else if (envName === 'white_desk') {
-    // Signature @VuiVe clean white host commentary cutaway with pink laptop on wooden desk (exact step_18!)
+    // 100% Original Creator Commentary Desk: Warm Light Oak Desk + Sky-Silver Laptop with Orange Star Sticker + Coffee Cup!
     mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#ffffff' }, bgLayer);
-    mk('rect', { x: 420, y: 845, width: 1080, height: 118, rx: 38, fill: '#a67b6b', stroke: INK, 'stroke-width': 7.5 }, fgLayer);
-    // Open angled pink/lavender laptop right in front of Host Mascot!
-    mk('polygon', { points: '535,610 785,610 845,845 595,845', fill: '#f3d1e6', stroke: INK, 'stroke-width': 7.5, 'stroke-linejoin': 'round' }, fgLayer);
-    mk('polygon', { points: '558,632 768,632 820,822 610,822', fill: '#fae8f3' }, fgLayer);
-    mk('rect', { x: 805, y: 824, width: 245, height: 24, rx: 8, fill: '#f3d1e6', stroke: INK, 'stroke-width': 6.5 }, fgLayer);
+    mk('rect', { x: 410, y: 845, width: 1110, height: 118, rx: 38, fill: '#c69972', stroke: INK, 'stroke-width': 7.5 }, fgLayer);
+    mk('line', { x1: 450, y1: 874, x2: 1480, y2: 874, stroke: '#e2be9c', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.7 }, fgLayer);
+    // Sleek Sky-Silver Laptop (copyright-safe — NOT pink!) + vibrant orange lightning/star sticker!
+    mk('polygon', { points: '535,610 785,610 845,845 595,845', fill: '#cbd5e1', stroke: INK, 'stroke-width': 7.5, 'stroke-linejoin': 'round' }, fgLayer);
+    mk('polygon', { points: '558,632 768,632 820,822 610,822', fill: '#e0f2fe' }, fgLayer);
+    // Cute orange star creator sticker on back of laptop screen
+    mk('polygon', {
+      points: '688,690 698,716 726,716 704,732 712,758 688,742 664,758 672,732 650,716 678,716',
+      fill: '#f97316', stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round',
+    }, fgLayer);
+    mk('rect', { x: 805, y: 824, width: 245, height: 24, rx: 8, fill: '#cbd5e1', stroke: INK, 'stroke-width': 6.5 }, fgLayer);
+    // Cute takeaway iced-coffee / milk-tea cup on the right corner of desk!
+    mk('polygon', { points: '1328,765 1384,765 1374,845 1338,845', fill: '#fef3c7', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round' }, fgLayer);
+    mk('rect', { x: 1322, y: 750, width: 68, height: 18, rx: 6, fill: '#f97316', stroke: INK, 'stroke-width': 5 }, fgLayer);
+    mk('line', { x1: 1362, y1: 750, x2: 1372, y2: 716, stroke: '#0284c7', 'stroke-width': 7, 'stroke-linecap': 'round' }, fgLayer);
+    mk('circle', { cx: 1356, cy: 804, r: 11, fill: '#f97316', stroke: INK, 'stroke-width': 3.5 }, fgLayer);
 
   } else if (envName === 'white_stage') {
     // Clean white storybook cutaway (like Francis II banquet table in step_14!)

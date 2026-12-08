@@ -126,19 +126,24 @@ function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false)
   };
 }
 
-/** Build authentic @VuiVe Half-Lidded Deadpan Almond Eyes (Story Cast) OR Vertical Dot Eyes (Host Mascot)! */
-function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = '#ffe7db') {
+/** Build authentic Chibi-Comic Eyes: Expressive Sparkle Eyes (Youthful Host) OR Half-Lidded Deadpan Almond Eyes (Story Cast)! */
+function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = '#ffe7db', hasBeard = false) {
   const fg = mk('g', { class: 'vv-face' }, parent);
 
-  const eyeL = mk('g', { transform: 'translate(-27, -10)' }, fg);
-  const eyeR = mk('g', { transform: 'translate(27, -10)' }, fg);
+  const eyeY = hasBeard ? -14 : -8;
+  const eyeL = mk('g', { transform: `translate(-27, ${eyeY})` }, fg);
+  const eyeR = mk('g', { transform: `translate(27, ${eyeY})` }, fg);
 
   if (isHost) {
-    // Signature @VuiVe Host Mascot minimalist vertical oval slit eyes (step_18!)
-    mk('rect', { x: -5, y: -20, width: 10, height: 38, rx: 5, fill: INK }, eyeL);
-    mk('rect', { x: -5, y: -20, width: 10, height: 38, rx: 5, fill: INK }, eyeR);
+    // Original youthful Host Mascot expressive vertical oval eyes with tiny crisp catchlight + rosy warmth!
+    for (const eg of [eyeL, eyeR]) {
+      mk('rect', { x: -6.5, y: -18, width: 13, height: 34, rx: 6.5, fill: INK }, eg);
+      mk('circle', { cx: 2.2, cy: -8, r: 3.4, fill: '#ffffff' }, eg);
+    }
+    mk('ellipse', { cx: -46, cy: 16, rx: 11, ry: 6, fill: '#fb7185', opacity: 0.28 }, fg);
+    mk('ellipse', { cx: 46, cy: 16, rx: 11, ry: 6, fill: '#fb7185', opacity: 0.28 }, fg);
   } else {
-    // Signature @VuiVe Story Cast relaxed half-lidded almond eyes with bold upper lid & deadpan charm!
+    // Story Cast relaxed half-lidded almond eyes with bold upper lid & deadpan charm!
     for (const [eg, sx] of [[eyeL, -1], [eyeR, 1]]) {
       mk('path', {
         d: 'M -15,-2 Q 0,-7 15,-2 Q 13,11 0,11 Q -13,11 -15,-2 Z',
@@ -147,7 +152,6 @@ function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = 
       mk('circle', { cx: 1.5, cy: 2, r: 6.8, fill: eyeColor }, eg);
       mk('circle', { cx: 1.5, cy: 2, r: 3.6, fill: INK }, eg);
       mk('circle', { cx: 4.0, cy: -0.5, r: 2.3, fill: '#ffffff' }, eg);
-      // Thick signature @VuiVe relaxed top eyelid bar (steps 14, 24, 30!)
       mk('path', { d: 'M -17,-3 Q 0,-9 17,-3', fill: 'none', stroke: INK, 'stroke-width': 6.0, 'stroke-linecap': 'round' }, eg);
       if (isFemale) {
         mk('path', { d: `M ${sx * 15},-3 L ${sx * 22},-9`, stroke: INK, 'stroke-width': 4.4, 'stroke-linecap': 'round' }, eg);
@@ -160,12 +164,14 @@ function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = 
   }
 
   // Expressive Floating Comic Eyebrows!
-  const browL = mk('path', { d: 'M -43,-30 Q -27,-36 -13,-30', fill: 'none', stroke: INK, 'stroke-width': 5.6, 'stroke-linecap': 'round' }, fg);
-  const browR = mk('path', { d: 'M 13,-30 Q 27,-36 43,-30', fill: 'none', stroke: INK, 'stroke-width': 5.6, 'stroke-linecap': 'round' }, fg);
+  const browYOff = hasBeard ? -4 : 0;
+  const browL = mk('path', { d: `M -43,${-30 + browYOff} Q -27,${-36 + browYOff} -13,${-30 + browYOff}`, fill: 'none', stroke: INK, 'stroke-width': 5.6, 'stroke-linecap': 'round' }, fg);
+  const browR = mk('path', { d: `M 13,${-30 + browYOff} Q 27,${-36 + browYOff} 43,${-30 + browYOff}`, fill: 'none', stroke: INK, 'stroke-width': 5.6, 'stroke-linecap': 'round' }, fg);
 
-  // Expressive Comic Mouths (Deadpan = hidden! Only appears when talking/reacting, 100% @VuiVe style!)
-  const mouthG = mk('g', { transform: 'translate(0, 32)' }, fg);
-  const mPath = mk('path', { d: '', fill: '#991b1b', stroke: INK, 'stroke-width': 4.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mouthG);
+  // Expressive Comic Mouths — For bearded elders, anchored cleanly BELOW the mustache & ABOVE the chin beard (ZERO overlap!)
+  const mouthY = hasBeard ? 44 : 32;
+  const mouthG = mk('g', { transform: `translate(0, ${mouthY})` }, fg);
+  const mPath = mk('path', { d: '', fill: '#991b1b', stroke: INK, 'stroke-width': 4.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, mouthG);
 
   // Floating Reaction Icon beside head ('!', '?', 'sweat', 'anger', 'sparkle')
   const reactG = mk('g', { transform: 'translate(-128, -90)', opacity: 0 }, fg);
@@ -178,40 +184,45 @@ function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = 
     apply(t, expr, mouthOpen, reaction, blinkOffset = 0) {
       const bc = (t + blinkOffset) % 3.5;
       const blink = (bc > 3.34 && bc < 3.46) ? 0.12 : 1.0;
-      eyeL.setAttribute('transform', `translate(-27, -10) scale(1, ${blink})`);
-      eyeR.setAttribute('transform', `translate(27, -10) scale(1, ${blink})`);
+      eyeL.setAttribute('transform', `translate(-27, ${eyeY}) scale(1, ${blink})`);
+      eyeR.setAttribute('transform', `translate(27, ${eyeY}) scale(1, ${blink})`);
 
       if (expr === 'anger' || expr === 'determined') {
-        browL.setAttribute('d', 'M -46,-36 L -10,-22');
-        browR.setAttribute('d', 'M 10,-22 L 46,-36');
+        browL.setAttribute('d', `M -46,${-36 + browYOff} L -10,${-22 + browYOff}`);
+        browR.setAttribute('d', `M 10,${-22 + browYOff} L 46,${-36 + browYOff}`);
       } else if (expr === 'shock') {
-        // Signature @VuiVe Host Mascot angled-shock brows (step_18!) vs arched brows for cast
         if (isHost) {
-          browL.setAttribute('d', 'M -46,-44 L -14,-28');
-          browR.setAttribute('d', 'M 14,-28 L 46,-44');
+          browL.setAttribute('d', 'M -46,-42 L -14,-28');
+          browR.setAttribute('d', 'M 14,-28 L 46,-42');
         } else {
-          browL.setAttribute('d', 'M -44,-40 Q -27,-49 -12,-38');
-          browR.setAttribute('d', 'M 12,-38 Q 27,-49 44,-40');
+          browL.setAttribute('d', `M -44,${-40 + browYOff} Q -27,${-49 + browYOff} -12,${-38 + browYOff}`);
+          browR.setAttribute('d', `M 12,${-38 + browYOff} Q 27,${-49 + browYOff} 44,${-40 + browYOff}`);
         }
       } else if (expr === 'skeptic' || expr === 'smirk') {
-        browL.setAttribute('d', 'M -44,-30 L -12,-28');
-        browR.setAttribute('d', 'M 12,-36 Q 27,-45 44,-34');
+        browL.setAttribute('d', `M -44,${-30 + browYOff} L -12,${-28 + browYOff}`);
+        browR.setAttribute('d', `M 12,${-36 + browYOff} Q 27,${-45 + browYOff} 44,${-34 + browYOff}`);
       } else if (expr === 'sad') {
-        browL.setAttribute('d', 'M -44,-22 Q -27,-30 -12,-36');
-        browR.setAttribute('d', 'M 12,-36 Q 27,-30 44,-22');
+        browL.setAttribute('d', `M -44,${-22 + browYOff} Q -27,${-30 + browYOff} -12,${-36 + browYOff}`);
+        browR.setAttribute('d', `M 12,${-36 + browYOff} Q 27,${-30 + browYOff} 44,${-22 + browYOff}`);
       } else {
-        browL.setAttribute('d', 'M -43,-30 Q -27,-36 -13,-30');
-        browR.setAttribute('d', 'M 13,-30 Q 27,-36 43,-30');
+        browL.setAttribute('d', `M -43,${-30 + browYOff} Q -27,${-36 + browYOff} -13,${-30 + browYOff}`);
+        browR.setAttribute('d', `M 13,${-30 + browYOff} Q 27,${-36 + browYOff} 43,${-30 + browYOff}`);
       }
 
+      // Clean mouth geometry: slightly more compact vertical top for bearded elders so ZERO red ever touches the mustache!
       if (expr === 'shock' && mouthOpen < 0.25) {
-        mPath.setAttribute('d', 'M -13,2 A 13,16 0 1,0 13,2 A 13,16 0 1,0 -13,2 Z');
+        const r = hasBeard ? 10 : 13;
+        mPath.setAttribute('d', `M ${-r},4 A ${r},${r + 2} 0 1,0 ${r},4 A ${r},${r + 2} 0 1,0 ${-r},4 Z`);
         mPath.setAttribute('fill', '#991b1b');
       } else if (mouthOpen > 0.52) {
-        mPath.setAttribute('d', 'M -18,-4 Q 0,-8 18,-4 Q 16,20 0,22 Q -16,20 -18,-4 Z');
+        mPath.setAttribute('d', hasBeard
+          ? 'M -15,0 Q 0,-2 15,0 Q 13,16 0,17 Q -13,16 -15,0 Z'
+          : 'M -18,-4 Q 0,-8 18,-4 Q 16,20 0,22 Q -16,20 -18,-4 Z');
         mPath.setAttribute('fill', '#991b1b');
       } else if (mouthOpen > 0.18) {
-        mPath.setAttribute('d', 'M -13,-1 Q 0,-4 13,-1 Q 11,12 0,13 Q -11,12 -13,-1 Z');
+        mPath.setAttribute('d', hasBeard
+          ? 'M -12,1 Q 0,-1 12,1 Q 10,11 0,12 Q -10,11 -12,1 Z'
+          : 'M -13,-1 Q 0,-4 13,-1 Q 11,12 0,13 Q -11,12 -13,-1 Z');
         mPath.setAttribute('fill', '#991b1b');
       } else if (expr === 'smirk' || expr === 'happy') {
         mPath.setAttribute('d', 'M -14,2 Q 2,12 16,-2');
@@ -255,7 +266,10 @@ function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = 
  *  - 'villager'    (Dân làng Văn Lang áo nâu/chàm duyên dáng)
  */
 export function createVuiVeCharacter(parentSvg, cfg = {}) {
-  const role = cfg.archetype || 'host_vuive';
+  // Always route legacy 'host_vuive' to 100% original copyright-safe 'host_main' (youthful curly orange hair!)
+  const rawRole = cfg.archetype || 'host_main';
+  const role = rawRole === 'host_vuive' ? 'host_main' : rawRole;
+  const isHost = role === 'host_main';
   const sc = cfg.scale ?? 1.0;
   const flip = cfg.flip ? -1 : 1;
 
@@ -275,7 +289,13 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
 
   // ---- LAYER 1: BACK HAIR / BACK CLOAK (drawn cleanly behind body & head!) ----
   const backLayer = mk('g', { class: 'vv-back' }, flipG);
-  if (role === 'my_nuong') {
+  if (isHost) {
+    // Youthful trendy short-curly orange side puffs (stops cleanly by ears/temples — energetic Gen-Z curly look, NOT a long bob!)
+    mk('path', {
+      d: 'M -80,-272 Q -108,-258 -98,-228 Q -104,-204 -80,-196 L 80,-196 Q 104,-204 98,-228 Q 108,-258 80,-272 Z',
+      fill: '#ea580c', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round',
+    }, backLayer);
+  } else if (role === 'my_nuong') {
     // Lush Rapunzel-like cascading dark hair flowing down to bottom hem with curled tail (like step_30!)
     mk('path', {
       d: 'M -82,-275 Q -108,-160 -106,-18 Q -138,-6 -144,-34 Q -120,-32 -118,-10 Q -85,12 85,4 Q 108,-20 96,-145 Q 92,-250 76,-275 Z',
@@ -302,14 +322,25 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
     }, backLayer);
   }
 
-  // ---- LAYER 2: COMPACT PAWN / BELL-SHAPED COSTUMED TORSO (100% @VuiVe — ZERO stick legs!) ----
+  // ---- LAYER 2: COMPACT PAWN / BELL-SHAPED COSTUMED TORSO (ZERO stick legs!) ----
   const bodyG = mk('g', { class: 'vv-body' }, flipG);
-  if (role === 'host_vuive') {
-    // Signature @VuiVe yellow tee + purple crossbody sling bag (step_18!)
-    mk('path', { d: 'M -52,-132 Q 0,-142 52,-132 L 66,0 Q 0,10 -66,0 Z', fill: '#facc15', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
-    // Purple crossbody bag strap + pouch
-    mk('path', { d: 'M -46,-128 L 54,-22 L 42,-8 L -54,-112 Z', fill: '#5b468c', stroke: INK, 'stroke-width': 5 }, bodyG);
-    mk('ellipse', { cx: 12, cy: -52, rx: 32, ry: 20, fill: '#7c5cbf', stroke: INK, 'stroke-width': 5, transform: 'rotate(38, 12, -52)' }, bodyG);
+  if (isHost) {
+    // 100% Original Youthful Creator Outfit: Sky-Teal Hoodie + White Drawstrings + Clean Connected Over-Ear Headphones around neck!
+    mk('path', { d: 'M -56,-132 Q 0,-142 56,-132 L 70,0 Q 0,10 -70,0 Z', fill: '#0284c7', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
+    // Subtle left shading + sporty white chest accent
+    mk('path', { d: 'M -56,-132 L -16,-137 L -26,5 L -70,0 Z', fill: '#0369a1', opacity: 0.7 }, bodyG);
+    // Hoodie collar + dangling white drawstrings with orange tips
+    mk('path', { d: 'M -46,-132 Q 0,-108 46,-132 Q 34,-142 0,-140 Q -34,-142 -46,-132 Z', fill: '#38bdf8', stroke: INK, 'stroke-width': 4.8, 'stroke-linejoin': 'round' }, bodyG);
+    mk('path', { d: 'M -13,-108 Q -16,-82 -14,-58 M 13,-108 Q 16,-82 14,-58', fill: 'none', stroke: '#ffffff', 'stroke-width': 5.5, 'stroke-linecap': 'round' }, bodyG);
+    mk('circle', { cx: -14, cy: -56, r: 4.5, fill: '#f97316', stroke: INK, 'stroke-width': 2.5 }, bodyG);
+    mk('circle', { cx: 14, cy: -56, r: 4.5, fill: '#f97316', stroke: INK, 'stroke-width': 2.5 }, bodyG);
+    // Connected Creator Headphones resting around the neck (curved headband strap + angled side earcups!)
+    mk('path', { d: 'M -42,-112 Q 0,-86 42,-112', fill: 'none', stroke: INK, 'stroke-width': 13, 'stroke-linecap': 'round' }, bodyG);
+    mk('path', { d: 'M -42,-112 Q 0,-86 42,-112', fill: 'none', stroke: '#f8fafc', 'stroke-width': 6.5, 'stroke-linecap': 'round' }, bodyG);
+    mk('rect', { x: -54, y: -124, width: 22, height: 32, rx: 10, fill: '#1e293b', stroke: INK, 'stroke-width': 4.5, transform: 'rotate(-18, -43, -108)' }, bodyG);
+    mk('rect', { x: -49, y: -119, width: 12, height: 22, rx: 6, fill: '#f97316', transform: 'rotate(-18, -43, -108)' }, bodyG);
+    mk('rect', { x: 32, y: -124, width: 22, height: 32, rx: 10, fill: '#1e293b', stroke: INK, 'stroke-width': 4.5, transform: 'rotate(18, 43, -108)' }, bodyG);
+    mk('rect', { x: 37, y: -119, width: 12, height: 22, rx: 6, fill: '#f97316', transform: 'rotate(18, 43, -108)' }, bodyG);
   } else if (role === 'son_tinh') {
     // Rich emerald-green Đông Sơn warrior tunic + gold sun & mountain motif + leather belt!
     mk('path', { d: 'M -58,-134 Q 0,-144 58,-134 L 74,0 Q 0,12 -74,0 Z', fill: '#15803d', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bodyG);
@@ -363,47 +394,64 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
   // ---- LAYER 3: CHARMING CHIBI HEAD NESTED DIRECTLY ON COLLAR (ZERO FLOATING NECK!) ----
   const headG = mk('g', { transform: 'translate(0, -214)' }, flipG);
 
-  if (role === 'host_vuive') {
-    // Signature @VuiVe boxy rounded-jaw chibi mascot head + flat-top spiky magenta-pink hair (step_18!)
+  if (isHost) {
+    // Original youthful soft-rounded chibi head (distinct from @VuiVe's sharp box jaw!)
     mk('path', {
-      d: 'M -74,-62 L 74,-62 L 74,42 Q 72,76 28,84 L -28,84 Q -72,76 -74,42 Z',
+      d: 'M -78,-42 Q -80,-84 0,-86 Q 80,-84 78,-42 Q 82,42 48,72 Q 0,88 -48,72 Q -82,42 -78,-42 Z',
       fill: skin, stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round',
     }, headG);
-    // Signature spiky magenta-pink hair with lighter pink top highlight arc!
-    mk('path', {
-      d: 'M -76,-48 Q -98,-64 -84,-86 L -54,-88 L -64,-108 L -18,-96 L -8,-116 L 34,-98 L 54,-114 L 82,-86 Q 94,-52 78,24 L 66,-44 L -68,-44 Z',
-      fill: '#db4b7c', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round',
-    }, headG);
-    mk('path', { d: 'M -46,-82 Q 8,-92 52,-76', fill: 'none', stroke: '#f9a8d4', 'stroke-width': 10, 'stroke-linecap': 'round', opacity: 0.72 }, headG);
   } else {
-    // Signature @VuiVe adorable chubby-cheek rounded chibi head (steps 14, 16, 24, 30!)
+    // Adorable chubby-cheek rounded chibi head
     mk('path', {
       d: 'M -86,-22 Q -88,-96 0,-98 Q 88,-96 86,-22 Q 92,48 56,74 Q 0,92 -56,74 Q -92,48 -86,-22 Z',
       fill: skin, stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round',
     }, headG);
   }
 
-  // ---- LAYER 4: FACE (Almond Eyes + Floating Brows + Deadpan/Comic Mouth + Reaction Pop) ----
+  // ---- LAYER 4: BEARDED CHIN BEARD (BELOW MOUTH!) -> FACE & MOUTH -> MUSTACHE (CLEANLY ABOVE MOUTH!) ----
   const isFemale = role === 'my_nuong';
+  const hasBeard = role === 'vua_hung' || role === 'thai_bach';
   const eyeColor = role === 'thuy_tinh' ? '#0284c7' : role === 'my_nuong' ? '#2c1810' : '#1a1414';
-  const faceRig = buildFaceRig(headG, role === 'host_vuive', isFemale, eyeColor, skin);
 
-  // Hand-inked mustache & beard for Vua Hùng & Thái Bạch (like nobles in step_16!)
-  if (role === 'vua_hung' || role === 'thai_bach') {
-    const bLen = role === 'thai_bach' ? 128 : 96;
+  // 4a. Draw flowing chin beard starting at y=64 (cleanly BELOW the mouth so talking NEVER gets tangled in beard!)
+  if (hasBeard) {
+    const bLen = role === 'thai_bach' ? 122 : 90;
     mk('path', {
-      d: `M -36,56 Q -42,${62 + bLen * 0.6} 0,${56 + bLen} Q 42,${62 + bLen * 0.6} 36,56 Q 0,68 -36,56 Z`,
+      d: `M -34,64 Q -40,${68 + bLen * 0.58} 0,${62 + bLen} Q 40,${68 + bLen * 0.58} 34,64 Q 0,74 -34,64 Z`,
       fill: '#f1f5f9', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round',
     }, headG);
+  }
+
+  // 4b. Face (Eyes + Floating Brows + Mouth cleanly at y=44 for bearded elders!)
+  const faceRig = buildFaceRig(headG, isHost, isFemale, eyeColor, skin, hasBeard);
+
+  // 4c. Hand-inked mustache arching cleanly ABOVE the mouth (y=18..36 -> ZERO red mouth peeking above mustache!)
+  if (hasBeard) {
     mk('path', {
-      d: 'M -52,42 Q -26,24 0,38 Q 26,24 52,42 Q 36,58 0,48 Q -36,58 -52,42 Z',
-      fill: '#f8fafc', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round',
+      d: 'M -52,32 Q -28,14 0,26 Q 28,14 52,32 Q 36,44 16,35 Q 0,31 -16,35 Q -36,44 -52,32 Z',
+      fill: '#f8fafc', stroke: INK, 'stroke-width': 4.8, 'stroke-linejoin': 'round',
     }, headG);
   }
 
   // ---- LAYER 5: FRONT HAIR BANGS & ORNATE HAND-INKED CROWNS ----
   const crownG = mk('g', { class: 'vv-crown' }, headG);
-  if (role === 'son_tinh') {
+  if (isHost) {
+    // 100% Original Youthful Fluffy Curly Tangerine-Orange Hair (bouncy wavy clouds + warm peach highlights + cute curl swirls!)
+    mk('path', {
+      d: 'M -86,-22 Q -108,-54 -84,-80 Q -92,-112 -52,-112 Q -34,-138 6,-126 Q 42,-142 68,-112 '
+       + 'Q 104,-108 94,-72 Q 112,-46 86,-16 Q 76,-48 54,-46 Q 42,-30 22,-48 Q 4,-30 -18,-48 Q -40,-32 -58,-48 Q -76,-48 -86,-22 Z',
+      fill: '#f97316', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round',
+    }, crownG);
+    // Playful bouncing curly highlight arcs & hand-inked curl loops!
+    mk('path', {
+      d: 'M -56,-88 Q -34,-108 -10,-94 M 12,-102 Q 38,-112 58,-90 M -72,-62 Q -56,-76 -42,-64',
+      fill: 'none', stroke: '#fed7aa', 'stroke-width': 8.5, 'stroke-linecap': 'round', opacity: 0.85,
+    }, crownG);
+    mk('path', {
+      d: 'M -46,-74 Q -32,-62 -20,-74 M 18,-76 Q 34,-62 48,-74 M -8,-98 Q 6,-116 20,-100',
+      fill: 'none', stroke: INK, 'stroke-width': 4.0, 'stroke-linecap': 'round', opacity: 0.75,
+    }, crownG);
+  } else if (role === 'son_tinh') {
     // Voluminous dynamic warrior bangs + Đông Sơn golden sun diadem + emerald jewel + twin curved Lạc feathers!
     mk('path', {
       d: 'M -92,-24 Q -98,-108 0,-112 Q 98,-108 92,-24 Q 76,-58 48,-52 L 32,-30 L 14,-56 L -14,-34 L -32,-58 Q -66,-56 -92,-24 Z',
@@ -457,12 +505,11 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
     mk('circle', { cx: 0, cy: -118, r: 14, fill: '#facc15', stroke: INK, 'stroke-width': 4.5 }, crownG);
     mk('rect', { x: -18, y: -58, width: 36, height: 82, rx: 4, fill: '#facc15', stroke: INK, 'stroke-width': 5 }, crownG);
     mk('path', { d: 'M -8,-42 L 8,-42 M 0,-42 L 0,8 M -10,-18 L 10,-18', stroke: '#dc2626', 'stroke-width': 4.5, 'stroke-linecap': 'round' }, crownG);
-  } else if (role !== 'host_vuive') {
+  } else if (!isHost) {
     mk('path', { d: 'M -88,-24 Q -90,-104 0,-106 Q 90,-104 88,-24 Q 44,-56 0,-56 Q -44,-56 -88,-24 Z', fill: '#2c1e16', stroke: INK, 'stroke-width': 6 }, crownG);
   }
 
-  // ---- LAYER 6: EXPRESSIVE CARTOON GESTURE HANDS (Act out every line like @VuiVe!) ----
-  const hasBeard = role === 'vua_hung' || role === 'thai_bach';
+  // ---- LAYER 6: EXPRESSIVE CARTOON GESTURE HANDS (Act out every line!) ----
   const hands = buildHandGestures(flipG, skin, cfg.prop || 'none', hasBeard);
 
   return {
