@@ -11,9 +11,13 @@ description: >-
   ink outlines, ZERO stick legs or floating necks), almond eyes with catchlights,
   deadpan/comic mouths, expressive 4-finger gesturing hands, alternating white
   host-laptop commentary cutaways (`*editor:` notes + thought bubbles + bold
-  Vietnamese titles), blurred monochrome backdrops & full hand-inked 2D worlds,
-  31+ nature/foley SFX, 4-worker GPU ~60fps renderer (`16:9` & `9:16`), strictly
-  MP4-only export into output/<Ten-Phim>/, and automatic temp cleanup.
+  Vietnamese titles), REAL-WORLD PHOTOGRAPH & HISTORICAL ARTWORK integration
+  (`photo_backdrop` monochrome-blurred real locations, pop-in framed `photo_card`
+  evidence/relics/manuscripts with Ken Burns + red callouts, and `photo_cutaway`
+  documentary inserts auto-fetched from Wikipedia/Wikimedia Commons or local files),
+  full hand-inked 2D worlds, 31+ nature/foley SFX, 4-worker GPU ~60fps renderer
+  (`16:9` & `9:16`), strictly MP4-only export into output/<Ten-Phim>/, and automatic
+  temp cleanup.
 ---
 
 # Phim Kể Chuyện Hoạt Hình 2D Chuẩn 100% Style `@VuiVe` (`phim-ke-chuyen-2d-vector`)
@@ -30,10 +34,13 @@ Skill sản xuất trọn gói video kể chuyện **thuần hoạt hình 2D Chi
    - **Mắt & Biểu cảm đặc trưng**: Nhân vật truyện dùng **mắt hạnh nhân có đốm sáng trắng** (thêm đuôi mi cong cho nhân vật nữ); Host Mascot dùng mắt vạch/chấm tối giản. **Miệng ẩn hoàn toàn ở dáng *deadpan*** và chỉ bật miệng chữ `"O"` / cười / nói khớp voice khi tương tác, kèm icon phản ứng (`!`, `?`, `💢`, `💧`, `✨`).
    - **Đôi tay truyện tranh diễn xuất thật**: 7 bộ bàn tay 4 ngón vẽ mực (`idle`, `think_chin` vuốt cằm, `point_up` giơ ngón trỏ, `explain_both` xòe 2 tay giải thích, `shock_both` ôm mặt sốc, `angry_fist` nắm đấm, `hold_prop` cầm bảo vật).
    - **Dàn nhân vật sẵn dùng**: `host_vuive` (Host áo vàng túi chéo tím ngồi laptop), `son_tinh`, `thuy_tinh`, `vua_hung`, `my_nuong`, `thai_bach`, `jiangshi` (cương thi chuẩn thumbnail `@VuiVe`), `villager`.
-2. **3 Kiểu Bối Cảnh Chuyển Nhịp Linh Hoạt Của `@VuiVe` ([vuive-worlds-2d.js](./resources/vuive-worlds-2d.js))**:
-   - **Kiểu 1 — Nền Trắng Sạch Dẫn Chuyện & Chọc Hài (`white_desk`, `white_stage`)**: Host ngồi bàn gỗ với laptop hồng + ghi chú viết tay góc trái **`*editor: ...`**, hoặc cảnh bàn tiệc + **bong bóng suy nghĩ có icon bên trong** + **tiêu đề tiếng Việt viền đậm nổi** (kiểu *"Hoàng đế Francis II"*).
-   - **Kiểu 2 — Bối Cảnh 2D Vẽ Mực Đầy Đủ (`vn_palace_ink`, `forest_river_ink`, `mountain_peak_ink`, `storm_flood_ink`, `night_garden_ink`, `wood_interior_ink`)**: Nền vẽ nét mực đậm + chuyển sắc mềm airbrush, sao đêm, tường gạch, ván sàn phối cảnh, bụi hoa, thảm hoa văn cung đình, sông uốn lượn gợn sóng, lá rơi & sấm chớp vẽ tay.
-   - **Kiểu 3 — Nền Mờ Đơn Sắc (`mono_palace`)**: Phông cảnh đen trắng làm mờ nhẹ giúp dàn nhân vật 2D đầy màu sắc bật hẳn lên khung hình.
+2. **4 Kiểu Bối Cảnh & Hình Ảnh Thực Tế Kết Hợp Chuẩn `@VuiVe` ([vuive-worlds-2d.js](./resources/vuive-worlds-2d.js), [fetch_real_media.py](./scripts/fetch_real_media.py))**:
+   - **Kiểu 1 — Nền Trắng Sạch Dẫn Chuyện + Thẻ Ảnh Tư Liệu Thật (`white_desk`, `white_stage` + `photo_card`)**: Host ngồi bàn gỗ với laptop hồng + ghi chú viết tay **`*editor: ...`**, kết hợp **bật thẻ ảnh thật ngoài đời** (`photo_card`: sách cổ, di tích, chân dung lịch sử, hiện vật, ảnh hiện trường) đóng khung viền mực / Polaroid / băng keo (`frame: "comic_border" | "polaroid" | "tape"`), nghiêng tự nhiên, zoom Ken Burns nhẹ, chú thích tiếng Việt và khoanh tròn đỏ chỉ điểm (`highlight_circle`).
+   - **Kiểu 2 — Phông Nền Ảnh Thật Ngoài Đời Xóa Phông (`photo_backdrop` — chuẩn frame Cung điện Hofburg của `@VuiVe`!)**: Lấy **ảnh chụp thật địa danh/di tích** (tự động tải từ Wikipedia tiếng Việt/Anh, Wikimedia Commons hoặc dùng ảnh local) xử lý đen trắng xóa phông sáng (`bg_photo_mode: "mono_blur"`), màu xóa phông (`"color_blur"`), giúp dàn nhân vật 2D Chibi nét mực đậm đầy màu sắc nổi bật cực bắt mắt trên nền thật.
+   - **Kiểu 3 — Cảnh Cắt Tư Liệu Toàn Màn Hình (`photo_cutaway`)**: Hiển thị ảnh thật sắc nét full khung kèm chuyển động Ken Burns chậm, tiêu đề đỏ viền đậm phía trên, nhãn chú thích nguồn góc dưới trái (`photo_caption`), khoanh đỏ điểm nhấn (`callout_circle`) và Host Mascot thò đầu góc màn hình bình luận.
+   - **Kiểu 4 — Bối Cảnh 2D Vẽ Mực Đầy Đủ (`vn_palace_ink`, `forest_river_ink`, `mountain_peak_ink`, `storm_flood_ink`, `night_garden_ink`, `wood_interior_ink`, `mono_palace`)**: Nền vẽ nét mực đậm + chuyển sắc mềm, sao đêm, tường gạch, ván sàn phối cảnh, bụi hoa, thảm hoa văn cung đình, sông uốn lượn gợn sóng, lá rơi & sấm chớp vẽ tay.
+   - **Nguồn ảnh thực tế tự động (`scripts/fetch_real_media.py`)**: Trong `storyboard.json`, chỉ cần khai báo `bg_photo: { "wiki_title": "Đền Hùng", "lang": "vi" }` (hoặc `query` Wikimedia Commons, hoặc `src` file ảnh local). `render_2d.py` tự động tải ảnh sạch độ phân giải cao về `_work_tmp/<Ten-Phim>/media/`, nạp sẵn vào bộ nhớ trình duyệt (`preload_images`) để 100% không nháy trắng frame đầu và tự xóa sạch sau khi xuất `.mp4`.
+   - **Nguyên tắc phối trộn**: Mỗi video kể chuyện `@VuiVe` nên phối nhịp **30–40% ảnh thật / tư liệu lịch sử** (`photo_backdrop`, `photo_card`, `photo_cutaway`) xen kẽ **40% thế giới 2D vẽ mực** và **20–30% nền trắng Host bình luận** — vừa tăng độ tin cậy/tò mò kiến thức thật vừa giữ trọn sự duyên dáng hài hước của hoạt hình 2D.
 3. **Nhịp Cắt Cảnh, Đồng Bộ Voice 1-1 & Giọng Kể (`voice/speak.py`)**:
    - **Giọng kể**: Dùng kho `voice/speak.py` — chọn **`--voice vui-ve`** (đã clone sẵn + đọc `voice/vui-ve/persona.md` trước khi viết thoại hài/tếu táo!) hoặc **`nam-minh-mac-dinh`** cho mạch kể nghiêm túc.
    - Khóa 100% từng shot, hành động tay (`keyframes[].cue_keyword`), bong bóng suy nghĩ, ghi chú `*editor:` và SFX theo `voice_timeline.json`. **Tuyệt đối cắt cảnh nhanh mỗi `3–6 giây`** xen kẽ cảnh truyện ↔ cảnh Host bình luận ↔ cận biểu cảm ↔ bong bóng icon (không đứng 1 chỗ nói dài!).

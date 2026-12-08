@@ -81,6 +81,14 @@
         <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.36" />
         <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
       </radialGradient>
+      <linearGradient id="vv-photo-top-shade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0f172a" stop-opacity="0.58" />
+        <stop offset="100%" stop-color="#0f172a" stop-opacity="0" />
+      </linearGradient>
+      <linearGradient id="vv-photo-bot-shade" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#0f172a" stop-opacity="0" />
+        <stop offset="100%" stop-color="#0f172a" stop-opacity="0.55" />
+      </linearGradient>
       <filter id="vv-mono-blur">
         <feColorMatrix type="saturate" values="0.04" />
         <feComponentTransfer>
@@ -89,6 +97,21 @@
           <feFuncB type="linear" slope="1.55" intercept="0.24" />
         </feComponentTransfer>
         <feGaussianBlur stdDeviation="6.0" />
+      </filter>
+      <filter id="vv-photo-mono-blur">
+        <feColorMatrix type="saturate" values="0.04" />
+        <feComponentTransfer>
+          <feFuncR type="linear" slope="1.08" intercept="0.08" />
+          <feFuncG type="linear" slope="1.08" intercept="0.08" />
+          <feFuncB type="linear" slope="1.08" intercept="0.08" />
+        </feComponentTransfer>
+        <feGaussianBlur stdDeviation="7.5" />
+      </filter>
+      <filter id="vv-photo-color-blur">
+        <feGaussianBlur stdDeviation="6.0" />
+      </filter>
+      <filter id="vv-photo-mono">
+        <feColorMatrix type="saturate" values="0.08" />
       </filter>
     </defs>
 
@@ -160,6 +183,13 @@ function buildShot(shot) {
   curWorld = mountVuiVeWorld(shot.env || 'white_stage', L_BG, L_FG, {
     banquet: Boolean(shot.banquet),
     ironNet: Boolean(shot.iron_net),
+    bgPhoto: shot.resolved_bg_photo || shot.bg_photo_url || '',
+    photoMode: shot.bg_photo_mode || '',
+    photoCaption: shot.photo_caption || '',
+    calloutCircle: shot.callout_circle || null,
+    kenBurns: shot.ken_burns !== false,
+    t0: shot.t0 || 0,
+    dur: Math.max(0.5, (shot.t1 || 4) - (shot.t0 || 0)),
   });
 
   for (const c of (shot.characters || [])) {
@@ -176,7 +206,7 @@ function buildShot(shot) {
 
 window.__story2d = {
   ready: false,
-  init(payload) {
+  async init(payload) {
     SHOTS = payload.shots || [];
     VOICE_RMS = payload.voice_rms || [];
     FPS = payload.fps || 30;
@@ -185,9 +215,18 @@ window.__story2d = {
     } else {
       svg.setAttribute('viewBox', '0 0 1920 1080');
     }
+    // Preload & decode every real-world photo into GPU/browser memory before Frame 0!
+    const urls = payload.preload_images || [];
+    await Promise.all(urls.map((u) => new Promise((res) => {
+      const img = new Image();
+      img.onload = () => (img.decode ? img.decode().catch(() => {}).finally(res) : res());
+      img.onerror = res;
+      img.src = u;
+    })));
     activeShotIdx = -1;
     this.ready = true;
     this.seek(0);
+    return true;
   },
 
   seek(t) {

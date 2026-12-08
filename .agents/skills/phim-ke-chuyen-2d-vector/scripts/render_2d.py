@@ -24,6 +24,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
@@ -36,15 +37,29 @@ SPEAK_PY = os.path.join(ROOT, "voice", "speak.py")
 
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
 from build_sfx_track import build_sfx_track, build_chapter_bgm
+from fetch_real_media import resolve_real_photo
 
 
-class _QuietHandler(http.server.SimpleHTTPRequestHandler):
+class _DualRootHandler(http.server.SimpleHTTPRequestHandler):
+    """Serves engine resources from RESOURCES_DIR and real photos `/media/*` from work/media/."""
+    media_dir = ""
+
     def log_message(self, format, *args):
         pass
 
+    def translate_path(self, path):
+        clean = path.split("?", 1)[0].split("#", 1)[0]
+        if clean.startswith("/media/") and self.media_dir:
+            rel = urllib.parse.unquote(clean[len("/media/"):]).lstrip("/\\")
+            return os.path.join(self.media_dir, rel)
+        return super().translate_path(path)
 
-def start_local_server(directory: str, html_file: str = "vuive_2d_engine.html"):
-    handler = functools.partial(_QuietHandler, directory=directory)
+
+def start_local_server(directory: str, html_file: str = "vuive_2d_engine.html", media_dir: str = ""):
+    class _H(_DualRootHandler):
+        pass
+    _H.media_dir = media_dir
+    handler = functools.partial(_H, directory=directory)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = srv.server_address[1]
     th = threading.Thread(target=srv.serve_forever, daemon=True)
@@ -237,6 +252,33 @@ def main():
 
     # 2. Compile Director Timeline (100% locked to voice_timeline.json + anti-static <= 4.5s)
     compiled_shots, sfx_cues, chapters = compile_director_timeline(story, tl["lines"], shot_line_map, total_dur)
+
+    # 2b. Resolve Real-World Photos / Historical Artwork (local files, Wikipedia, or Wikimedia Commons)
+    media_dir = os.path.join(work, "media")
+    preload_images = []
+    for sh in compiled_shots:
+        bg_spec = sh.get("bg_photo")
+        if bg_spec:
+            u = resolve_real_photo(bg_spec, media_dir, root_dir=ROOT, prefer_landscape=True)
+            if u:
+                sh["resolved_bg_photo"] = u
+                if u not in preload_images:
+                    preload_images.append(u)
+        for p in sh.get("props", []):
+            if p.get("type") == "photo_card":
+                p_spec = {
+                    "src": p.get("src") or p.get("photo"),
+                    "wiki_title": p.get("wiki_title"),
+                    "lang": p.get("lang", "vi"),
+                    "query": p.get("query") or p.get("photo_query"),
+                }
+                prefer_land = float(p.get("width", 560)) >= float(p.get("height", 360))
+                u = resolve_real_photo(p_spec, media_dir, root_dir=ROOT, prefer_landscape=prefer_land)
+                if u:
+                    p["resolved_src"] = u
+                    if u not in preload_images:
+                        preload_images.append(u)
+
     render_payload = {
         "project_name": proj,
         "aspect": aspect,
@@ -244,14 +286,15 @@ def main():
         "total_duration": round(total_dur, 3),
         "shots": compiled_shots,
         "voice_rms": voice_rms,
+        "preload_images": preload_images,
     }
     with open(os.path.join(work, "compiled_payload.json"), "w", encoding="utf-8") as f:
         json.dump(render_payload, f, ensure_ascii=False, indent=2)
 
-    # 3. Serve resources/ via ephemeral localhost HTTP server (defaults 100% to @VuiVe 2D Chibi-Comic Engine!)
+    # 3. Serve resources/ + work/media/ via ephemeral localhost HTTP server (defaults 100% to @VuiVe 2D!)
     eng = story.get("engine", "vuive2d")
     engine_html = "story3d_v4.html" if eng == "threejs" else ("story2d_v3.html" if eng == "svg_legacy" else "vuive_2d_engine.html")
-    srv, engine_url = start_local_server(RESOURCES_DIR, engine_html)
+    srv, engine_url = start_local_server(RESOURCES_DIR, engine_html, media_dir=media_dir)
     W, H = (1080, 1920) if aspect == "9:16" else (1920, 1080)
 
     from playwright.sync_api import sync_playwright
@@ -270,8 +313,8 @@ def main():
                 pg = br.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
                 pg.goto(engine_url, wait_until="load")
                 pg.wait_for_function("() => Boolean(window.__story2d)")
-                pg.evaluate("(cfg) => window.__story2d.init(cfg)", render_payload)
-                pg.wait_for_timeout(150)
+                pg.evaluate("async (cfg) => await window.__story2d.init(cfg)", render_payload)
+                pg.wait_for_timeout(200)
 
                 shot_paths = []
                 for si, sh in enumerate(compiled_shots):
@@ -315,8 +358,8 @@ def main():
                 pg = br.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
                 pg.goto(engine_url, wait_until="load", timeout=90000)
                 pg.wait_for_function("() => Boolean(window.__story2d)", timeout=90000)
-                pg.evaluate("(cfg) => window.__story2d.init(cfg)", render_payload)
-                pg.wait_for_timeout(120)
+                pg.evaluate("async (cfg) => await window.__story2d.init(cfg)", render_payload)
+                pg.wait_for_timeout(180)
                 ff = subprocess.Popen(
                     ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                      "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "-",

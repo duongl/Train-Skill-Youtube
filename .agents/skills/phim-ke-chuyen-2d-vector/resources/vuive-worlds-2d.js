@@ -129,9 +129,65 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
   clear(bgLayer);
   clear(fgLayer);
 
-  const animated = { clouds: [], waves: [], leaves: [], flames: [], lightning: null };
+  const animated = { clouds: [], waves: [], leaves: [], flames: [], lightning: null, photoBg: null };
 
-  if (envName === 'white_desk') {
+  if (envName === 'photo_backdrop' || envName === 'photo_cutaway') {
+    // 100% Authentic @VuiVe Real-World Photo Backdrop (like Hofburg Palace in step_16!) or Documentary Cutaway!
+    const mode = opts.photoMode || (envName === 'photo_cutaway' ? 'color_clean' : 'mono_blur');
+    const photoUrl = opts.bgPhoto || '';
+    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: mode === 'mono_blur' ? '#cbd5e1' : '#0f172a' }, bgLayer);
+
+    const imgWrap = mk('g', { transform: 'translate(960, 540)' }, bgLayer);
+    const filterMap = {
+      mono_blur: 'url(#vv-photo-mono-blur)',
+      color_blur: 'url(#vv-photo-color-blur)',
+      color_clean: '',
+    };
+    const imgAttrs = {
+      x: -1060, y: -600, width: 2120, height: 1200,
+      preserveAspectRatio: 'xMidYMid slice',
+      href: photoUrl,
+    };
+    if (filterMap[mode]) imgAttrs.filter = filterMap[mode];
+    const imgEl = mk('image', imgAttrs, imgWrap);
+    imgEl.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
+    animated.photoBg = { node: imgWrap, t0: opts.t0 || 0, dur: opts.dur || 6.0, kb: opts.kenBurns !== false };
+
+    if (mode === 'mono_blur') {
+      // Soft light atmospheric wash matching @VuiVe step_16 so bold black-inked colorful chibi cast POPS!
+      mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#f8fafc', opacity: 0.16 }, bgLayer);
+    } else if (mode === 'color_blur') {
+      mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#0f172a', opacity: 0.18 }, bgLayer);
+    } else {
+      // Subtle top/bottom vignette so Vietnamese red title & documentary photo caption always stay readable
+      mk('rect', { x: -200, y: -120, width: 2320, height: 320, fill: 'url(#vv-photo-top-shade)' }, bgLayer);
+      mk('rect', { x: -200, y: 860, width: 2320, height: 340, fill: 'url(#vv-photo-bot-shade)' }, bgLayer);
+    }
+
+    // Optional hand-drawn red comic callout circle on documentary photo cutaway!
+    if (opts.calloutCircle) {
+      const cc = opts.calloutCircle;
+      mk('ellipse', {
+        cx: cc.x ?? 960, cy: cc.y ?? 540, rx: cc.rx ?? cc.r ?? 130, ry: cc.ry ?? cc.r ?? 110,
+        fill: 'none', stroke: '#ef4444', 'stroke-width': 10, 'stroke-linecap': 'round',
+        'stroke-dasharray': '12 0', transform: `rotate(-8, ${cc.x ?? 960}, ${cc.y ?? 540})`,
+      }, fgLayer);
+    }
+
+    // Optional clean documentary source caption pill at bottom-left!
+    if (opts.photoCaption) {
+      const capText = String(opts.photoCaption);
+      const pw = Math.min(1100, Math.max(320, capText.length * 17 + 56));
+      const cg = mk('g', { transform: 'translate(76, 956)' }, fgLayer);
+      mk('rect', { x: 0, y: 0, width: pw, height: 62, rx: 14, fill: 'rgba(18,17,20,0.84)', stroke: '#ffffff', 'stroke-width': 3.5 }, cg);
+      const tx = mk('text', {
+        x: 28, y: 41, fill: '#f8fafc', 'font-size': 28, 'font-weight': 700,
+        'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+      }, cg);
+      tx.textContent = capText;
+    }
+
+  } else if (envName === 'white_desk') {
     // Signature @VuiVe clean white host commentary cutaway with pink laptop on wooden desk (exact step_18!)
     mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#ffffff' }, bgLayer);
     mk('rect', { x: 420, y: 845, width: 1080, height: 118, rx: 38, fill: '#a67b6b', stroke: INK, 'stroke-width': 7.5 }, fgLayer);
@@ -366,17 +422,95 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
         const on = (cyc > 1.2 && cyc < 1.34) || (cyc > 1.40 && cyc < 1.48);
         animated.lightning.setAttribute('opacity', on ? '1' : '0');
       }
+      if (animated.photoBg && animated.photoBg.kb) {
+        const u = Math.max(0, Math.min(1, (t - animated.photoBg.t0) / Math.max(0.5, animated.photoBg.dur)));
+        const sc = 1.0 + u * 0.065;
+        const panX = (u - 0.5) * -28;
+        animated.photoBg.node.setAttribute('transform', `translate(${(960 + panX).toFixed(1)}, 540) scale(${sc.toFixed(4)})`);
+      }
     },
   };
 }
 
-/** Mount a Hand-Inked @VuiVe Comic Overlay / Prop (Thought Bubble, Speech Bubble, 3 Sacred Gifts, Serpent!) */
+let _photoClipSeq = 0;
+
+/** Mount a Hand-Inked @VuiVe Comic Overlay / Prop (Thought Bubble, Speech Bubble, 3 Sacred Gifts, Serpent, Real Photo Card!) */
 export function mountVuiVeProp(parent, cfg) {
   const g = mk('g', { opacity: 0 }, parent);
   const { type = 'thought_bubble', x = 560, y = 340, scale = 1.0 } = cfg;
   const inner = mk('g', {}, g);
+  let kbImg = null;
 
-  if (type === 'thought_bubble') {
+  if (type === 'photo_card') {
+    // Signature @VuiVe Pop-In Real-World Photograph / Archival Painting / Documentary Evidence Card!
+    const w = cfg.width || 560;
+    const h = cfg.height || 360;
+    const frame = cfg.frame || 'comic_border'; // 'comic_border' | 'polaroid' | 'tape'
+    const pad = frame === 'polaroid' ? 18 : 12;
+    const botPad = cfg.caption ? (frame === 'polaroid' ? 74 : 62) : pad;
+    const angle = cfg.angle ?? -2.2;
+    const rotG = mk('g', { transform: `rotate(${angle})` }, inner);
+
+    // Soft comic drop shadow
+    mk('rect', {
+      x: -w / 2 - pad + 10, y: -h / 2 - pad + 12,
+      width: w + pad * 2, height: h + pad + botPad, rx: frame === 'polaroid' ? 8 : 18,
+      fill: '#000000', opacity: 0.22,
+    }, rotG);
+    // Crisp matte white paper card + thick @VuiVe comic ink border
+    mk('rect', {
+      x: -w / 2 - pad, y: -h / 2 - pad,
+      width: w + pad * 2, height: h + pad + botPad, rx: frame === 'polaroid' ? 8 : 18,
+      fill: '#ffffff', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round',
+    }, rotG);
+
+    // Clipped real photograph with gentle Ken Burns inside card!
+    const clipId = `vv-pclip-${++_photoClipSeq}`;
+    const cp = mk('clipPath', { id: clipId }, rotG);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: frame === 'polaroid' ? 3 : 10 }, cp);
+
+    const photoClipG = mk('g', { 'clip-path': `url(#${clipId})` }, rotG);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, fill: '#e2e8f0' }, photoClipG);
+    kbImg = mk('g', {}, photoClipG);
+    const photoUrl = cfg.resolved_src || cfg.src || '';
+    const im = mk('image', {
+      x: -w / 2, y: -h / 2, width: w, height: h,
+      preserveAspectRatio: 'xMidYMid slice',
+      href: photoUrl,
+    }, kbImg);
+    im.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
+    if (cfg.mono) im.setAttribute('filter', 'url(#vv-photo-mono)');
+
+    // Inner hairline frame over image edge
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: frame === 'polaroid' ? 3 : 10, fill: 'none', stroke: INK, 'stroke-width': 3.5 }, rotG);
+
+    // Optional cute translucent masking tape strips at top corners (frame === 'tape')
+    if (frame === 'tape') {
+      mk('rect', { x: -w / 2 - 26, y: -h / 2 - 22, width: 92, height: 28, rx: 4, fill: '#fde68a', opacity: 0.85, stroke: INK, 'stroke-width': 3.5, transform: `rotate(-28, ${-w / 2 + 20}, ${-h / 2 - 8})` }, rotG);
+      mk('rect', { x: w / 2 - 66, y: -h / 2 - 22, width: 92, height: 28, rx: 4, fill: '#fde68a', opacity: 0.85, stroke: INK, 'stroke-width': 3.5, transform: `rotate(28, ${w / 2 - 20}, ${-h / 2 - 8})` }, rotG);
+    }
+
+    // Optional hand-drawn red marker highlight circle inside the photo!
+    if (cfg.highlight_circle) {
+      const hc = cfg.highlight_circle;
+      mk('ellipse', {
+        cx: hc.x ?? 0, cy: hc.y ?? 0, rx: hc.rx ?? hc.r ?? 78, ry: hc.ry ?? hc.r ?? 64,
+        fill: 'none', stroke: '#ef4444', 'stroke-width': 7.5, 'stroke-linecap': 'round',
+        transform: `rotate(-10, ${hc.x ?? 0}, ${hc.y ?? 0})`,
+      }, rotG);
+    }
+
+    // Clean handwritten/bold Vietnamese caption under the real photo!
+    if (cfg.caption) {
+      const tx = mk('text', {
+        x: 0, y: h / 2 + (botPad * 0.68), 'text-anchor': 'middle', fill: INK,
+        'font-size': cfg.caption_size || 25, 'font-weight': 700,
+        'font-family': 'Mali, Be Vietnam Pro, Segoe UI',
+      }, rotG);
+      tx.textContent = cfg.caption;
+    }
+
+  } else if (type === 'thought_bubble') {
     // Classic thick-inked @VuiVe fluffy thought bubble with trailing circles (step_14!)
     const tailDir = cfg.tail_dir ?? 1;
     mk('circle', { cx: tailDir * 145, cy: 132, r: 24, fill: '#ffffff', stroke: INK, 'stroke-width': 6 }, inner);
@@ -420,11 +554,16 @@ export function mountVuiVeProp(parent, cfg) {
   return {
     update(t, tShow, tHide) {
       if (t < tShow || t > tHide) { g.setAttribute('opacity', '0'); return; }
-      const u = Math.min(1, (t - tShow) / 0.26);
-      const pop = 1 + 2.1 * Math.pow(u - 1, 3) + 1.1 * Math.pow(u - 1, 2);
-      const bob = Math.sin((t - tShow) * 3.2) * 5;
+      const u = Math.min(1, (t - tShow) / 0.28);
+      const pop = 1 + 2.0 * Math.pow(u - 1, 3) + 1.0 * Math.pow(u - 1, 2);
+      const bob = type === 'photo_card' ? Math.sin((t - tShow) * 1.9) * 3 : Math.sin((t - tShow) * 3.2) * 5;
       g.setAttribute('opacity', Math.min(1, u * 3).toFixed(3));
-      g.setAttribute('transform', `translate(${x}, ${(y + bob).toFixed(1)}) scale(${(scale * (0.7 + 0.3 * pop)).toFixed(3)})`);
+      g.setAttribute('transform', `translate(${x}, ${(y + bob).toFixed(1)}) scale(${(scale * (0.72 + 0.28 * pop)).toFixed(3)})`);
+      if (kbImg && cfg.ken_burns !== false) {
+        const dur = Math.max(0.5, tHide - tShow);
+        const ku = Math.max(0, Math.min(1, (t - tShow) / dur));
+        kbImg.setAttribute('transform', `scale(${(1.0 + ku * 0.065).toFixed(4)})`);
+      }
     },
   };
 }
