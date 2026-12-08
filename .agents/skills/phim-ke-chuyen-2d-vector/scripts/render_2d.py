@@ -181,6 +181,211 @@ def compile_director_timeline(story: dict, tl_lines: list[dict], shot_line_map: 
     return compiled_shots, sfx_cues, chapters
 
 
+def _default_char_voice_profile(speaker: str, explicit_voice: str | None = None, explicit_pitch: float | None = None):
+    sp = (speaker or "").lower()
+    female_keys = ("my_nuong", "mn", "au_co", "ac", "mau_lieu_hanh", "mlh", "ba_chua_kho", "bck", "tien_dung", "td", "nu", "female", "hoai-my")
+    elder_keys = ("vua_hung", "vh", "thai_bach", "tb", "than_tru_troi", "ttt", "tran_hung_dao", "thd", "huyen_thien", "ht", "vua", "king")
+    rival_keys = ("thuy_tinh", "tt", "ong_tao", "ot", "rival")
+    child_keys = ("thanh_giong", "tg", "child", "be")
+
+    if explicit_voice in ("hoai-my", "vi-VN-HoaiMyNeural") or any(k == sp or k in sp for k in female_keys):
+        edge_v, pitch, spd = "vi-VN-HoaiMyNeural", 0.0, 1.04
+    elif any(k == sp or k in sp for k in child_keys):
+        edge_v, pitch, spd = "vi-VN-HoaiMyNeural", 1.5, 1.06
+    elif any(k == sp or k in sp for k in elder_keys):
+        edge_v, pitch, spd = "vi-VN-NamMinhNeural", -1.8, 0.96
+    elif any(k == sp or k in sp for k in rival_keys):
+        edge_v, pitch, spd = "vi-VN-NamMinhNeural", 1.6, 1.08
+    else:
+        edge_v, pitch, spd = "vi-VN-NamMinhNeural", -0.4, 1.04
+
+    if explicit_voice and explicit_voice.startswith("vi-VN-"):
+        edge_v = explicit_voice
+    if explicit_pitch is not None:
+        pitch = float(explicit_pitch)
+    return edge_v, pitch, spd
+
+
+def _render_edge_dialogue_wav(text: str, edge_voice: str, speed_mult: float, pitch_semi: float, out_wav: str):
+    import asyncio
+    import edge_tts
+
+    # Sanitize double punctuation like "?!" that can trigger Edge-TTS NoAudioReceived on vi-VN voices
+    clean_text = re.sub(r"[?!]{2,}", "!", text).strip()
+    raw_mp3 = out_wav + ".raw.mp3"
+
+    async def _gen():
+        last_err = None
+        for attempt in range(6):
+            try:
+                comm = edge_tts.Communicate(text=clean_text, voice=edge_voice)
+                await comm.save(raw_mp3)
+                if os.path.isfile(raw_mp3) and os.path.getsize(raw_mp3) > 512:
+                    return True
+            except Exception as e:
+                last_err = e
+            await asyncio.sleep(1.0 + attempt * 0.9)
+        print(f"[VOICE WARN] Edge-TTS failed ({last_err}); falling back to local GPU voice for: {clean_text[:40]}", flush=True)
+        return False
+
+    ok = asyncio.run(_gen())
+    src_audio = raw_mp3
+    if not ok:
+        # 100% offline local fallback using OmniVoice social-tu-van (distinct timbre from Hayho!)
+        fb_wav = out_wav + ".fb.wav"
+        subprocess.run(
+            [sys.executable, SPEAK_PY, "--voice", "social-tu-van", "--text", clean_text, "--out", fb_wav],
+            check=True,
+        )
+        src_audio = fb_wav
+        if edge_voice == "vi-VN-HoaiMyNeural" and abs(pitch_semi) < 0.5:
+            pitch_semi = 4.2
+
+    af_parts = [
+        "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB",
+        "areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse",
+    ]
+    fac = 2.0 ** (pitch_semi / 12.0)
+    eff_tempo = max(0.55, min(1.85, float(speed_mult) / fac))
+    if abs(pitch_semi) > 0.08:
+        af_parts.append(f"asetrate=48000*{fac:.5f},aresample=48000,atempo={eff_tempo:.5f}")
+    elif abs(speed_mult - 1.0) > 0.02:
+        af_parts.append(f"atempo={max(0.55, min(1.85, float(speed_mult))):.5f}")
+    af_parts.append("loudnorm=I=-16:TP=-1.5:LRA=5")
+    subprocess.run(
+        ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+         "-i", src_audio, "-ar", "48000", "-ac", "1", "-af", ",".join(af_parts),
+         "-c:a", "pcm_s16le", out_wav],
+        check=True,
+    )
+    for tmpf in (raw_mp3, out_wav + ".fb.wav"):
+        if os.path.isfile(tmpf):
+            os.remove(tmpf)
+
+
+def synthesize_multivoice(lines: list[dict], default_voice: str, work: str, voice_wav: str, tl_json: str) -> dict:
+    """Synthesize Narrator (Hayho via voice/speak.py) + Distinct Multi-Character Dialogue Voices seamlessly!"""
+    narr_tags = ("", "hayho", "narrator", "host", "host_main")
+    has_dialogue = any((ln.get("speaker") or "hayho").lower() not in narr_tags for ln in lines)
+
+    if not has_dialogue:
+        script_json = os.path.join(work, "script.json")
+        subprocess.run([sys.executable, SPEAK_PY, "--voice", default_voice, "--script", script_json, "--out-dir", work], check=True)
+        with open(tl_json, "r", encoding="utf-8") as f:
+            tl = json.load(f)
+        meta_by_id = {ln["id"]: ln for ln in lines}
+        for tln in tl["lines"]:
+            m = meta_by_id.get(tln["id"], {})
+            tln["speaker"] = m.get("speaker", "hayho")
+            if m.get("bubble"):
+                tln["bubble"] = m["bubble"]
+        with open(tl_json, "w", encoding="utf-8") as f:
+            json.dump(tl, f, ensure_ascii=False, indent=2)
+        return tl
+
+    print(f"[VOICE] Multi-speaker mode active! Batching Hayho narrator ({default_voice}) + character voices...", flush=True)
+    seg_dir = os.path.join(work, "_voice_segs")
+    os.makedirs(seg_dir, exist_ok=True)
+    seg_paths = {}
+
+    # 1. Batch ALL narrator lines into ONE call to voice/speak.py (OmniVoice GPU loads only once, with smart cache reuse!)
+    narr_lines = [ln for ln in lines if (ln.get("speaker") or "hayho").lower() in narr_tags]
+    if narr_lines:
+        n_dir = os.path.join(seg_dir, "narrator_batch")
+        os.makedirs(n_dir, exist_ok=True)
+        n_script = os.path.join(n_dir, "script.json")
+        n_wav = os.path.join(n_dir, "voice_only.wav")
+        n_tl_path = os.path.join(n_dir, "voice_timeline.json")
+        need_narr = True
+        if os.path.isfile(n_script) and os.path.isfile(n_wav) and os.path.isfile(n_tl_path):
+            try:
+                old_lines = json.load(open(n_script, encoding="utf-8")).get("lines", [])
+                if [(x.get("id"), x.get("text")) for x in old_lines] == [(x.get("id"), x.get("text")) for x in narr_lines]:
+                    need_narr = False
+                    print("[VOICE] Reusing matching cached Hayho narrator_batch!", flush=True)
+            except Exception:
+                pass
+        if need_narr:
+            with open(n_script, "w", encoding="utf-8") as f:
+                json.dump({"lines": narr_lines}, f, ensure_ascii=False, indent=2)
+            subprocess.run([sys.executable, SPEAK_PY, "--voice", default_voice, "--script", n_script, "--out-dir", n_dir], check=True)
+        n_tl = json.load(open(n_tl_path, encoding="utf-8"))
+        for nl in n_tl["lines"]:
+            out_s = os.path.join(seg_dir, f"{nl['id']}.wav")
+            st_s = max(0.0, float(nl["start"]))
+            dur_s = max(0.15, float(nl["end"]) - st_s)
+            subprocess.run(
+                ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
+                 "-ss", f"{st_s:.3f}", "-t", f"{dur_s:.3f}", "-i", n_wav,
+                 "-ar", "48000", "-ac", "1", "-af", "loudnorm=I=-16:TP=-1.5:LRA=5",
+                 "-c:a", "pcm_s16le", out_s],
+                check=True,
+            )
+            seg_paths[nl["id"]] = out_s
+
+    # 2. Synthesize distinct character dialogue clips cleanly via Edge-TTS (+ automatic offline local fallback!)
+    for ln in lines:
+        sp = (ln.get("speaker") or "hayho").lower()
+        if sp in narr_tags:
+            continue
+        out_s = os.path.join(seg_dir, f"{ln['id']}.wav")
+        ev, pitch, spd = _default_char_voice_profile(sp, ln.get("voice"), ln.get("pitch"))
+        _render_edge_dialogue_wav(ln["text"], ev, spd, pitch, out_s)
+        seg_paths[ln["id"]] = out_s
+        time.sleep(0.35)
+
+    # 3. Stitch all narrator + character clips into unified 48kHz voice_only.wav + voice_timeline.json!
+    sr = 48000
+    chunks = []
+    tl_lines = []
+    cur_t = 0.0
+    prev_sp = None
+    for ln in lines:
+        sp = (ln.get("speaker") or "hayho").lower()
+        data, d_sr = sf.read(seg_paths[ln["id"]], dtype="float32")
+        if data.ndim > 1:
+            data = data.mean(axis=1)
+        if d_sr != sr:
+            raise RuntimeError(f"Unexpected SR {d_sr}")
+        # Natural conversational pacing (snappy 0.16s turn-taking when characters argue/reply!)
+        if prev_sp is None:
+            p_before = float(ln.get("pause_before", 0.0))
+        elif sp != prev_sp and sp not in narr_tags and prev_sp not in narr_tags:
+            p_before = float(ln.get("pause_before", 0.16))
+        elif ln.get("tone") == "chapter_title":
+            p_before = float(ln.get("pause_before", 0.65))
+        else:
+            p_before = float(ln.get("pause_before", 0.24))
+
+        if p_before > 0:
+            chunks.append(np.zeros(int(round(p_before * sr)), dtype=np.float32))
+            cur_t += p_before
+
+        t_start = round(cur_t, 3)
+        chunks.append(data)
+        cur_t += len(data) / sr
+        t_end = round(cur_t, 3)
+
+        entry = {"id": ln["id"], "start": t_start, "end": t_end, "speaker": sp, "text": ln["text"]}
+        if ln.get("bubble"):
+            entry["bubble"] = ln["bubble"]
+        tl_lines.append(entry)
+
+        p_after = float(ln.get("pause_after", 0.08))
+        if p_after > 0:
+            chunks.append(np.zeros(int(round(p_after * sr)), dtype=np.float32))
+            cur_t += p_after
+        prev_sp = sp
+
+    full_audio = np.concatenate(chunks) if chunks else np.zeros(sr, dtype=np.float32)
+    sf.write(voice_wav, full_audio, sr, subtype="PCM_16")
+    tl = {"total_duration": round(cur_t, 3), "lines": tl_lines}
+    with open(tl_json, "w", encoding="utf-8") as f:
+        json.dump(tl, f, ensure_ascii=False, indent=2)
+    print(f"[VOICE] Multi-speaker voice_only.wav ({cur_t:.2f}s, {len(tl_lines)} lines) built cleanly!", flush=True)
+    return tl
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--storyboard", required=True, help="Path to storyboard.json")
@@ -212,12 +417,13 @@ def main():
             lines.append({
                 "id": f"S{si:02d}_L{li:02d}",
                 "tone": ln.get("tone", "normal"),
+                "speaker": ln.get("speaker", "hayho"),
                 "text": ln["text"],
-                **({k: ln[k] for k in ("speed", "pause_before", "pause_after") if k in ln}),
+                **({k: ln[k] for k in ("speed", "pause_before", "pause_after", "voice", "pitch", "bubble") if k in ln}),
             })
         if len(lines) == s_idx:
             # Silent visual shot fallback
-            lines.append({"id": f"S{si:02d}_L00", "tone": "normal", "text": "..."})
+            lines.append({"id": f"S{si:02d}_L00", "tone": "normal", "speaker": "hayho", "text": "..."})
         shot_line_map.append((s_idx, len(lines) - 1))
 
     script_json = os.path.join(work, "script.json")
@@ -232,7 +438,10 @@ def main():
         tl_lines = []
         for ln in lines:
             d = 3.8
-            tl_lines.append({"id": ln["id"], "start": cur, "end": cur + d, "text": ln["text"]})
+            entry = {"id": ln["id"], "start": cur, "end": cur + d, "speaker": ln.get("speaker", "hayho"), "text": ln["text"]}
+            if ln.get("bubble"):
+                entry["bubble"] = ln["bubble"]
+            tl_lines.append(entry)
             cur += d + 0.35
         tl = {"total_duration": cur, "lines": tl_lines}
         with open(tl_json, "w", encoding="utf-8") as f:
@@ -243,9 +452,7 @@ def main():
             tl = json.load(f)
     else:
         voice_id = story.get("voice", "nam-minh-mac-dinh")
-        subprocess.run([sys.executable, SPEAK_PY, "--voice", voice_id, "--script", script_json, "--out-dir", work], check=True)
-        with open(tl_json, "r", encoding="utf-8") as f:
-            tl = json.load(f)
+        tl = synthesize_multivoice(lines, voice_id, work, voice_wav, tl_json)
 
     total_dur = float(tl["total_duration"]) + 0.5
     fps = args.fps
@@ -287,6 +494,7 @@ def main():
         "total_duration": round(total_dur, 3),
         "shots": compiled_shots,
         "voice_rms": voice_rms,
+        "voice_lines": tl["lines"],
         "preload_images": preload_images,
     }
     with open(os.path.join(work, "compiled_payload.json"), "w", encoding="utf-8") as f:

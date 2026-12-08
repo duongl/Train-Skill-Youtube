@@ -10,11 +10,16 @@ description: >-
   stories, or true-crime — complete with 1:1.15 chibi pawn-body characters (bold
   ink outlines, ZERO stick legs or floating necks), almond eyes with catchlights,
   deadpan/comic mouths, expressive 4-finger gesturing hands, alternating white
-  host-laptop commentary cutaways (`*editor:` notes + thought bubbles + bold
+  host-laptop commentary cutaways (`*hayho:` notes + thought bubbles + bold
   Vietnamese titles), REAL-WORLD PHOTOGRAPH & HISTORICAL ARTWORK integration
   (`photo_backdrop` monochrome-blurred real locations, pop-in framed `photo_card`
   evidence/relics/manuscripts with Ken Burns + red callouts, and `photo_cutaway`
   documentary inserts auto-fetched from Wikipedia/Wikimedia Commons or local files),
+  DOM-measured zero-overflow text layout across all cards/captions/bubbles,
+  strict speaker-locked lip-sync (ONLY cậu Hayho lip-syncs narrator voice-over),
+  real multi-voice character dialogue (`vi-VN-HoaiMyNeural` female + pitch-distinct
+  `vi-VN-NamMinhNeural` kings/heroes/rivals + auto-fitted comic speech bubbles),
+  beat-by-beat 2D action choreography (`lunge_right`/`lunge_left`/`recoil`/`jump_cheer`/`cast_spell`/`eat_feast`/`impact_star`/`speed_lines`/`heart_pop`/`comic_banner`),
   full hand-inked 2D worlds, 31+ nature/foley SFX, 4-worker GPU ~60fps renderer
   (`16:9` & `9:16`), strictly MP4-only export into output/<Ten-Phim>/, and automatic
   temp cleanup.
@@ -41,9 +46,11 @@ Skill sản xuất trọn gói video kể chuyện **thuần hoạt hình 2D Chi
    - **Kiểu 4 — Bối Cảnh 2D Vẽ Mực Đầy Đủ (`vn_palace_ink`, `forest_river_ink`, `mountain_peak_ink`, `storm_flood_ink`, `night_garden_ink`, `wood_interior_ink`, `mono_palace`)**: Nền vẽ nét mực đậm + chuyển sắc mềm, sao đêm, tường gạch, ván sàn phối cảnh, bụi hoa, thảm hoa văn cung đình, sông uốn lượn gợn sóng, lá rơi & sấm chớp vẽ tay.
    - **Nguồn ảnh thực tế tự động (`scripts/fetch_real_media.py`)**: Trong `storyboard.json`, chỉ cần khai báo `bg_photo: { "wiki_title": "Đền Hùng", "lang": "vi" }` (hoặc `query` Wikimedia Commons, hoặc `src` file ảnh local). `render_2d.py` tự động tải ảnh sạch độ phân giải cao về `_work_tmp/<Ten-Phim>/media/`, nạp sẵn vào bộ nhớ trình duyệt (`preload_images`) để 100% không nháy trắng frame đầu và tự xóa sạch sau khi xuất `.mp4`.
    - **Nguyên tắc phối trộn**: Mỗi video kể chuyện `@VuiVe` nên phối nhịp **30–40% ảnh thật / tư liệu lịch sử** (`photo_backdrop`, `photo_card`, `photo_cutaway`) xen kẽ **40% thế giới 2D vẽ mực** và **20–30% nền trắng Host bình luận** — vừa tăng độ tin cậy/tò mò kiến thức thật vừa giữ trọn sự duyên dáng hài hước của hoạt hình 2D.
-3. **Nhịp Cắt Cảnh, Đồng Bộ Voice 1-1 & Giọng Kể (`voice/speak.py`)**:
-   - **Giọng kể**: Dùng kho `voice/speak.py` — chọn **`--voice vui-ve`** (đã clone sẵn + đọc `voice/vui-ve/persona.md` trước khi viết thoại hài/tếu táo!) hoặc **`nam-minh-mac-dinh`** cho mạch kể nghiêm túc.
-   - Khóa 100% từng shot, hành động tay (`keyframes[].cue_keyword`), bong bóng suy nghĩ, ghi chú `*editor:` và SFX theo `voice_timeline.json`. **Tuyệt đối cắt cảnh nhanh mỗi `3–6 giây`** xen kẽ cảnh truyện ↔ cảnh Host bình luận ↔ cận biểu cảm ↔ bong bóng icon (không đứng 1 chỗ nói dài!).
+3. **4 Nguyên Tắc Bắt Buộc Về Chữ, Khẩu Hình, Đối Thoại Đa Giọng & Hành Động Tức Thì**:
+   - **KHÔNG BAO GIỜ tràn chữ khỏi khung (DOM Auto-Fit + HUD độc lập camera)**: Mọi `photo_caption`, `photo_card` (Polaroid/comic tự xuống 2 dòng & giãn viền đáy), `speech_bubble` (tự xuống 1–3 dòng & co giãn viền), `thought_bubble`, `disclaimer_card`, `info_card` và `comic_banner` đều đợi `document.fonts.ready` rồi đo trực tiếp chiều rộng glyph bằng `getComputedTextLength()` (`fitSingleLine` / `wrapCenteredSvgText`). Riêng `photo_caption` đặt trên tầng `#layer-hud` độc lập ngoài `#cam-root` và căn giữa khung hình để **không bị tràn viền hay cắt mép kể cả khi camera zoom**, còn `*hayho:` tự đẩy xuống `top: 15.2%` nếu cùng shot có tiêu đề đỏ `#vv-title`.
+   - **Khóa khẩu hình 100% theo đúng người nói (`Strict Speaker-Locked Lip-Sync`)**: Giọng người kể chuyện (`"speaker": "hayho"` hoặc không ghi `speaker`, đọc bằng `vui-ve`) **CHỈ CÓ CẬU HAYHO (`hayho`/`host_main`) được mấp máy miệng**. Các nhân vật trong câu chuyện (Vua Hùng, Sơn Tinh, Thủy Tinh, Mỵ Nương...) **TUYỆT ĐỐI giữ miệng khép (diễn bằng mắt, lông mày, tư thế, tay & hành động)** trong lúc Hayho dẫn chuyện — không bao giờ mấp máy nhầm lời người kể!
+   - **Đối thoại đa giọng thật giữa các nhân vật (`Multi-Voice Character Dialogue`)**: Khi câu chuyện có đoạn nhân vật đối thoại trực tiếp, gắn `"speaker": "<id_hoac_archetype>"` (ví dụ `"vua_hung"`, `"my_nuong"`, `"son_tinh"`, `"thuy_tinh"`) và `"bubble": "Lời thoại ngắn gọn"` trong `voice_lines`. `render_2d.py` tự động gộp toàn bộ câu dẫn của Hayho chạy 1 lần duy nhất qua `voice/speak.py` (load GPU OmniVoice 1 lần!), đồng thời lồng giọng riêng cho từng nhân vật truyện (`vi-VN-HoaiMyNeural` cho nhân vật nữ, `vi-VN-NamMinhNeural` chỉnh cao độ tự nhiên cho vua/trưởng lão `-1.8`, anh hùng `-0.4`, đối thủ `+1.6`, thiếu nhi `HoaiMy +1.5`, có thể tùy chỉnh bằng `"voice"` & `"pitch"`), cân mức `-16 LUFS` đồng đều, ghép nhịp đối đáp nhanh `0.16s` và tự động bật bong bóng thoại đúng trên đầu người đang nói!
+   - **Minh họa tức thì từng hành động (`Beat-by-Beat Action Choreography` — CẤM đứng im 1 chỗ!)**: Mỗi shot chỉ chứa **1–2 câu thoại (`3–6 giây`)** gắn liền với đúng 1 biến cố/hành động cụ thể. Nói *"gặp nhau"* → nhân vật đi bộ bước vào (`move_to_x` + `walk: true`); nói *"tranh cãi"* → đối thoại đa giọng 2 phía + `shake_anger` + `point_up`; nói *"đánh nhau"* → `lunge_right` / `lunge_left` + `speed_lines` + sao va chạm `impact_star` (`"CHOANG!"`, `"BÙM!"`) + `recoil_right`/`recoil_left` + rung camera; nói *"đi ăn tiệc"* → chuyển sang `white_stage` (`banquet: true`) + `eat_feast` / `jump_cheer` + `heart_pop` + `comic_banner`! Xem thêm các hành động hỗ trợ trong [vuive-cast-2d.js](./resources/vuive-cast-2d.js) (`lunge_right`, `lunge_left`, `recoil_left`, `recoil_right`, `jump_cheer`, `shake_anger`, `cast_spell`, `bow`, `eat_feast`).
 4. **Kho SFX 31+ Foley & Thiên Nhiên + Nhạc Nền Đa Chương ([build_sfx_track.py](./scripts/build_sfx_track.py))**:
    - Ưu tiên Foley thật `assets/sfx/` → API **`editornghiepdu-sfx`** → **31 hiệu ứng chống chói** (gồm đầy đủ `pop_soft`, `whoosh_soft`, `wolf_howl`, `owl_hoot`, `crow_caw`, `wind_whistle`, `forest_ambience`, `ocean_waves`, `river_flow`, `lightning_crack`, `sword_clash`, `magic_cast`...), mix sidechain dịu + master 2-pass **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`**.
 
@@ -56,7 +63,7 @@ Skill sản xuất trọn gói video kể chuyện **thuần hoạt hình 2D Chi
    ```powershell
    python .agents/skills/phim-ke-chuyen-2d-vector/scripts/render_2d.py --storyboard _work_tmp/<Ten-Phim>/storyboard.json --preview-only --skip-voice
    ```
-   Soi `_work_tmp/<Ten-Phim>/qc_sheet.jpg` bằng `read_file` để kiểm duyệt tạo hình Chibi, tay diễn xuất, bong bóng suy nghĩ, tiêu đề & ghi chú `*editor:`.
+   Soi `_work_tmp/<Ten-Phim>/qc_sheet.jpg` bằng `read_file` để kiểm duyệt tạo hình Chibi, **0 lỗi tràn chữ**, **khóa khẩu hình đúng người nói**, tay diễn xuất, bong bóng thoại/suy nghĩ, tiêu đề & ghi chú `*hayho:`.
 3. **Render Thành Phẩm 4 Luồng GPU (~60 fps) + Voice + SFX + BGM (-14.0 LUFS)**:
    ```powershell
    python .agents/skills/phim-ke-chuyen-2d-vector/scripts/render_2d.py --storyboard _work_tmp/<Ten-Phim>/storyboard.json --workers 4

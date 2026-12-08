@@ -667,21 +667,53 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
       root.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)})`);
       flipG.setAttribute('transform', `scale(${(curScale * curFlip).toFixed(3)}, ${curScale.toFixed(3)})`);
 
-      // Signature @VuiVe snappy comic hop-talk & squash-and-stretch!
-      const hopPhase = st.walk ? Math.abs(Math.sin(t * 7.5)) * 22 : mouthOpen * 10 * Math.abs(Math.sin(t * 10.5));
-      const tilt = st.walk ? Math.sin(t * 7.5) * 4.5 : (mouthOpen > 0.15 ? Math.sin(t * 6.5) * 2.6 : Math.sin(t * 1.8) * 0.9);
+      // Signature snappy comic hop-talk, squash-and-stretch + REAL ACTION CHOREOGRAPHY PHYSICS!
+      let hopPhase = st.walk ? Math.abs(Math.sin(t * 8.5)) * 26 : mouthOpen * 10 * Math.abs(Math.sin(t * 10.5));
+      let tilt = st.walk ? Math.sin(t * 8.5) * 5.2 : (mouthOpen > 0.15 ? Math.sin(t * 6.5) * 2.6 : Math.sin(t * 1.8) * 0.9);
+      let actDx = 0, actDy = 0;
+      const act = st.action || '';
+      const at = Math.max(0, st.actionT ?? 0);
+      if (act === 'lunge_right' || act === 'lunge_left') {
+        const dir = act === 'lunge_right' ? 1 : -1;
+        // Wind-up -> snappy forward weapon clash -> spring rebound!
+        const pulse = at < 0.18 ? -(at / 0.18) * 0.25 : (at < 0.45 ? Math.sin(((at - 0.18) / 0.27) * Math.PI) * 1.15 : Math.sin(at * 6.5) * 0.12);
+        actDx = dir * 135 * pulse;
+        tilt += dir * 16 * pulse;
+        hopPhase += Math.max(0, pulse) * 24;
+      } else if (act === 'recoil_left' || act === 'recoil_right') {
+        const dir = act === 'recoil_right' ? 1 : -1;
+        const p = Math.exp(-at * 2.8) * Math.sin(Math.min(Math.PI, at * 5.5));
+        actDx = dir * 95 * p;
+        tilt += dir * 18 * p;
+        hopPhase += p * 22;
+      } else if (act === 'jump_cheer') {
+        hopPhase = Math.abs(Math.sin(t * 9.5)) * 46;
+        tilt = Math.sin(t * 9.5) * 6.5;
+      } else if (act === 'shake_anger') {
+        actDx = Math.sin(t * 58) * 7;
+        tilt = Math.cos(t * 50) * 3.5;
+      } else if (act === 'cast_spell') {
+        actDy = -26 + Math.sin(t * 5.2) * 10;
+        tilt = Math.sin(t * 4.0) * 4.5;
+      } else if (act === 'bow') {
+        tilt = curFlip * 11;
+      } else if (act === 'eat_feast') {
+        hopPhase = Math.abs(Math.sin(t * 7.5)) * 10;
+        tilt = Math.sin(t * 7.5) * 3.2;
+      }
+
       const sx = 1 + mouthOpen * 0.032 * Math.sin(t * 10.5);
       const sy = 1 / sx;
-      // Snappy pop-in bounce when character first enters a shot
       const enter = st.enterT != null ? Math.min(1, st.enterT / 0.28) : 1;
       const pop = enter < 1 ? (1 + 2.2 * Math.pow(enter - 1, 3) + 1.2 * Math.pow(enter - 1, 2)) : 1;
 
       animG.setAttribute('transform',
-        `translate(0, ${(-hopPhase).toFixed(1)}) rotate(${tilt.toFixed(2)}, 0, -40) scale(${(sx * pop).toFixed(3)}, ${(sy * pop).toFixed(3)})`
+        `translate(${actDx.toFixed(1)}, ${(actDy - hopPhase).toFixed(1)}) rotate(${tilt.toFixed(2)}, 0, -40) scale(${(sx * pop).toFixed(3)}, ${(sy * pop).toFixed(3)})`
       );
 
       hands.setPose(pose);
-      faceRig.apply(t, expr, mouthOpen, reaction, cfg.blinkOffset || 0);
+      const autoBlink = cfg.blinkOffset != null ? cfg.blinkOffset : (((cfg.x || 0) * 0.0037 + (role.charCodeAt(0) || 1) * 0.41) % 3.1);
+      faceRig.apply(t, expr, mouthOpen, reaction, autoBlink);
     },
   };
 }

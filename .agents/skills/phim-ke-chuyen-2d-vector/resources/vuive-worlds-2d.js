@@ -17,6 +17,87 @@ function clear(node) {
   while (node && node.firstChild) node.removeChild(node.firstChild);
 }
 
+/** Measure real rendered SVG text pixel width & shrink font-size smoothly if it exceeds maxW (ZERO overflow!). */
+export function fitSingleLine(txEl, maxW, startSize, minSize = 14) {
+  let fs = startSize;
+  txEl.setAttribute('font-size', String(fs));
+  try {
+    const len = txEl.getComputedTextLength();
+    if (len > maxW && len > 0) {
+      fs = Math.max(minSize, Math.floor(fs * (maxW / len) * 0.96));
+      txEl.setAttribute('font-size', String(fs));
+    }
+  } catch (_) {}
+  return fs;
+}
+
+/** Auto-wrap & auto-fit centered Vietnamese SVG text into 1..maxLines <tspan> lines inside maxW! */
+export function wrapCenteredSvgText(parent, rawText, cx, baseY, maxW, startSize = 24, maxLines = 2, attrs = {}) {
+  const txt = String(rawText || '').trim();
+  const tx = mk('text', {
+    x: cx, y: baseY, 'text-anchor': 'middle', fill: INK,
+    'font-size': startSize, 'font-weight': 700,
+    'font-family': 'Mali, Be Vietnam Pro, Segoe UI',
+    ...attrs,
+  }, parent);
+  tx.textContent = txt;
+
+  let measured = 0;
+  try { measured = tx.getComputedTextLength(); } catch (_) {}
+  if (measured <= maxW || maxLines <= 1) {
+    const fs = fitSingleLine(tx, maxW, startSize, 15);
+    let finalW = measured;
+    try { finalW = tx.getComputedTextLength(); } catch (_) {}
+    return { node: tx, lines: 1, fontSize: fs, maxLineW: Math.min(maxW, finalW), totalH: fs * 1.25 };
+  }
+
+  // Try balanced word-wrap into up to maxLines lines
+  const words = txt.split(/\s+/);
+  let lines = [];
+  let cur = '';
+  const probe = mk('text', {
+    x: -9999, y: -9999, 'font-size': startSize, 'font-weight': attrs['font-weight'] || 700,
+    'font-family': attrs['font-family'] || 'Mali, Be Vietnam Pro, Segoe UI',
+  }, parent);
+  for (const w of words) {
+    const cand = cur ? `${cur} ${w}` : w;
+    probe.textContent = cand;
+    let cw = 0;
+    try { cw = probe.getComputedTextLength(); } catch (_) {}
+    if (cw > maxW && cur && lines.length < maxLines - 1) {
+      lines.push(cur);
+      cur = w;
+    } else {
+      cur = cand;
+    }
+  }
+  if (cur) lines.push(cur);
+  parent.removeChild(probe);
+
+  // Render centered tspans and shrink font if any single line still exceeds maxW
+  tx.textContent = '';
+  let fs = startSize;
+  const buildSpans = (size) => {
+    while (tx.firstChild) tx.removeChild(tx.firstChild);
+    tx.setAttribute('font-size', String(size));
+    const lh = size * 1.26;
+    const startY = baseY - ((lines.length - 1) * lh) / 2;
+    let widest = 0;
+    lines.forEach((ln, idx) => {
+      const ts = mk('tspan', { x: cx, y: (startY + idx * lh).toFixed(1) }, tx);
+      ts.textContent = ln;
+      try { widest = Math.max(widest, ts.getComputedTextLength()); } catch (_) {}
+    });
+    return widest;
+  };
+  let widest = buildSpans(fs);
+  if (widest > maxW && widest > 0) {
+    fs = Math.max(15, Math.floor(fs * (maxW / widest) * 0.95));
+    widest = buildSpans(fs);
+  }
+  return { node: tx, lines: lines.length, fontSize: fs, maxLineW: widest, totalH: lines.length * fs * 1.26 };
+}
+
 /** Paint a subtle starry night sky texture (inspired by @VuiVe step_24!) */
 function drawStars(parent, count = 85, maxY = 420) {
   for (let i = 0; i < count; i++) {
@@ -174,17 +255,27 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       }, fgLayer);
     }
 
-    // Optional clean documentary source caption pill at bottom-left!
+    // Optional clean documentary source caption pill on camera-independent HUD layer (ZERO overflow & ZERO zoom-clip EVER!)
     if (opts.photoCaption) {
       const capText = String(opts.photoCaption);
-      const pw = Math.min(1100, Math.max(320, capText.length * 17 + 56));
-      const cg = mk('g', { transform: 'translate(76, 956)' }, fgLayer);
-      mk('rect', { x: 0, y: 0, width: pw, height: 62, rx: 14, fill: 'rgba(18,17,20,0.84)', stroke: '#ffffff', 'stroke-width': 3.5 }, cg);
+      const targetHud = opts.hudLayer || fgLayer;
+      const cg = mk('g', { transform: 'translate(80, 962)' }, targetHud);
+      const pillRect = mk('rect', { x: 0, y: 0, width: 600, height: 64, rx: 16, fill: 'rgba(18,17,20,0.88)', stroke: '#ffffff', 'stroke-width': 3.5 }, cg);
       const tx = mk('text', {
-        x: 28, y: 41, fill: '#f8fafc', 'font-size': 28, 'font-weight': 700,
+        x: 30, y: 42, fill: '#f8fafc', 'font-size': 27, 'font-weight': 700,
         'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
       }, cg);
       tx.textContent = capText;
+      const maxPillW = 1760;
+      const maxTextW = maxPillW - 60;
+      const finalFs = fitSingleLine(tx, maxTextW, 27, 17);
+      tx.setAttribute('y', String(Math.round(32 + finalFs * 0.36)));
+      let tw = capText.length * 16;
+      try { tw = tx.getComputedTextLength(); } catch (_) {}
+      const pillW = Math.min(maxPillW, Math.max(280, Math.ceil(tw + 60)));
+      pillRect.setAttribute('width', String(pillW));
+      const hudX = Math.max(64, Math.round((1920 - pillW) / 2));
+      cg.setAttribute('transform', `translate(${hudX}, 962)`);
     }
 
   } else if (envName === 'white_desk') {
@@ -465,16 +556,17 @@ export function mountVuiVeProp(parent, cfg) {
       'font-size': 34, 'font-weight': 900, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
     }, inner);
     hdr.textContent = cfg.heading || '⚠️ LƯU Ý & NGUỒN TƯ LIỆU';
+    fitSingleLine(hdr, w - 48, 34, 20);
     lines.forEach((ln, idx) => {
       const tx = mk('text', {
-        x: -w / 2 + 44, y: -h / 2 + 136 + idx * 54, fill: INK,
+        x: -w / 2 + 40, y: -h / 2 + 136 + idx * 54, fill: INK,
         'font-size': cfg.font_size || 27, 'font-weight': 700, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
       }, inner);
       tx.textContent = ln;
+      fitSingleLine(tx, w - 76, cfg.font_size || 27, 16);
     });
 
   } else if (type === 'info_card') {
-    // Documentary Quick-Fact / Classical Source Citation Card!
     const w = cfg.width || 560;
     const h = cfg.height || 260;
     const lines = cfg.lines || [];
@@ -486,38 +578,37 @@ export function mountVuiVeProp(parent, cfg) {
       'font-size': 28, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
     }, inner);
     hdr.textContent = cfg.heading || 'HỒ SƠ DI SẢN';
+    fitSingleLine(hdr, w - 44, 28, 17);
     lines.forEach((ln, idx) => {
       const tx = mk('text', {
-        x: -w / 2 + 30, y: -h / 2 + 108 + idx * 44, fill: INK,
+        x: -w / 2 + 28, y: -h / 2 + 108 + idx * 44, fill: INK,
         'font-size': 24, 'font-weight': 700, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
       }, inner);
       tx.textContent = ln;
+      fitSingleLine(tx, w - 56, 24, 15);
     });
 
   } else if (type === 'photo_card') {
-    // Signature @VuiVe Pop-In Real-World Photograph / Archival Painting / Documentary Evidence Card!
+    // Pop-In Real-World Photograph Card with DOM AUTO-WRAPPED & AUTO-FITTED Caption (ZERO overflow EVER!)
     const w = cfg.width || 560;
     const h = cfg.height || 360;
-    const frame = cfg.frame || 'comic_border'; // 'comic_border' | 'polaroid' | 'tape'
+    const frame = cfg.frame || 'comic_border';
     const pad = frame === 'polaroid' ? 18 : 12;
-    const botPad = cfg.caption ? (frame === 'polaroid' ? 74 : 62) : pad;
+    let botPad = cfg.caption ? (frame === 'polaroid' ? 78 : 66) : pad;
     const angle = cfg.angle ?? -2.2;
     const rotG = mk('g', { transform: `rotate(${angle})` }, inner);
 
-    // Soft comic drop shadow
-    mk('rect', {
+    const shadowRect = mk('rect', {
       x: -w / 2 - pad + 10, y: -h / 2 - pad + 12,
       width: w + pad * 2, height: h + pad + botPad, rx: frame === 'polaroid' ? 8 : 18,
       fill: '#000000', opacity: 0.22,
     }, rotG);
-    // Crisp matte white paper card + thick @VuiVe comic ink border
-    mk('rect', {
+    const cardRect = mk('rect', {
       x: -w / 2 - pad, y: -h / 2 - pad,
       width: w + pad * 2, height: h + pad + botPad, rx: frame === 'polaroid' ? 8 : 18,
       fill: '#ffffff', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round',
     }, rotG);
 
-    // Clipped real photograph with gentle Ken Burns inside card!
     const clipId = `vv-pclip-${++_photoClipSeq}`;
     const cp = mk('clipPath', { id: clipId }, rotG);
     mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: frame === 'polaroid' ? 3 : 10 }, cp);
@@ -534,16 +625,13 @@ export function mountVuiVeProp(parent, cfg) {
     im.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
     if (cfg.mono) im.setAttribute('filter', 'url(#vv-photo-mono)');
 
-    // Inner hairline frame over image edge
     mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: frame === 'polaroid' ? 3 : 10, fill: 'none', stroke: INK, 'stroke-width': 3.5 }, rotG);
 
-    // Optional cute translucent masking tape strips at top corners (frame === 'tape')
     if (frame === 'tape') {
       mk('rect', { x: -w / 2 - 26, y: -h / 2 - 22, width: 92, height: 28, rx: 4, fill: '#fde68a', opacity: 0.85, stroke: INK, 'stroke-width': 3.5, transform: `rotate(-28, ${-w / 2 + 20}, ${-h / 2 - 8})` }, rotG);
       mk('rect', { x: w / 2 - 66, y: -h / 2 - 22, width: 92, height: 28, rx: 4, fill: '#fde68a', opacity: 0.85, stroke: INK, 'stroke-width': 3.5, transform: `rotate(28, ${w / 2 - 20}, ${-h / 2 - 8})` }, rotG);
     }
 
-    // Optional hand-drawn red marker highlight circle inside the photo!
     if (cfg.highlight_circle) {
       const hc = cfg.highlight_circle;
       mk('ellipse', {
@@ -553,18 +641,19 @@ export function mountVuiVeProp(parent, cfg) {
       }, rotG);
     }
 
-    // Clean handwritten/bold Vietnamese caption under the real photo!
     if (cfg.caption) {
-      const tx = mk('text', {
-        x: 0, y: h / 2 + (botPad * 0.68), 'text-anchor': 'middle', fill: INK,
-        'font-size': cfg.caption_size || 25, 'font-weight': 700,
-        'font-family': 'Mali, Be Vietnam Pro, Segoe UI',
-      }, rotG);
-      tx.textContent = cfg.caption;
+      const capRes = wrapCenteredSvgText(rotG, cfg.caption, 0, h / 2 + 44, w - 18, cfg.caption_size || 23, 2, { 'font-weight': 700 });
+      if (capRes.lines > 1) {
+        botPad = Math.max(botPad, Math.ceil(capRes.totalH + 38));
+        shadowRect.setAttribute('height', String(h + pad + botPad));
+        cardRect.setAttribute('height', String(h + pad + botPad));
+        // Re-center 2-line caption cleanly in expanded bottom border!
+        rotG.removeChild(capRes.node);
+        wrapCenteredSvgText(rotG, cfg.caption, 0, h / 2 + botPad * 0.56, w - 18, capRes.fontSize, 2, { 'font-weight': 700 });
+      }
     }
 
   } else if (type === 'thought_bubble') {
-    // Classic thick-inked @VuiVe fluffy thought bubble with trailing circles (step_14!)
     const tailDir = cfg.tail_dir ?? 1;
     mk('circle', { cx: tailDir * 145, cy: 132, r: 24, fill: '#ffffff', stroke: INK, 'stroke-width': 6 }, inner);
     mk('circle', { cx: tailDir * 188, cy: 162, r: 15, fill: '#ffffff', stroke: INK, 'stroke-width': 5.5 }, inner);
@@ -573,18 +662,83 @@ export function mountVuiVeProp(parent, cfg) {
       d: 'M -130,36 Q -168,18 -154,-24 Q -172,-78 -114,-96 Q -82,-142 -12,-132 Q 52,-154 96,-106 Q 158,-96 154,-36 Q 178,18 134,54 Q 114,104 42,96 Q -14,122 -72,94 Q -138,98 -130,36 Z',
       fill: '#ffffff', stroke: INK, 'stroke-width': 7.5, 'stroke-linejoin': 'round',
     }, inner);
-    if (cfg.icon) drawComicIcon(inner, cfg.icon, 0, cfg.text ? -26 : -10, cfg.text ? 0.96 : 1.15);
+    if (cfg.icon) drawComicIcon(inner, cfg.icon, 0, cfg.text ? -48 : -10, cfg.text ? 0.74 : 1.15);
     if (cfg.text) {
-      const tx = mk('text', { x: 0, y: cfg.icon ? 64 : 10, 'text-anchor': 'middle', fill: INK, 'font-size': 28, 'font-weight': 800, 'font-family': 'Mali, Be Vietnam Pro, Segoe UI' }, inner);
-      tx.textContent = cfg.text;
+      wrapCenteredSvgText(inner, cfg.text, 0, cfg.icon ? 50 : 8, 240, 23, 2, { 'font-weight': 800 });
     }
   } else if (type === 'speech_bubble') {
-    const w = cfg.width || 360;
-    const h = cfg.height || 120;
-    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 34, fill: '#ffffff', stroke: INK, 'stroke-width': 6.5 }, inner);
-    mk('polygon', { points: `${(cfg.tail_dir ?? 1) * 40},${h / 2 - 4} ${(cfg.tail_dir ?? 1) * 85},${h / 2 + 42} ${(cfg.tail_dir ?? 1) * 10},${h / 2 - 4}`, fill: '#ffffff', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, inner);
-    const tx = mk('text', { x: 0, y: 10, 'text-anchor': 'middle', fill: INK, 'font-size': 32, 'font-weight': 800, 'font-family': 'Mali, Be Vietnam Pro, Segoe UI' }, inner);
-    tx.textContent = cfg.text || '';
+    // Auto-sized & auto-wrapped comic speech bubble (ZERO overflow!)
+    const maxInnerW = (cfg.width || 460) - 56;
+    const tmpG = mk('g', {}, inner);
+    const res = wrapCenteredSvgText(tmpG, cfg.text || '', 0, 8, maxInnerW, cfg.font_size || 27, 3, { 'font-weight': 800 });
+    const w = Math.max(220, Math.ceil(res.maxLineW + 64));
+    const h = Math.max(84, Math.ceil(res.totalH + 42));
+    const tailDir = cfg.tail_dir ?? 1;
+    const bgRect = mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 30, fill: '#ffffff', stroke: INK, 'stroke-width': 6 }, inner);
+    const tail = mk('polygon', {
+      points: `${tailDir * 24},${h / 2 - 4} ${tailDir * 68},${h / 2 + 38} ${tailDir * 2},${h / 2 - 4}`,
+      fill: '#ffffff', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round',
+    }, inner);
+    const seam = mk('rect', { x: tailDir > 0 ? 1 : -27, y: h / 2 - 10, width: 26, height: 15, fill: '#ffffff' }, inner);
+    inner.insertBefore(bgRect, tmpG);
+    inner.insertBefore(tail, tmpG);
+    inner.insertBefore(seam, tmpG);
+
+  } else if (type === 'impact_star') {
+    // Dynamic comic clash starburst ("CHOANG!", "BÙM!", "RẦM!")
+    const pts = [];
+    const n = 14;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2;
+      const r = i % 2 === 0 ? 132 : 76;
+      pts.push(`${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`);
+    }
+    mk('polygon', { points: pts.join(' '), fill: cfg.color || '#facc15', stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, inner);
+    const tx = mk('text', {
+      x: 0, y: 16, 'text-anchor': 'middle', fill: '#ef4444', stroke: INK, 'stroke-width': 8, 'paint-order': 'stroke',
+      'font-size': 46, 'font-weight': 900, 'font-family': 'Mali, Be Vietnam Pro, sans-serif',
+      transform: 'rotate(-8)',
+    }, inner);
+    tx.textContent = cfg.text || 'CHOANG!';
+    fitSingleLine(tx, 170, 46, 26);
+
+  } else if (type === 'speed_lines') {
+    // Dynamic anime/comic radial action speed lines behind battle scenes!
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2;
+      const r1 = 420 + (i % 3) * 70;
+      const r2 = 1280;
+      mk('line', {
+        x1: (Math.cos(a) * r1).toFixed(1), y1: (Math.sin(a) * r1).toFixed(1),
+        x2: (Math.cos(a) * r2).toFixed(1), y2: (Math.sin(a) * r2).toFixed(1),
+        stroke: cfg.color || '#ffffff', 'stroke-width': (i % 2 === 0 ? 6 : 3), opacity: 0.42, 'stroke-linecap': 'round',
+      }, inner);
+    }
+
+  } else if (type === 'heart_pop') {
+    // Cute floating comic hearts for romance/meeting beats!
+    for (const [hx, hy, hs] of [[-52, -24, 0.9], [0, -68, 1.15], [56, -20, 0.85]]) {
+      const hg = mk('g', { transform: `translate(${hx}, ${hy}) scale(${hs})` }, inner);
+      mk('path', {
+        d: 'M 0,24 C -36,-2 -44,-34 -18,-38 C -4,-40 0,-22 0,-22 C 0,-22 4,-40 18,-38 C 44,-34 36,-2 0,24 Z',
+        fill: '#fb7185', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round',
+      }, hg);
+    }
+
+  } else if (type === 'comic_banner') {
+    // Quick beat transition stamp ("SÁNG HÔM SAU...", "TRẬN ĐẠI CHIẾN!")
+    const tmpG = mk('g', {}, inner);
+    const tx = mk('text', {
+      x: 0, y: 12, 'text-anchor': 'middle', fill: '#ffffff',
+      'font-size': 34, 'font-weight': 900, 'font-family': 'Mali, Be Vietnam Pro, sans-serif',
+    }, tmpG);
+    tx.textContent = cfg.text || 'SÁNG HÔM SAU...';
+    fitSingleLine(tx, 580, 34, 22);
+    let tw = 340;
+    try { tw = tx.getComputedTextLength(); } catch (_) {}
+    const bw = Math.ceil(tw + 64);
+    const box = mk('rect', { x: -bw / 2, y: -36, width: bw, height: 74, rx: 18, fill: cfg.color || '#f97316', stroke: INK, 'stroke-width': 6 }, inner);
+    inner.insertBefore(box, tmpG);
   } else if (type === 'wedding_gifts_comic') {
     // 3 hand-inked comic medallions + crisp labels: Voi 9 ngà, Gà 9 cựa, Ngựa 9 hồng mao!
     const list = [['elephant_9', -275, 'Voi 9 ngà'], ['rooster_9', 0, 'Gà 9 cựa'], ['horse_9', 275, 'Ngựa 9 hồng mao']];

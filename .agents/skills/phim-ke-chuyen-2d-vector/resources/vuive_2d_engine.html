@@ -121,6 +121,7 @@
       <g id="layer-fg"></g>
       <g id="layer-props"></g>
     </g>
+    <g id="layer-hud"></g>
   </svg>
   <div id="vv-title"></div>
   <div id="vv-editor-note"></div>
@@ -141,16 +142,23 @@ const L_BG = document.getElementById('layer-bg');
 const L_CAST = document.getElementById('layer-cast');
 const L_FG = document.getElementById('layer-fg');
 const L_PROPS = document.getElementById('layer-props');
+const L_HUD = document.getElementById('layer-hud');
 const titleEl = document.getElementById('vv-title');
 const noteEl = document.getElementById('vv-editor-note');
 
 let SHOTS = [];
 let VOICE_RMS = [];
+let VOICE_LINES = [];
 let FPS = 30;
 let activeShotIdx = -1;
 let curWorld = null;
 let curChars = {};
 let curProps = [];
+let activeBubbleKey = '';
+let activeBubbleInst = null;
+const L_BUBBLES = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+L_BUBBLES.setAttribute('id', 'layer-dialogue-bubbles');
+camRoot.appendChild(L_BUBBLES);
 
 const CAM_MAP = {
   wide:      { zoom: 1.00, x: 960, y: 540 },
@@ -163,7 +171,7 @@ const CAM_MAP = {
 function clearNode(g) { while (g.firstChild) g.removeChild(g.firstChild); }
 
 function getSmoothedMouth(t) {
-  if (!VOICE_RMS.length) return 0;
+  if (!VOICE_RMS.length) return 0.62; // Preview-only (--skip-voice) active-speaker visual check
   const idx = Math.floor(t * FPS);
   let sum = 0, cnt = 0;
   for (let k = -1; k <= 1; k++) {
@@ -177,10 +185,15 @@ function getSmoothedMouth(t) {
 function buildShot(shot) {
   clearNode(L_CAST);
   clearNode(L_PROPS);
+  clearNode(L_BUBBLES);
+  clearNode(L_HUD);
   curChars = {};
   curProps = [];
+  activeBubbleKey = '';
+  activeBubbleInst = null;
 
   curWorld = mountVuiVeWorld(shot.env || 'white_stage', L_BG, L_FG, {
+    hudLayer: L_HUD,
     banquet: Boolean(shot.banquet),
     ironNet: Boolean(shot.iron_net),
     bgPhoto: shot.resolved_bg_photo || shot.bg_photo_url || '',
@@ -202,6 +215,7 @@ function buildShot(shot) {
   titleEl.textContent = shot.title || '';
   titleEl.style.color = shot.title_color || '#e64532';
   noteEl.textContent = shot.editor_note || '';
+  noteEl.style.top = (shot.title && shot.editor_note) ? '15.2%' : '4.5%';
 }
 
 window.__story2d = {
@@ -209,7 +223,9 @@ window.__story2d = {
   async init(payload) {
     SHOTS = payload.shots || [];
     VOICE_RMS = payload.voice_rms || [];
+    VOICE_LINES = payload.voice_lines || [];
     FPS = payload.fps || 30;
+    await document.fonts.ready;
     if (payload.aspect === '9:16') {
       svg.setAttribute('viewBox', '620 40 680 1208');
     } else {
@@ -263,30 +279,110 @@ window.__story2d = {
       `translate(${960 + sx}, ${540 + sy}) scale(${zoom.toFixed(4)}) translate(${(-camX).toFixed(1)}, ${(-camY).toFixed(1)})`
     );
 
-    // Animate @VuiVe chibi characters with bouncy hop-talk & gesture keyframes!
+    // Find exact active voice line & speaker (STRICT SPEAKER-LOCKED LIP-SYNC!)
+    // Narrator ('hayho'/'narrator') -> ONLY cậu Hayho moves his mouth! Story characters NEVER lip-sync narrator lines!
+    // Character dialogue ('vua_hung', 'thuy_tinh', 'my_nuong'...) -> ONLY that speaking character moves their mouth + pops dialogue bubble!
+    let activeLine = null;
+    for (let i = 0; i < VOICE_LINES.length; i++) {
+      const ln = VOICE_LINES[i];
+      if (t >= ln.start && t <= ln.end) { activeLine = ln; break; }
+    }
+    if (!activeLine) {
+      for (let i = 0; i < VOICE_LINES.length; i++) {
+        const ln = VOICE_LINES[i];
+        if (t >= ln.start - 0.03 && t <= ln.end + 0.06) { activeLine = ln; break; }
+      }
+    }
+    const curSpeaker = activeLine ? (activeLine.speaker || 'hayho') : null;
+    const isNarratorLine = !curSpeaker || curSpeaker === 'hayho' || curSpeaker === 'narrator' || curSpeaker === 'host';
+
     const mouth = getSmoothedMouth(t);
+    const charPositions = {};
     for (const [id, item] of Object.entries(curChars)) {
       const c = item.cfg;
+      const isHostChar = (c.archetype === 'host_main' || c.archetype === 'hayho' || c.archetype === 'host_vuive');
+
+      let curX = c.move_to_x != null ? lerp(c.x, c.move_to_x, u) : c.x;
+      let curY = c.move_to_y != null ? lerp(c.y, c.move_to_y, u) : c.y;
       const st = {
-        x: c.move_to_x != null ? lerp(c.x, c.move_to_x, u) : c.x,
-        y: c.move_to_y != null ? lerp(c.y, c.move_to_y, u) : c.y,
+        x: curX,
+        y: curY,
         flip: c.flip,
         scale: c.scale,
         pose: c.pose || (c.prop && c.prop !== 'none' ? 'hold_prop' : 'idle'),
         expr: c.expr || 'calm',
         reaction: c.reaction || null,
         walk: Boolean(c.walk),
-        mouthOpen: c.speaking ? mouth : 0,
+        action: c.action || '',
+        actionT: localT,
+        mouthOpen: 0,
         enterT: localT,
       };
+
+      // Dynamic beat-by-beat keyframes (position moves, walk cycles, battle lunges, recoil, pose/expr shifts!)
+      let prevX = st.x, prevY = st.y;
       for (const kf of (c.keyframes || [])) {
         if (t >= kf.t) {
+          const kDur = kf.dur || 0.65;
+          const ku = easeOut((t - kf.t) / kDur);
+          if (kf.x != null) { st.x = lerp(prevX, kf.x, ku); prevX = st.x; }
+          if (kf.y != null) { st.y = lerp(prevY, kf.y, ku); prevY = st.y; }
+          if (kf.flip !== undefined) st.flip = kf.flip;
           if (kf.pose) st.pose = kf.pose;
           if (kf.expr) st.expr = kf.expr;
           if (kf.reaction !== undefined) st.reaction = kf.reaction;
+          if (kf.walk !== undefined) st.walk = (t < kf.t + kDur) ? Boolean(kf.walk) : false;
+          if (kf.action !== undefined) { st.action = kf.action; st.actionT = t - kf.t; }
         }
       }
+
+      // STRICT SPEAKER-LOCKED LIP-SYNC!
+      if (VOICE_LINES.length > 0) {
+        if (isHostChar && isNarratorLine && activeLine) {
+          st.mouthOpen = mouth;
+        } else if (!isNarratorLine && (curSpeaker === id || curSpeaker === c.archetype)) {
+          st.mouthOpen = mouth;
+        } else {
+          st.mouthOpen = 0; // Silent expressive acting while Hayho narrates or another character speaks!
+        }
+      } else {
+        // Preview/legacy mode without voice_lines: only host talks by default
+        st.mouthOpen = (isHostChar && c.speaking) ? mouth : 0;
+      }
+
+      charPositions[id] = { x: st.x, y: st.y, scale: st.scale ?? 1.0, archetype: c.archetype };
       item.inst.render(t, st);
+    }
+
+    // Automatic Dialogue Speech Bubble directly above the currently speaking character!
+    const wantBubble = (activeLine && !isNarratorLine && activeLine.bubble)
+      ? `${activeLine.id}:${activeLine.speaker}` : '';
+    if (wantBubble !== activeBubbleKey) {
+      clearNode(L_BUBBLES);
+      activeBubbleKey = wantBubble;
+      activeBubbleInst = null;
+      if (wantBubble) {
+        // Locate speaking character on screen
+        let spPos = charPositions[activeLine.speaker];
+        if (!spPos) {
+          for (const cp of Object.values(charPositions)) {
+            if (cp.archetype === activeLine.speaker) { spPos = cp; break; }
+          }
+        }
+        if (spPos) {
+          const bx = Math.max(300, Math.min(1620, spPos.x + (spPos.x < 960 ? 110 : -110)));
+          const by = Math.max(220, spPos.y - 430 * spPos.scale);
+          activeBubbleInst = mountVuiVeProp(L_BUBBLES, {
+            type: 'speech_bubble',
+            text: activeLine.bubble,
+            x: bx, y: by, width: 470,
+            tail_dir: spPos.x < bx ? -1 : 1,
+          });
+        }
+      }
+    }
+    if (activeBubbleInst && activeLine) {
+      activeBubbleInst.update(t, activeLine.start, activeLine.end + 0.08);
     }
 
     // Animate thought bubbles, speech bubbles & comic props!
