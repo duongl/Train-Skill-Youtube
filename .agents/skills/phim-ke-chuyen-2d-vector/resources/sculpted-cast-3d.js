@@ -6,6 +6,106 @@
  */
 import * as THREE from './vendor/three.module.min.js';
 import { makeSoftGlowSprite } from './pbr-materials-3d.js';
+import { addDelicateInkOutline } from './story-atmosphere-3d.js';
+
+/** Build a tapered organic 3D strand along a CatmullRomCurve3 (used for multi-strand hair, bangs, beards & mustaches!) */
+function makeTaperedStrand(points, rStart, rEnd, mat, radialSegs = 8, tubularSegs = 14) {
+  const curve = new THREE.CatmullRomCurve3(points.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+  const geo = new THREE.TubeGeometry(curve, tubularSegs, 1.0, radialSegs, false);
+  const pos = geo.attributes.position;
+  const ringVerts = radialSegs + 1;
+  for (let i = 0; i <= tubularSegs; i++) {
+    const u = i / tubularSegs;
+    const center = curve.getPointAt(u);
+    // Smooth organic taper (plump root -> sleek pointed tip)
+    const r = rStart + (rEnd - rStart) * Math.pow(u, 0.85);
+    for (let j = 0; j < ringVerts; j++) {
+      const idx = i * ringVerts + j;
+      const vx = pos.getX(idx) - center.x;
+      const vy = pos.getY(idx) - center.y;
+      const vz = pos.getZ(idx) - center.z;
+      pos.setXYZ(idx, center.x + vx * r, center.y + vy * r, center.z + vz * r);
+    }
+  }
+  geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat);
+  m.castShadow = true;
+  return m;
+}
+
+/** Build an anatomically sculpted 3D Ear (curved outer helix rim + inner concha hollow + soft earlobe!) */
+function makeSculptedEar(sx, matSkin, mats, isSeaFin = false) {
+  const g = new THREE.Group();
+  if (isSeaFin) {
+    // Thủy Tinh: Multi-ribbed translucent sea-dragon fin ear with golden spines!
+    const webGeo = new THREE.ConeGeometry(0.088, 0.23, 5);
+    webGeo.scale(0.32, 1.0, 1.0);
+    const web = new THREE.Mesh(webGeo, mats.aquaCrystal);
+    web.rotation.z = -sx * 1.12;
+    web.rotation.y = sx * 0.28;
+    g.add(web);
+    for (const ang of [-0.28, 0.0, 0.28]) {
+      const spine = makeTaperedStrand(
+        [[0, 0, 0], [sx * 0.11, 0.04 + ang * 0.16, -0.02], [sx * 0.20, 0.07 + ang * 0.24, -0.05]],
+        0.011, 0.002, mats.gold, 6, 8
+      );
+      g.add(spine);
+    }
+    return g;
+  }
+  // Curved outer helix rim (C-shaped ridge)
+  const helix = new THREE.Mesh(new THREE.TorusGeometry(0.048, 0.014, 8, 16, Math.PI * 1.32), matSkin);
+  helix.rotation.y = sx * 0.35;
+  helix.rotation.z = sx > 0 ? -Math.PI * 0.62 : Math.PI * 0.30;
+  helix.scale.set(0.75, 1.18, 0.72);
+  g.add(helix);
+  // Subtle darker recessed inner concha hollow
+  const innerMat = matSkin.clone();
+  innerMat.color = matSkin.color.clone().multiplyScalar(0.80);
+  const concha = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), innerMat);
+  concha.scale.set(0.45, 0.95, 0.65);
+  concha.position.set(-sx * 0.008, -0.004, 0.004);
+  g.add(concha);
+  // Soft rounded earlobe
+  const lobe = new THREE.Mesh(new THREE.SphereGeometry(0.022, 10, 8), matSkin);
+  lobe.position.set(sx * 0.004, -0.052, 0.006);
+  lobe.scale.set(0.72, 1.05, 0.78);
+  g.add(lobe);
+  return g;
+}
+
+/** Build a layered multi-strand sculpted 3D Beard + Sweeping Curled Mustache (for Vua Hùng & Thái Bạch!) */
+function makeSculptedBeard(parent, skullCenterY, matBeard, isLongSage = false) {
+  const g = new THREE.Group();
+  const len = isLongSage ? 0.46 : 0.31;
+  // 7 overlapping curved beard strands cascading organically from chin & jawline!
+  const offsets = [
+    [-0.105, -0.06, 0.82], [-0.070, -0.03, 0.92], [-0.035, -0.01, 0.98],
+    [ 0.000,  0.00, 1.04],
+    [ 0.035, -0.01, 0.98], [ 0.070, -0.03, 0.92], [ 0.105, -0.06, 0.82],
+  ];
+  offsets.forEach(([ox, oz, scaleL], idx) => {
+    const l = len * scaleL;
+    const strand = makeTaperedStrand([
+      [ox, skullCenterY - 0.145, 0.205 + oz],
+      [ox * 0.82, skullCenterY - 0.145 - l * 0.48, 0.228 + oz * 0.6],
+      [ox * 0.45, skullCenterY - 0.145 - l, 0.195 + oz * 0.4 + (idx % 2 ? 0.018 : -0.01)],
+    ], 0.026, 0.005, matBeard, 7, 10);
+    g.add(strand);
+  });
+  // Twin gracefully curved sweeping mustaches tapering to curled tips!
+  for (const sx of [-1, 1]) {
+    const must = makeTaperedStrand([
+      [sx * 0.012, skullCenterY - 0.088, 0.252],
+      [sx * 0.078, skullCenterY - 0.092, 0.248],
+      [sx * 0.148, skullCenterY - 0.125, 0.215],
+      [sx * 0.175, skullCenterY - 0.108, 0.195],
+    ], 0.022, 0.004, matBeard, 7, 10);
+    g.add(must);
+  }
+  parent.add(g);
+  return g;
+}
 
 function clothMat(hex, rough = 0.72, metal = 0.08) {
   return new THREE.MeshStandardMaterial({ color: hex, roughness: rough, metalness: metal });
@@ -179,6 +279,7 @@ function buildSculptedHead(role, mats, matSkin) {
   headMesh.position.y = skullCenterY;
   headMesh.castShadow = true;
   headMesh.receiveShadow = true;
+  addDelicateInkOutline(headMesh, 1.024, '#1b1416');
   headG.add(headMesh);
 
   for (const sx of [-1, 1]) {
@@ -192,19 +293,10 @@ function buildSculptedHead(role, mats, matSkin) {
       bl.scale.set(1.15, 0.55, 0.18);
       headG.add(bl);
     }
-    // Ears (sea-dragon fins for Thủy Tinh, sculpted ears for others!)
-    if (role === 'thuy_tinh') {
-      const fin = new THREE.Mesh(new THREE.ConeGeometry(0.060, 0.19, 6), mats.aquaCrystal);
-      fin.position.set(sx * 0.235, skullCenterY + 0.01, -0.01);
-      fin.rotation.z = -sx * 1.18;
-      fin.rotation.y = sx * 0.35;
-      headG.add(fin);
-    } else {
-      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 10), matSkin);
-      ear.position.set(sx * 0.242 * profile.w, skullCenterY - 0.015, -0.01);
-      ear.scale.set(0.48, 1.12, 0.72);
-      headG.add(ear);
-    }
+    // Anatomically sculpted 3D Ears (helix + concha + lobe, or ribbed sea-fins for Thủy Tinh!)
+    const earG = makeSculptedEar(sx, matSkin, mats, role === 'thuy_tinh');
+    earG.position.set(sx * (role === 'thuy_tinh' ? 0.235 : 0.242 * profile.w), skullCenterY - 0.01, -0.01);
+    headG.add(earG);
   }
 
   // Sculpted 3D Nose bridge smoothly emerging from center of face
@@ -260,141 +352,157 @@ function buildSculptedHead(role, mats, matSkin) {
     brows.push({ mesh: brow, sx, baseY: skullCenterY + 0.094 });
   }
 
-  // Expressive sculpted lips / mouth seated cleanly on front of lower face
+  // Expressive sculpted lips / mouth seated cleanly outside sculpted chin surface
   const mouth = new THREE.Mesh(
     new THREE.CapsuleGeometry(0.014, 0.068, 6, 10),
-    clothMat(role === 'my_nuong' ? '#e11d48' : '#7c2d12', 0.42)
+    clothMat(role === 'my_nuong' ? '#e11d48' : role === 'thuy_tinh' ? '#1e3a5f' : '#7c2d12', 0.42)
   );
-  mouth.position.set(0, skullCenterY - 0.110, 0.258 * profile.d);
+  mouth.position.set(0, skullCenterY - 0.110, (0.258 + profile.chinPush * 0.72) * profile.d);
   mouth.rotation.z = Math.PI * 0.5;
   headG.add(mouth);
 
-  // Flowing sculpted beards for Vua Hùng & Thái Bạch Kim Tinh!
+  // Layered Multi-Strand Sculpted Beards & Curled Mustaches for Vua Hùng & Thái Bạch Kim Tinh!
   if (role === 'vua_hung' || role === 'thai_bach') {
-    const matBeard = clothMat('#f8fafc', 0.68);
-    const beardLen = role === 'thai_bach' ? 0.44 : 0.30;
-    const beard = new THREE.Mesh(new THREE.ConeGeometry(0.115, beardLen, 14), matBeard);
-    beard.position.set(0, skullCenterY - 0.14 - beardLen * 0.42, 0.182);
-    beard.rotation.x = Math.PI;
-    headG.add(beard);
-    for (const sx of [-1, 1]) {
-      const must = new THREE.Mesh(new THREE.CapsuleGeometry(0.022, 0.088, 6, 10), matBeard);
-      must.position.set(sx * 0.062, skullCenterY - 0.095, 0.238);
-      must.rotation.z = Math.PI * 0.5 - sx * 0.30;
-      headG.add(must);
-    }
+    const matBeard = clothMat('#f8fafc', 0.64);
+    makeSculptedBeard(headG, skullCenterY, matBeard, role === 'thai_bach');
   }
 
-  // ---- BESPOKE HAIR & CROWNS (Tilted cleanly back behind forehead so eyes & brows are 100% open!) ----
+  // ---- MULTI-STRAND CURVED VOLUMETRIC HAIR & CROWNS (Zero primitive single-cone hair!) ----
   const hairSwayNodes = [];
-  const matHairDark = clothMat('#161312', 0.58);
-  const matHairBlue = new THREE.MeshStandardMaterial({ color: '#0c4a6e', roughness: 0.34, metalness: 0.28 });
-  const matHairWhite = clothMat('#f1f5f9', 0.58);
+  const matHairDark = new THREE.MeshStandardMaterial({ color: '#171312', roughness: 0.48, metalness: 0.10 });
+  const matHairBlue = new THREE.MeshStandardMaterial({ color: '#0c4a6e', roughness: 0.30, metalness: 0.34 });
+  const matHairWhite = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.50, metalness: 0.08 });
+
+  // Helper: populate curved tapered crown-to-back hair locks hugging the skull cleanly!
+  const addLayeredBackLocks = (matH, count, len, spread, waveAmp, yStart = skullCenterY + 0.22) => {
+    for (let i = 0; i < count; i++) {
+      const u = count === 1 ? 0 : (i / (count - 1)) * 2 - 1; // -1 .. +1
+      const ang = u * spread;
+      const sx = Math.sin(ang) * 0.255;
+      const sz = -Math.cos(ang) * 0.255;
+      const strand = makeTaperedStrand([
+        [sx * 0.65, yStart, sz * 0.65],
+        [sx * 1.06, skullCenterY + 0.02, sz * 1.06],
+        [sx * 1.16 + Math.sin(i * 1.7) * waveAmp, skullCenterY - len * 0.55, sz * 1.12 - 0.06],
+        [sx * 1.02 - Math.sin(i * 1.7) * waveAmp, skullCenterY - len, sz * 1.02 - 0.12],
+      ], 0.056, 0.010, matH, 7, 12);
+      headG.add(strand);
+      hairSwayNodes.push({ node: strand, baseZ: 0 });
+    }
+  };
 
   if (role === 'son_tinh') {
-    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.278, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48), matHairDark);
-    hCap.position.set(0, skullCenterY + 0.045, -0.025);
-    hCap.rotation.x = -0.44; // Exposes forehead & eyebrows cleanly!
+    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.274, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), matHairDark);
+    hCap.position.set(0, skullCenterY + 0.048, -0.028); hCap.rotation.x = -0.46;
     headG.add(hCap);
-    // Flowing dark side hair locks framing temples
-    for (const sx of [-1, 1]) {
-      const side = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.28, 8), matHairDark);
-      side.position.set(sx * 0.235, skullCenterY + 0.02, -0.05);
-      side.rotation.x = Math.PI; side.rotation.z = sx * 0.18;
-      headG.add(side);
+    // Sweeping parted bangs framing heroic forehead & temples
+    for (const [dir, bx] of [[-1, -0.14], [1, 0.14], [-1, -0.22], [1, 0.22]]) {
+      const bang = makeTaperedStrand([
+        [bx * 0.35, skullCenterY + 0.24, 0.14],
+        [bx * 0.92, skullCenterY + 0.15, 0.21],
+        [bx * 1.12, skullCenterY + 0.01, 0.11],
+      ], 0.036, 0.008, matHairDark, 7, 10);
+      headG.add(bang);
     }
-    const band = new THREE.Mesh(new THREE.TorusGeometry(0.246, 0.024, 12, 28), mats.gold);
-    band.position.set(0, skullCenterY + 0.17, -0.01);
-    band.rotation.x = Math.PI * 0.5 - 0.22;
+    addLayeredBackLocks(matHairDark, 7, 0.42, 1.35, 0.035);
+    const band = new THREE.Mesh(new THREE.TorusGeometry(0.248, 0.024, 12, 28), mats.gold);
+    band.position.set(0, skullCenterY + 0.175, -0.01); band.rotation.x = Math.PI * 0.5 - 0.22;
     headG.add(band);
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.052, 1), mats.jade);
-    gem.position.set(0, skullCenterY + 0.185, 0.235);
+    gem.position.set(0, skullCenterY + 0.19, 0.238);
     headG.add(gem);
-    for (const [fx, rotZ, col] of [[-0.08, 0.28, '#f59e0b'], [0.06, -0.22, '#10b981']]) {
-      const f = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.44, 8), clothMat(col, 0.42, 0.25));
-      f.scale.set(0.42, 1.0, 1.0);
-      f.position.set(fx, skullCenterY + 0.44, 0.02);
-      f.rotation.z = rotZ;
+    // Curved tapered Đông Sơn Lạc feathers!
+    for (const [fx, curveX, col] of [[-0.06, -0.14, '#f59e0b'], [0.05, 0.13, '#10b981']]) {
+      const f = makeTaperedStrand([
+        [fx, skullCenterY + 0.25, 0.02],
+        [fx + curveX * 0.55, skullCenterY + 0.48, 0.00],
+        [fx + curveX, skullCenterY + 0.68, -0.05],
+      ], 0.032, 0.004, clothMat(col, 0.42, 0.25), 6, 10);
       headG.add(f);
-      hairSwayNodes.push({ node: f, baseZ: rotZ });
+      hairSwayNodes.push({ node: f, baseZ: 0 });
     }
   } else if (role === 'thuy_tinh') {
-    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.268, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48), matHairBlue);
-    hCap.position.set(0, skullCenterY + 0.05, -0.03);
-    hCap.scale.set(0.90, 1.08, 0.94);
-    hCap.rotation.x = -0.46; // Fully reveals fierce aqua eyes & sharp brows!
+    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.264, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), matHairBlue);
+    hCap.position.set(0, skullCenterY + 0.052, -0.032); hCap.scale.set(0.90, 1.08, 0.94); hCap.rotation.x = -0.48;
     headG.add(hCap);
-    const crownBase = new THREE.Mesh(new THREE.TorusGeometry(0.222, 0.026, 12, 24), mats.gold);
-    crownBase.position.set(0, skullCenterY + 0.20, -0.01);
-    crownBase.rotation.x = Math.PI * 0.5 - 0.16;
+    // Swept sharp aqua bangs framing fierce face + 9 flowing undulating ocean-wave locks!
+    for (const sx of [-1, 1]) {
+      const bang = makeTaperedStrand([
+        [sx * 0.05, skullCenterY + 0.25, 0.12],
+        [sx * 0.18, skullCenterY + 0.15, 0.19],
+        [sx * 0.23, skullCenterY - 0.08, 0.06],
+      ], 0.034, 0.007, matHairBlue, 7, 10);
+      headG.add(bang);
+    }
+    addLayeredBackLocks(matHairBlue, 9, 0.62, 1.45, 0.065);
+    const crownBase = new THREE.Mesh(new THREE.TorusGeometry(0.224, 0.026, 12, 24), mats.gold);
+    crownBase.position.set(0, skullCenterY + 0.205, -0.01); crownBase.rotation.x = Math.PI * 0.5 - 0.16;
     headG.add(crownBase);
     for (let i = -2; i <= 2; i++) {
       const a = i * 0.42;
       const h = 0.29 - Math.abs(i) * 0.05;
       const sp = new THREE.Mesh(new THREE.ConeGeometry(0.034, h, 8), i === 0 ? mats.aquaCrystal : mats.gold);
-      sp.position.set(Math.sin(a) * 0.19, skullCenterY + 0.20 + h * 0.5, Math.cos(a) * 0.19 - 0.01);
+      sp.position.set(Math.sin(a) * 0.19, skullCenterY + 0.205 + h * 0.5, Math.cos(a) * 0.19 - 0.01);
       headG.add(sp);
     }
-    for (const sx of [-0.16, 0, 0.16]) {
-      const lock = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.58, 10), matHairBlue);
-      lock.position.set(sx, skullCenterY - 0.16, -0.22);
-      lock.rotation.x = Math.PI + 0.18;
-      headG.add(lock);
-      hairSwayNodes.push({ node: lock, baseZ: sx * 0.6 });
-    }
   } else if (role === 'vua_hung') {
-    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.278, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), matHairWhite);
-    hCap.position.set(0, skullCenterY + 0.045, -0.025);
-    hCap.rotation.x = -0.46;
+    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.274, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.45), matHairWhite);
+    hCap.position.set(0, skullCenterY + 0.048, -0.028); hCap.rotation.x = -0.46;
     headG.add(hCap);
+    addLayeredBackLocks(matHairWhite, 7, 0.36, 1.30, 0.025);
     const boat = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.23, 0.15, 22), mats.gold);
-    boat.position.set(0, skullCenterY + 0.25, -0.01);
-    boat.scale.set(1.14, 1.0, 0.90);
+    boat.position.set(0, skullCenterY + 0.25, -0.01); boat.scale.set(1.14, 1.0, 0.90);
     headG.add(boat);
     const sunRuby = new THREE.Mesh(new THREE.SphereGeometry(0.054, 14, 12), clothMat('#dc2626', 0.2, 0.3));
     sunRuby.position.set(0, skullCenterY + 0.25, 0.255);
     headG.add(sunRuby);
     for (let i = -2; i <= 2; i++) {
-      const f = new THREE.Mesh(new THREE.ConeGeometry(0.034, 0.36 - Math.abs(i) * 0.04, 8), i === 0 ? clothMat('#dc2626', 0.4) : mats.gold);
-      f.scale.set(0.44, 1, 1);
-      f.position.set(i * 0.11, skullCenterY + 0.45 - Math.abs(i) * 0.03, 0.0);
-      f.rotation.z = -i * 0.14;
+      const f = makeTaperedStrand([
+        [i * 0.09, skullCenterY + 0.30, 0.0],
+        [i * 0.12, skullCenterY + 0.48 - Math.abs(i) * 0.02, -0.01],
+        [i * 0.15, skullCenterY + 0.62 - Math.abs(i) * 0.04, -0.03],
+      ], 0.026, 0.004, i === 0 ? clothMat('#dc2626', 0.4) : mats.gold, 6, 8);
       headG.add(f);
-      hairSwayNodes.push({ node: f, baseZ: -i * 0.14 });
+      hairSwayNodes.push({ node: f, baseZ: 0 });
     }
   } else if (role === 'my_nuong') {
-    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.254, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.50), matHairDark);
-    hCap.position.set(0, skullCenterY + 0.045, -0.028);
-    hCap.scale.set(0.89, 1.0, 0.92);
-    hCap.rotation.x = -0.42; // Graceful hairline framing forehead cleanly!
+    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.250, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48), matHairDark);
+    hCap.position.set(0, skullCenterY + 0.048, -0.030); hCap.scale.set(0.89, 1.0, 0.92); hCap.rotation.x = -0.44;
     headG.add(hCap);
-    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.125, 18, 14), matHairDark);
-    bun.position.set(0, skullCenterY + 0.33, -0.05);
-    headG.add(bun);
+    // Graceful parted curtain bangs framing Mỵ Nương's delicate face!
+    for (const sx of [-1, 1]) {
+      const cBang = makeTaperedStrand([
+        [sx * 0.02, skullCenterY + 0.24, 0.15],
+        [sx * 0.14, skullCenterY + 0.16, 0.21],
+        [sx * 0.21, skullCenterY - 0.06, 0.12],
+        [sx * 0.19, skullCenterY - 0.20, 0.05],
+      ], 0.032, 0.006, matHairDark, 7, 12);
+      headG.add(cBang);
+    }
+    // Braided coiled high chignon + golden hairpin + 9 cascading flowing back tresses!
+    const bunRing = new THREE.Mesh(new THREE.TorusGeometry(0.088, 0.042, 12, 20), matHairDark);
+    bunRing.position.set(0, skullCenterY + 0.31, -0.05); bunRing.rotation.x = Math.PI * 0.42;
+    headG.add(bunRing);
+    const bunCore = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), matHairDark);
+    bunCore.position.set(0, skullCenterY + 0.33, -0.05);
+    headG.add(bunCore);
+    addLayeredBackLocks(matHairDark, 9, 0.68, 1.38, 0.045);
     const tiara = new THREE.Mesh(new THREE.TorusGeometry(0.212, 0.018, 12, 24), mats.gold);
-    tiara.position.set(0, skullCenterY + 0.17, -0.01);
-    tiara.rotation.x = Math.PI * 0.5 - 0.22;
+    tiara.position.set(0, skullCenterY + 0.175, -0.01); tiara.rotation.x = Math.PI * 0.5 - 0.22;
     headG.add(tiara);
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.44, 10), mats.gold);
-    pin.position.set(0, skullCenterY + 0.34, -0.05);
-    pin.rotation.z = Math.PI * 0.5 - 0.12;
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.46, 10), mats.gold);
+    pin.position.set(0, skullCenterY + 0.34, -0.05); pin.rotation.z = Math.PI * 0.5 - 0.12;
     headG.add(pin);
-    const longHair = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.72, 14), matHairDark);
-    longHair.position.set(0, skullCenterY - 0.22, -0.19);
-    longHair.rotation.x = Math.PI + 0.12;
-    headG.add(longHair);
-    hairSwayNodes.push({ node: longHair, baseZ: 0 });
   } else {
-    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.272, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.48), matHairWhite);
-    hCap.position.set(0, skullCenterY + 0.045, -0.025);
-    hCap.rotation.x = -0.45;
+    const hCap = new THREE.Mesh(new THREE.SphereGeometry(0.268, 24, 18, 0, Math.PI * 2, 0, Math.PI * 0.46), matHairWhite);
+    hCap.position.set(0, skullCenterY + 0.048, -0.028); hCap.rotation.x = -0.45;
     headG.add(hCap);
-    const bun = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 12), matHairWhite);
-    bun.position.set(0, skullCenterY + 0.34, -0.03);
-    headG.add(bun);
-    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.38, 10), mats.gold);
-    pin.position.set(0, skullCenterY + 0.34, -0.03);
-    pin.rotation.z = Math.PI * 0.5;
+    addLayeredBackLocks(matHairWhite, 7, 0.52, 1.35, 0.032);
+    const bunRing = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.036, 10, 18), matHairWhite);
+    bunRing.position.set(0, skullCenterY + 0.32, -0.03); bunRing.rotation.x = Math.PI * 0.45;
+    headG.add(bunRing);
+    const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.40, 10), mats.gold);
+    pin.position.set(0, skullCenterY + 0.34, -0.03); pin.rotation.z = Math.PI * 0.5;
     headG.add(pin);
   }
 

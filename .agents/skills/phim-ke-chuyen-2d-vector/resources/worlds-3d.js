@@ -16,6 +16,11 @@ import {
   createBronzeMountainStatue3D,
   createIronNet3D,
 } from './sculpted-cast-3d.js';
+import {
+  LIGHT_PRESETS,
+  createPainterlySkyDome,
+  createLivingEcosystem,
+} from './story-atmosphere-3d.js';
 
 function hash1(n) {
   const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
@@ -212,12 +217,26 @@ export function mountWorld3D(envName, scene, renderer, worldGroup, mats, opts = 
   const fireLights = [];
   const lightnings = [];
   let rainMesh = null;
+  let skyDome = null;
+  let ecosystem = null;
 
-  // Reset base lights
-  const amb = new THREE.HemisphereLight('#fff8eb', '#263829', 0.92);
+  // Apply measured 4-color cinema lighting harmony (adapted from trained `lights.json`)
+  const moodMap = {
+    hung_palace: 'palace',
+    forest_river: 'day',
+    tan_vien_peak: 'golden-hour',
+    flood_battle: 'storm',
+    deep_sea_abyss: 'night',
+  };
+  const mood = moodMap[envName] || 'day';
+  const lp = LIGHT_PRESETS[mood];
+  skyDome = createPainterlySkyDome(worldGroup, mood, 95);
+  scene.fog = new THREE.FogExp2(lp.haze, lp.fogDensity);
+
+  const amb = new THREE.HemisphereLight(lp.fill, lp.leak, 0.96);
   worldGroup.add(amb);
 
-  const keyLight = new THREE.DirectionalLight('#fff5dc', 2.15);
+  const keyLight = new THREE.DirectionalLight(lp.key, 2.20);
   keyLight.position.set(8, 14, 9);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(1024, 1024);
@@ -227,9 +246,20 @@ export function mountWorld3D(envName, scene, renderer, worldGroup, mats, opts = 
   keyLight.shadow.bias = -0.001;
   worldGroup.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight('#93c5fd', 0.95);
+  const rimLight = new THREE.DirectionalLight(lp.fill, 1.05);
   rimLight.position.set(-10, 8, -9);
   worldGroup.add(rimLight);
+
+  // Ambient living world ecosystem (circling mountain birds, forest fireflies, palace embers!)
+  if (envName === 'forest_river') {
+    ecosystem = createLivingEcosystem(worldGroup, { birds: 6, birdColor: '#1e293b', birdY: 7.5, embers: 22, emberColor: '#fef08a' });
+  } else if (envName === 'tan_vien_peak') {
+    ecosystem = createLivingEcosystem(worldGroup, { birds: 8, birdColor: '#334155', birdY: 6.8, birdRadius: 13.0, embers: 16, emberColor: '#fde68a' });
+  } else if (envName === 'hung_palace') {
+    ecosystem = createLivingEcosystem(worldGroup, { birds: 0, embers: 26, emberColor: '#fb923c', emberArea: 11.0 });
+  } else if (envName === 'deep_sea_abyss') {
+    ecosystem = createLivingEcosystem(worldGroup, { birds: 5, birdColor: '#0f172a', birdY: 5.5, embers: 0 });
+  }
 
   if (envName === 'hung_palace') {
     // ---- PHONG CHÂU ROYAL PALACE (Ornate Woven Carpet + Gleaming Đông Sơn Drum + Lacquer Pillars!) ----
@@ -534,6 +564,8 @@ export function mountWorld3D(envName, scene, renderer, worldGroup, mats, opts = 
 
   return {
     update(t) {
+      if (skyDome) skyDome.update(t);
+      if (ecosystem) ecosystem.update(t);
       for (const wm of waterMats) wm.uniforms.uTime.value = t;
       for (const c of clouds) {
         const x = ((c.x0 + t * c.speed + 24) % 48) - 24;
