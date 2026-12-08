@@ -43,13 +43,13 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         pass
 
 
-def start_local_server(directory: str):
+def start_local_server(directory: str, html_file: str = "story3d_v4.html"):
     handler = functools.partial(_QuietHandler, directory=directory)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = srv.server_address[1]
     th = threading.Thread(target=srv.serve_forever, daemon=True)
     th.start()
-    return srv, f"http://127.0.0.1:{port}/story2d_v3.html"
+    return srv, f"http://127.0.0.1:{port}/{html_file}"
 
 
 def extract_rms_envelope(wav_path: str, fps: int = 30) -> list[float]:
@@ -248,8 +248,9 @@ def main():
     with open(os.path.join(work, "compiled_payload.json"), "w", encoding="utf-8") as f:
         json.dump(render_payload, f, ensure_ascii=False, indent=2)
 
-    # 3. Serve resources/ via ephemeral localhost HTTP server (clean ES module support!)
-    srv, engine_url = start_local_server(RESOURCES_DIR)
+    # 3. Serve resources/ via ephemeral localhost HTTP server (defaults to Three.js v4.0 engine!)
+    engine_html = "story2d_v3.html" if story.get("engine") == "svg" else "story3d_v4.html"
+    srv, engine_url = start_local_server(RESOURCES_DIR, engine_html)
     W, H = (1080, 1920) if aspect == "9:16" else (1920, 1080)
 
     from playwright.sync_api import sync_playwright
@@ -300,6 +301,7 @@ def main():
 
         def render_chunk(wi, f0, f1):
             c_mp4 = os.path.join(work, f"chunk_{wi:02d}.mp4")
+            time.sleep(wi * 1.8)  # Stagger WebGL PBR texture init cleanly across GPU workers
             t_s = time.time()
             with sync_playwright() as pw_w:
                 br = None
@@ -310,8 +312,8 @@ def main():
                     except Exception:
                         continue
                 pg = br.new_page(viewport={"width": W, "height": H}, device_scale_factor=1)
-                pg.goto(engine_url, wait_until="load")
-                pg.wait_for_function("() => Boolean(window.__story2d)")
+                pg.goto(engine_url, wait_until="load", timeout=90000)
+                pg.wait_for_function("() => Boolean(window.__story2d)", timeout=90000)
                 pg.evaluate("(cfg) => window.__story2d.init(cfg)", render_payload)
                 pg.wait_for_timeout(120)
                 ff = subprocess.Popen(

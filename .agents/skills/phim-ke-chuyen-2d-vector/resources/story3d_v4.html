@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phim Kể Chuyện v4.0 — Three.js Stylized PBR Cinema Engine</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #05070c; }
+  #webgl-wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  canvas#gl { width: 100%; height: 100%; display: block; }
+  #vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 5;
+    background: radial-gradient(ellipse at 50% 48%, transparent 56%, rgba(3,6,14,0.52) 100%);
+  }
+  #cinema-curtain {
+    position: absolute; inset: 0; pointer-events: none; z-index: 10;
+    background: #04060b; opacity: 0;
+  }
+</style>
+</head>
+<body>
+<div id="webgl-wrap">
+  <canvas id="gl"></canvas>
+  <div id="vignette"></div>
+  <div id="cinema-curtain"></div>
+</div>
+
+<script type="module">
+import * as THREE from './vendor/three.module.min.js';
+import { createMaterialLibrary } from './pbr-materials-3d.js';
+import {
+  createSculptedCharacter3D,
+  createWhiteSerpent3D,
+  createSacredGifts3D,
+  createBronzeMountainStatue3D,
+} from './sculpted-cast-3d.js';
+import { mountWorld3D } from './worlds-3d.js';
+
+const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x);
+const easeInOut = (x) => { const c = clamp01(x); return c < 0.5 ? 4 * c * c * c : 1 - Math.pow(-2 * c + 2, 3) / 2; };
+const lerp = (a, b, t) => a + (b - a) * t;
+
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1);
+renderer.setSize(window.innerWidth, window.innerHeight, false);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.12;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+const worldGroup = new THREE.Group();
+const castGroup = new THREE.Group();
+const propGroup = new THREE.Group();
+scene.add(worldGroup);
+scene.add(castGroup);
+scene.add(propGroup);
+
+const MATS = createMaterialLibrary();
+
+let SHOTS = [];
+let VOICE_RMS = [];
+let FPS = 30;
+let activeShotIdx = -1;
+let curWorld = null;
+let curChars = {};
+let curProps = [];
+
+function getSmoothedMouth(t) {
+  if (!VOICE_RMS.length) return 0;
+  const idx = Math.floor(t * FPS);
+  let sum = 0, cnt = 0;
+  for (let k = -1; k <= 1; k++) {
+    const i = idx + k;
+    if (i >= 0 && i < VOICE_RMS.length) { sum += VOICE_RMS[i]; cnt++; }
+  }
+  const avg = cnt ? sum / cnt : 0;
+  return avg < 0.085 ? 0 : clamp01((avg - 0.085) / 0.45);
+}
+
+function buildShot(shot) {
+  while (castGroup.children.length) castGroup.remove(castGroup.children[0]);
+  while (propGroup.children.length) propGroup.remove(propGroup.children[0]);
+  curChars = {};
+  curProps = [];
+
+  curWorld = mountWorld3D(shot.env || 'forest_river', scene, renderer, worldGroup, MATS, {
+    ironNet: Boolean(shot.iron_net),
+  });
+
+  for (const c of (shot.characters || [])) {
+    const inst = createSculptedCharacter3D(c.archetype || 'son_tinh', MATS, {
+      scale: c.scale ?? 1.0,
+      prop: c.prop || 'none',
+      seed: c.seed || Math.abs((c.x || 0) * 3.1 + 1),
+    });
+    inst.root.position.set(c.x ?? 0, c.y ?? 0, c.z ?? 0);
+    inst.root.rotation.y = c.rotY ?? 0;
+    castGroup.add(inst.root);
+    curChars[c.id] = { cfg: c, inst };
+  }
+
+  for (const p of (shot.props || [])) {
+    let mesh = null;
+    if (p.type === 'white_serpent') mesh = createWhiteSerpent3D(MATS);
+    else if (p.type === 'sacred_gifts') mesh = createSacredGifts3D(MATS);
+    else if (p.type === 'bronze_statue') mesh = createBronzeMountainStatue3D(MATS);
+    if (mesh) {
+      mesh.position.set(p.x ?? 0, p.y ?? 0, p.z ?? 0);
+      mesh.rotation.y = p.rotY ?? 0;
+      mesh.scale.setScalar(p.scale ?? 1.0);
+      propGroup.add(mesh);
+      curProps.push({ cfg: p, mesh });
+    }
+  }
+}
+
+window.__story2d = {
+  ready: false,
+  init(payload) {
+    SHOTS = payload.shots || [];
+    VOICE_RMS = payload.voice_rms || [];
+    FPS = payload.fps || 30;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.fov = payload.aspect === '9:16' ? 54 : 40;
+    camera.updateProjectionMatrix();
+    activeShotIdx = -1;
+    this.ready = true;
+    this.seek(0);
+  },
+
+  seek(t) {
+    if (!SHOTS.length) return;
+    let idx = SHOTS.length - 1;
+    for (let i = 0; i < SHOTS.length; i++) {
+      if (t < SHOTS[i].t1) { idx = i; break; }
+    }
+    const shot = SHOTS[idx];
+    const localT = Math.max(0, t - shot.t0);
+    const dur = Math.max(0.25, shot.t1 - shot.t0);
+    const u = easeInOut(localT / dur);
+
+    if (idx !== activeShotIdx) {
+      activeShotIdx = idx;
+      buildShot(shot);
+    }
+
+    if (curWorld) curWorld.update(t);
+
+    // Smooth 3D Cinema Camera (supports lookup, lookdown, orbit, push-in, dutch roll, impact shake!)
+    const p0 = shot.cam_pos_from || [0, 2.3, 8.2];
+    const p1 = shot.cam_pos_to   || [0, 2.1, 6.8];
+    const l0 = shot.cam_look_from || [0, 1.5, 0];
+    const l1 = shot.cam_look_to   || [0, 1.5, 0];
+
+    let sx = 0, sy = 0;
+    if (shot.shake_at != null && t >= shot.shake_at && t < shot.shake_at + 0.55) {
+      const dec = 1 - (t - shot.shake_at) / 0.55;
+      sx = Math.sin(t * 68) * 0.22 * dec;
+      sy = Math.cos(t * 59) * 0.16 * dec;
+    }
+
+    camera.position.set(lerp(p0[0], p1[0], u) + sx, lerp(p0[1], p1[1], u) + sy, lerp(p0[2], p1[2], u));
+    camera.lookAt(lerp(l0[0], l1[0], u), lerp(l0[1], l1[1], u), lerp(l0[2], l1[2], u));
+    const roll = lerp(shot.roll_from || 0, shot.roll_to || 0, u);
+    if (Math.abs(roll) > 0.001) camera.rotation.z += roll * Math.PI / 180;
+
+    // Animate 3D sculpted characters with smoothed lip-sync & motion
+    const mouth = getSmoothedMouth(t);
+    for (const [id, item] of Object.entries(curChars)) {
+      const c = item.cfg;
+      const st = {
+        pose: c.pose || 'idle',
+        expr: c.expr || 'calm',
+        wind: shot.wind ?? 1.0,
+        mouthOpen: c.speaking ? mouth : 0,
+        headPitch: c.headPitch || 0,
+        headYaw: c.headYaw || 0,
+      };
+      if (c.move_to) {
+        item.inst.root.position.set(
+          lerp(c.x ?? 0, c.move_to[0], u),
+          lerp(c.y ?? 0, c.move_to[1], u),
+          lerp(c.z ?? 0, c.move_to[2], u)
+        );
+      }
+      for (const kf of (c.keyframes || [])) {
+        if (t >= kf.t) {
+          if (kf.pose) st.pose = kf.pose;
+          if (kf.expr) st.expr = kf.expr;
+        }
+      }
+      item.inst.update(t, st);
+    }
+
+    // Subtle organic turntable/float motion on showcase props
+    for (const p of curProps) {
+      if (p.cfg.spin) p.mesh.rotation.y = (p.cfg.rotY ?? 0) + localT * p.cfg.spin;
+      if (p.cfg.float) p.mesh.position.y = (p.cfg.y ?? 0) + Math.sin(t * 2.4) * 0.08;
+    }
+
+    // Smooth Dip-to-Black chapter transitions (zero flash spam!)
+    const cur = document.getElementById('cinema-curtain');
+    let fade = 0;
+    if (shot.fade_in && localT < 0.45) fade = Math.max(fade, 1 - localT / 0.45);
+    if (shot.fade_out && (shot.t1 - t) < 0.45) fade = Math.max(fade, 1 - (shot.t1 - t) / 0.45);
+    cur.style.opacity = clamp01(fade).toFixed(3);
+
+    renderer.render(scene, camera);
+  },
+};
+</script>
+</body>
+</html>

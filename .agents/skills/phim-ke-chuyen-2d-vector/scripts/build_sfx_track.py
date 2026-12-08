@@ -57,6 +57,14 @@ MCP_STORY_QUERIES = {
     "footstep_gravel": {"query": "footstep walking gravel dirt",         "durationMax": 1.0},
     "wind_howl":       {"query": "cold night wind howl atmosphere",      "durationMax": 3.0},
     "dawn_swell":      {"query": "warm cinematic sunrise pad swell",     "durationMax": 3.0},
+    "wolf_howl":       {"query": "distant wolf howl forest night",       "durationMax": 3.5},
+    "owl_hoot":        {"query": "forest owl hoot night bird",           "durationMax": 2.5},
+    "crow_caw":        {"query": "crow raven caw forest",                "durationMax": 2.0},
+    "wind_whistle":    {"query": "whistling wind mountain forest trees", "durationMax": 3.5},
+    "ocean_waves":     {"query": "ocean waves crashing rocky shore",     "durationMax": 4.0},
+    "river_flow":      {"query": "flowing forest river stream water",    "durationMax": 4.0},
+    "lightning_crack": {"query": "close lightning strike thunder crack", "durationMax": 3.2},
+    "forest_ambience": {"query": "forest wind leaves rustling ambience", "durationMax": 4.0},
 }
 
 
@@ -268,6 +276,97 @@ def synth_dawn_swell(dur: float = 2.6) -> np.ndarray:
     return ((pad * 0.45 + breeze) * env * 0.55).astype(np.float32)
 
 
+def synth_wolf_howl(dur: float = 2.9) -> np.ndarray:
+    """Distant atmospheric forest wolf howl (smooth vocal formant sweep 280 -> 430 -> 310Hz, warm & eerie)."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    u = t / dur
+    env = (np.sin(np.pi * u) ** 1.35) * (1.0 - np.exp(-6.0 * t))
+    f = 275.0 + 160.0 * np.sin(np.pi * np.clip((u - 0.05) / 0.85, 0, 1)) ** 1.2 + 6.5 * np.sin(2 * np.pi * 5.2 * t)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    voice = 0.65 * np.sin(ph) + 0.25 * np.sin(2 * ph) + 0.10 * np.sin(3 * ph)
+    breath = warm_noise(dur, 580.0, 71) * 0.18
+    return ((voice * 0.65 + breath) * env * 0.46).astype(np.float32)
+
+
+def synth_owl_hoot(dur: float = 1.9) -> np.ndarray:
+    """Two-syllable distant forest owl hoot ('hoo... hoo-hoo') kept soft & woody."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    def pulse(t0, d, f0, f1):
+        u = np.clip((t - t0) / d, 0, 1)
+        m = ((t >= t0) & (t <= t0 + d)).astype(np.float32)
+        f = f0 + (f1 - f0) * u
+        return m * (np.sin(np.pi * u) ** 1.5) * np.sin(2 * np.pi * np.cumsum(f) / SR)
+    h1 = pulse(0.10, 0.42, 415.0, 385.0) * 0.85
+    h2 = pulse(0.75, 0.26, 425.0, 410.0) * 0.72
+    h3 = pulse(1.06, 0.52, 410.0, 360.0) * 0.90
+    return ((h1 + h2 + h3) * 0.44).astype(np.float32)
+
+
+def synth_crow_caw(dur: float = 1.35) -> np.ndarray:
+    """Distant raspy crow caw (band-limited warm vocal rasp, never shrill)."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    out = np.zeros_like(t, dtype=np.float32)
+    for t0, d in [(0.08, 0.34), (0.58, 0.42)]:
+        m = (t >= t0) & (t <= t0 + d)
+        u = np.clip((t - t0) / d, 0, 1)
+        env = m * (np.sin(np.pi * u) ** 1.2)
+        f = 540.0 - 95.0 * u + 28.0 * np.sin(2 * np.pi * 42.0 * t)
+        rasp = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.55 + warm_noise(dur, 880.0, 74) * 0.45
+        out += rasp * env
+    return (out * 0.38).astype(np.float32)
+
+
+def synth_wind_whistle(dur: float = 3.2) -> np.ndarray:
+    """Mountain & forest whistling wind sweeping smoothly through trees."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    env = np.sin(np.pi * t / dur) ** 1.4
+    gust = 0.62 + 0.38 * np.sin(2 * np.pi * 0.45 * t)
+    f = 340.0 + 135.0 * np.sin(2 * np.pi * 0.38 * t)
+    whistle = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.16
+    air = warm_noise(dur, 620.0, 77) * 0.65 + warm_noise(dur, 240.0, 78) * 0.45
+    return ((air + whistle) * env * gust * 0.48).astype(np.float32)
+
+
+def synth_ocean_waves(dur: float = 3.8) -> np.ndarray:
+    """Rolling ocean swell + foaming wave crash against coastal rocks + gentle receding wash."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    u = t / dur
+    swell = np.exp(-((u - 0.36) / 0.22) ** 2)
+    crash = np.exp(-((u - 0.44) / 0.09) ** 2)
+    recede = np.exp(-((u - 0.68) / 0.24) ** 2) * 0.65
+    surf = warm_noise(dur, 920.0, 81) * (swell * 0.55 + crash * 0.95 + recede * 0.50)
+    sub = warm_noise(dur, 180.0, 82) * (swell * 0.70 + crash * 0.85)
+    return np.clip((surf * 0.65 + sub * 0.55) * 0.68, -0.92, 0.92).astype(np.float32)
+
+
+def synth_river_flow(dur: float = 3.6) -> np.ndarray:
+    """Natural babbling forest river & meandering water ripples (organic non-repetitive modulation)."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    env = np.sin(np.pi * t / dur) ** 1.15
+    bed = warm_noise(dur, 720.0, 85) * 0.58 + warm_noise(dur, 280.0, 86) * 0.42
+    babble = (0.72 + 0.28 * np.sin(2 * np.pi * 2.7 * t) * np.cos(2 * np.pi * 1.1 * t))
+    return (bed * babble * env * 0.46).astype(np.float32)
+
+
+def synth_lightning_crack(dur: float = 2.8) -> np.ndarray:
+    """Sharp branching lightning crack followed by rolling deep valley thunder!"""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    crack = warm_noise(dur, 1800.0, 88) * np.exp(-26.0 * t) * 0.95
+    boom = synth_sub_boom(min(1.6, dur))
+    boom_pad = np.pad(boom, (0, max(0, len(t) - len(boom))))[: len(t)]
+    roll = warm_noise(dur, 190.0, 89) * (1.0 - np.exp(-9.0 * t)) * np.exp(-1.1 * t) * (0.7 + 0.3 * np.sin(2 * np.pi * 3.2 * t))
+    return np.clip(crack + boom_pad * 0.75 + roll * 0.78, -0.95, 0.95).astype(np.float32)
+
+
+def synth_forest_ambience(dur: float = 3.8) -> np.ndarray:
+    """Soft forest canopy breeze & rustling falling leaves."""
+    t = np.linspace(0, dur, int(SR * dur), endpoint=False)
+    env = np.sin(np.pi * t / dur) ** 1.1
+    rustle = warm_noise(dur, 880.0, 92) * (0.65 + 0.35 * np.sin(2 * np.pi * 0.7 * t))
+    low = warm_noise(dur, 210.0, 93) * 0.35
+    return ((rustle * 0.55 + low) * env * 0.38).astype(np.float32)
+
+
 FALLBACK_MAP = {
     "sub_boom":        synth_sub_boom,
     "whoosh_soft":     synth_whoosh_soft,
@@ -292,6 +391,14 @@ FALLBACK_MAP = {
     "footstep_gravel": synth_footstep_gravel,
     "wind_howl":       synth_wind_howl,
     "dawn_swell":      synth_dawn_swell,
+    "wolf_howl":       synth_wolf_howl,
+    "owl_hoot":        synth_owl_hoot,
+    "crow_caw":        synth_crow_caw,
+    "wind_whistle":    synth_wind_whistle,
+    "ocean_waves":     synth_ocean_waves,
+    "river_flow":      synth_river_flow,
+    "lightning_crack": synth_lightning_crack,
+    "forest_ambience": synth_forest_ambience,
 }
 
 

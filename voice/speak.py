@@ -72,15 +72,16 @@ def apply_broadcast_eq(in_wav, out_wav, eq_filter=DEFAULT_EQ):
 
 async def _edge_synth_one(text, edge_voice, rate, out_mp3):
     import edge_tts
-    for attempt in range(4):
+    for attempt in range(6):
         try:
             comm = edge_tts.Communicate(text, voice=edge_voice, rate=rate)
             await comm.save(out_mp3)
-            return
+            if os.path.isfile(out_mp3) and os.path.getsize(out_mp3) > 512:
+                return
         except Exception:
-            if attempt == 3:
+            if attempt == 5:
                 raise
-            await asyncio.sleep(1.2 * (attempt + 1))
+        await asyncio.sleep(1.5 * (attempt + 1))
 
 
 def synth_edge(lines, prof, tmp_dir):
@@ -88,7 +89,7 @@ def synth_edge(lines, prof, tmp_dir):
     base_rate = prof.get("edge_rate") or prof.get("fallback_edge_rate", "+6%")
 
     async def run_all():
-        sem = asyncio.Semaphore(2)
+        sem = asyncio.Semaphore(1)
         async def job(idx, ln):
             async with sem:
                 tcfg = tone_cfg(prof, ln.get("tone", "normal"))
@@ -96,6 +97,7 @@ def synth_edge(lines, prof, tmp_dir):
                 mp3 = os.path.join(tmp_dir, f"line_{idx:03d}.mp3")
                 wav = os.path.join(tmp_dir, f"line_{idx:03d}.wav")
                 await _edge_synth_one(ln["text"], edge_voice, rate, mp3)
+                await asyncio.sleep(0.22)
                 subprocess.run(
                     ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mp3,
                      "-ar", "48000", "-ac", "1", "-c:a", "pcm_s16le", wav],

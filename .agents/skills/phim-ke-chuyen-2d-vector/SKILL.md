@@ -14,30 +14,25 @@ description: >-
   strictly MP4-only export into output/<Ten-Phim>/, and automatic temp cleanup.
 ---
 
-# Phim Kể Chuyện Hoạt Hình 2D Vector v3.0 (`phim-ke-chuyen-2d-vector`)
+# Phim Kể Chuyện Hoạt Hình Stylized 3D / 2.5D PBR (`phim-ke-chuyen-2d-vector` v4.0 — Three.js Engine)
 
-Skill sản xuất trọn gói video kể chuyện hoạt hình **2D Textured-Vector + 2.5D Parallax điện ảnh** cho mọi thể loại (Sử Việt & Cổ tích, Thần thoại/Game Lore, Truyền thuyết đô thị, Ma cương thi/Ma Á Đông, Vụ án True Crime, Lịch sử/Tiểu sử) — hỗ trợ đồng thời **`16:9` (YouTube `1920×1080`)** và **`9:16` (TikTok/Shorts `1080×1920`)**, chạy **4 luồng Edge GPU (~60 fps)** và xuất **CHỈ DUY NHẤT 1 file `.mp4`** vào `output\<Ten-Phim>\`.
+Skill sản xuất trọn gói video kể chuyện hoạt hình **Three.js WebGL PBR điện ảnh (v4.0)** (và vẫn giữ tương thích ngược 2D SVG khi cần `"engine": "svg"`) cho mọi thể loại (Sử Việt & Cổ tích, Thần thoại/Game Lore, Truyền thuyết đô thị, Ma cương thi/Ma Á Đông, Vụ án True Crime, Lịch sử/Tiểu sử) — hỗ trợ đồng thời **`16:9` (`1920×1080`)** và **`9:16` (`1080×1920`)**, chạy **4 luồng Edge GPU** và xuất **CHỈ DUY NHẤT 1 file `.mp4`** vào `output\<Ten-Phim>\`.
 
 ---
 
-## 1. Kiến Trúc Nâng Cấp v3.0 (Vượt Trội So Với 2D Phẳng Thông Thường)
+## 1. Kiến Trúc Nâng Cấp v4.0 (Three.js PBR Thật — Xóa Bỏ Hình Khối Vector Sơ Khai)
 
-1. **Nhân vật 2D Cel-Shading + Khớp IK 2 Đoạn ([char-rig-2d.js](./resources/char-rig-2d.js))**:
-   - Thân hình giải phẫu nét cong Bezier + đổ bóng 2 sắc độ (*cel-shading*) & viền Rim Light ấm/lạnh (xóa bỏ hoàn toàn kiểu ghép `<rect>` cứng đơ).
-   - **2-Bone Soft IK** cho cả tay (`vai → khuỷu → bàn tay cầm đạo cụ`) và chân (`hông → gối → bàn chân`), hỗ trợ 9 dáng động (`idle`, `talk`, `point`, `attack` đủ 3 pha tụ lực–chém–dư lực, `defend`, `walk`, `shock_recoil`, `kneel`, `jiangshi_hop`).
-   - **Secondary Motion sống động**: áo choàng, chỏm tóc, tua đỏ cây giáo, lá bùa trán tự bay theo gió; nhịp thở phập phồng; chớp mắt tự nhiên; 7 biểu cảm khuôn mặt (`calm`, `anger`, `shock`, `smirk`, `sad`, `fear`, `determined`) + **khẩu hình 6 dáng mượt đã lọc ngưỡng chống rung miệng**.
-   - **9 tạo hình chuẩn thể loại** (`vn_peasant`, `vn_woman`, `vn_warrior`, `vn_child`, `myth_hero`, `taoist_priest`, `jiangshi`, `detective`, `civilian`) + **8 đạo cụ cầm tay** (`sword`, `peach_sword`, `spear_vn`, `torch`, `talisman`, `flashlight`, `folder`, `taoist_bell`).
-2. **Bối Cảnh 4 Tầng Parallax Thật & Hạt Phim Điện Ảnh ([art-packs-2d.js](./resources/art-packs-2d.js) + [story2d_v3.html](./resources/story2d_v3.html))**:
-   - Tách độc lập **5 lớp chiều sâu** (`sky 0.22x` → `far 0.50x` → `mid 0.82x` → `world 1.0x` → `fg 1.36x`) để mọi cú pan/zoom/ngước/cúi đều tạo chiều sâu 2.5D nổi khối thật sự.
-   - **7 bối cảnh có sẵn giàu chi tiết & đám đông sống động**: `vn_village` (7 nhà tranh khói bếp + đình làng + sông lấp lánh + lũy tre + 8 nông dân hoạt động), `vn_battlefield` (cờ xí bay + lửa lò rèn), `asian_horror` (trăng tròn + miếu cổ + đèn lồng đỏ đung đưa), `true_crime_board` (bảng ghim ảnh chỉ đỏ + đèn điều tra), `myth_temple`, **`well_lookup`** (nhìn từ đáy giếng lên bầu trời), **`cliff_lookdown`** (cúi nhìn xuống vực sâu).
-   - **Chất liệu Textured-Vector (Organic Film Grain `4.8%`)** + Rack Focus DOF + tiết chế ánh sáng (**KHÔNG spam flash/shimmer**).
-   - **Hỗ trợ Native `16:9` & `9:16`** tự co khung hình chuẩn safe-zone TikTok/Shorts.
-3. **Đồng Bộ Voice 1-1 & Luật Chống Đứng Hình > 4.5s ([render_2d.py](./scripts/render_2d.py))**:
-   - Mọi shot, hành động (`keyframes[].cue_keyword`), đạo cụ (`props[].cue_keyword`) và SFX đều khóa trực tiếp theo `voice_timeline.json` (`phrase_time`).
-   - **Director Anti-Static Validator**: Nếu bất kỳ cảnh nào kéo dài `> 4.5 giây` mà giữ nguyên góc máy, engine tự động nâng cấp thành cú đẩy/chuyển góc mượt (`wide → medium → closeup`) — tuyệt đối không để cảnh chết đứng im.
-4. **Kho SFX 23+ Foley Chống Chói + Nhạc Nền Đa Chương ([build_sfx_track.py](./scripts/build_sfx_track.py))**:
-   - Thứ tự ưu tiên: Foley thật trong `assets/sfx/` → API **`editornghiepdu-sfx`** (khi đã bật token) → 23 âm tổng hợp ấm mượt qua bộ lọc **Anti-Harshness** (`lowpass 4.8kHz`, cắt dải chói `1.3–2.5kHz`).
-   - **Nhạc nền tự chuyển tâm trạng theo chương** (`folktale_warm`, `mystery`, `epic_battle`, `horror_drone`, `true_crime_pulse`, `emotional_outro`) hoặc dùng file `bgm_file` riêng, trộn sidechain ducking dịu (`ratio 1.8`) và master 2-pass chuẩn **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`**.
+1. **Vật Liệu PBR Thật & Ánh Sáng Gaussian Lan Mịn ([pbr-materials-3d.js](./resources/pbr-materials-3d.js))**:
+   - Phản chiếu kim loại thực qua **PMREM Environment Map** + Bump/Roughness Map thủ tục cho mọi vật liệu: **Đồng Đông Sơn (`bronze`, `bronzeStatue`, `dongSonDrum` chạm nổi 14 tia & chim Lạc), Vàng cổ (`gold`), Sắt rèn (`iron`), Bạch kim/Nhôm (`platinum`), Ngọc lục bảo/Pha lê/Kim cương (`jade`, `aquaCrystal`, `diamond`), Đá núi địa tầng (`stone`), Gỗ sơn son (`lacquerWood`) và Thảm cung đình nhung đỏ dệt hoa văn Đông Sơn (`royalCarpet`)**.
+   - **Ánh sáng Glow Gaussian (`exp(-r²·4.8)`)** lan mềm tự nhiên không viền tròn cứng; **Mây & sương mù thể tích đa tần fBM** không hình tròn; **Mặt nước & Sông uốn lượn GLSL** có sóng chảy ngẫu nhiên, bọt sóng và phản quang!
+2. **Nhân Vật Điêu Khắc 3D Liền Khối & Gương Mặt Riêng Biệt ([sculpted-cast-3d.js](./resources/sculpted-cast-3d.js))**:
+   - Thân hình `LatheGeometry` liền khối cổ–vai–lưng, khớp vai/khuỷu tay/đầu gối liên kết mượt không hở hay cục thô; **đầu điêu khắc 1 khối liền mạch biến dạng từng đỉnh theo đặc trưng gương mặt riêng từng nhân vật** (quai hàm vuông nam tính, gò má sắc lạnh V-line, mặt trái xoan thanh tú, râu tóc quý phái...), kết hợp áo choàng mô phỏng gió 3D & khẩu hình mượt.
+   - Hỗ trợ điêu khắc sinh vật & bảo vật 3D trực tiếp trong cảnh (`white_serpent`, `sacred_gifts` Voi 9 ngà / Gà 9 cựa / Ngựa 9 hồng mao, `iron_net` Lưới sắt sông Từ Liêm, `bronze_statue` Tượng đồng cổ trên núi).
+3. **Thế Giới 3D Địa Hình Núi, Sông Uốn Lượn, Lá Rơi, Sấm Sét Phân Nhánh & Tiền Cảnh ([worlds-3d.js](./resources/worlds-3d.js) + [story3d_v4.html](./resources/story3d_v4.html))**:
+   - Núi địa hình đa tầng fBM phủ cây rừng & tượng đồng cổ, sông chảy uốn lượn ngẫu nhiên, lá rừng rơi bay trong gió, đá rêu & lư hương tiền cảnh, **tia sét 3D phân nhánh fractal** chiếu sáng mặt sóng, hỗ trợ góc máy ngước trời (`lookup`), cúi vực (`lookdown`), Dutch tilt và cắt cảnh liên tục theo đúng từng ý lời kể (KHÔNG đứng 1 chỗ nói dài!).
+4. **Kho SFX 31+ Foley & Âm Thanh Thiên Nhiên + Nhạc Nền Đa Chương ([build_sfx_track.py](./scripts/build_sfx_track.py))**:
+   - Thứ tự ưu tiên: Foley thật trong `assets/sfx/` → API **`editornghiepdu-sfx`** (khi đã bật token) → **31 hiệu ứng tổng hợp chống chói** bao gồm đầy đủ âm thanh rừng & biển: **`wolf_howl` (sói hú), `owl_hoot` (chim cú), `crow_caw` (quạ kêu), `wind_whistle` (gió rít), `forest_ambience` (gió rừng lá rơi), `ocean_waves` (sóng biển rì rào & đập bờ đá), `river_flow` (sông suối chảy), `lightning_crack` (sét nổ rền vang)** cùng toàn bộ SFX chiến đấu & cung đình.
+   - **Nhạc nền tự chuyển 6 tâm trạng theo chương** (`folktale_warm`, `mystery`, `epic_battle`, `horror_drone`, `true_crime_pulse`, `emotional_outro`), trộn sidechain ducking dịu (`ratio 1.8`) và master 2-pass chuẩn **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`**.
 
 ---
 
