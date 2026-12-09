@@ -18,7 +18,7 @@
   /* Signature @VuiVe Bold Outlined Vietnamese Title Header (like "Hoàng đế Francis II" in step_14!) */
   #vv-title {
     position: absolute; top: 5.5%; left: 5%; right: 5%; z-index: 15;
-    text-align: center; pointer-events: none;
+    text-align: center; pointer-events: none; text-wrap: balance;
     font-family: 'Mali', 'Be Vietnam Pro', cursive, sans-serif;
     font-size: 66px; font-weight: 700; line-height: 1.15;
     color: #ef4b38;
@@ -27,7 +27,7 @@
     filter: drop-shadow(0 0 5px rgba(255,255,255,0.68)) drop-shadow(0 4px 0 rgba(255,255,255,0.92));
     opacity: 0;
   }
-  /* Signature @VuiVe Handwritten `*editor: ...` Comedic Corner Note (step_18!) */
+  /* Signature @VuiVe Handwritten `*hây hô: ...` Comedic Corner Note */
   #vv-editor-note {
     position: absolute; top: 4.5%; left: 4.5%; z-index: 16;
     max-width: 72%; pointer-events: none;
@@ -35,6 +35,27 @@
     font-size: 34px; font-weight: 600; color: #16161a;
     text-shadow: 0 2px 0 rgba(255,255,255,0.85);
     opacity: 0;
+  }
+  /* Crisp Synchronized Subtitle Bar (TikTok 9:16 Safe-Zone: above bottom 20.5% UI & left of right buttons!) */
+  #vv-sub {
+    position: absolute; left: 5.5%; right: 17%; bottom: 20.5%; z-index: 18;
+    text-align: center; pointer-events: none; text-wrap: balance;
+    font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
+    font-size: 31px; font-weight: 800; line-height: 1.30;
+    color: #ffffff;
+    -webkit-text-stroke: 7px #121114;
+    paint-order: stroke fill;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.65));
+    opacity: 0;
+  }
+  body.portrait #vv-title {
+    top: 9.2%; left: 5%; right: 5%;
+    font-size: 54px; line-height: 1.16;
+    -webkit-text-stroke: 10px #1c0c09;
+  }
+  body.portrait #vv-editor-note {
+    top: 9.2%; left: 5.5%; max-width: 78%;
+    font-size: 30px;
   }
   #cinema-curtain {
     position: absolute; inset: 0; pointer-events: none; z-index: 25;
@@ -125,6 +146,7 @@
   </svg>
   <div id="vv-title"></div>
   <div id="vv-editor-note"></div>
+  <div id="vv-sub"></div>
   <div id="cinema-curtain"></div>
 </div>
 
@@ -145,11 +167,14 @@ const L_PROPS = document.getElementById('layer-props');
 const L_HUD = document.getElementById('layer-hud');
 const titleEl = document.getElementById('vv-title');
 const noteEl = document.getElementById('vv-editor-note');
+const subEl = document.getElementById('vv-sub');
 
 let SHOTS = [];
 let VOICE_RMS = [];
 let VOICE_LINES = [];
 let FPS = 30;
+let IS_PORTRAIT = false;
+let SHOW_SUBS = false;
 let activeShotIdx = -1;
 let curWorld = null;
 let curChars = {};
@@ -194,6 +219,7 @@ function buildShot(shot) {
 
   curWorld = mountVuiVeWorld(shot.env || 'white_stage', L_BG, L_FG, {
     hudLayer: L_HUD,
+    isPortrait: IS_PORTRAIT,
     banquet: Boolean(shot.banquet),
     ironNet: Boolean(shot.iron_net),
     bgPhoto: shot.resolved_bg_photo || shot.bg_photo_url || '',
@@ -215,7 +241,11 @@ function buildShot(shot) {
   titleEl.textContent = shot.title || '';
   titleEl.style.color = shot.title_color || '#e64532';
   noteEl.textContent = shot.editor_note || '';
-  noteEl.style.top = (shot.title && shot.editor_note) ? '15.2%' : '4.5%';
+  if (IS_PORTRAIT) {
+    noteEl.style.top = (shot.title && shot.editor_note) ? '19.5%' : '9.2%';
+  } else {
+    noteEl.style.top = (shot.title && shot.editor_note) ? '15.2%' : '4.5%';
+  }
 }
 
 window.__story2d = {
@@ -225,10 +255,15 @@ window.__story2d = {
     VOICE_RMS = payload.voice_rms || [];
     VOICE_LINES = payload.voice_lines || [];
     FPS = payload.fps || 30;
+    IS_PORTRAIT = payload.aspect === '9:16';
+    SHOW_SUBS = payload.subtitles !== undefined ? Boolean(payload.subtitles) : IS_PORTRAIT;
     await document.fonts.ready;
-    if (payload.aspect === '9:16') {
-      svg.setAttribute('viewBox', '620 40 680 1208');
+    if (IS_PORTRAIT) {
+      document.body.classList.add('portrait');
+      // Full-width 1080x1920 vertical canvas centered at x=960 (x: 420..1500, y: -420..1500) -> ZERO cropping!
+      svg.setAttribute('viewBox', '420 -420 1080 1920');
     } else {
+      document.body.classList.remove('portrait');
       svg.setAttribute('viewBox', '0 0 1920 1080');
     }
     // Preload & decode every real-world photo into GPU/browser memory before Frame 0!
@@ -370,12 +405,15 @@ window.__story2d = {
           }
         }
         if (spPos) {
-          const bx = Math.max(300, Math.min(1620, spPos.x + (spPos.x < 960 ? 110 : -110)));
-          const by = Math.max(220, spPos.y - 430 * spPos.scale);
+          const minX = IS_PORTRAIT ? 670 : 300;
+          const maxX = IS_PORTRAIT ? 1250 : 1620;
+          const bWidth = IS_PORTRAIT ? 410 : 470;
+          const bx = Math.max(minX, Math.min(maxX, spPos.x + (spPos.x < 960 ? 95 : -95)));
+          const by = Math.max(IS_PORTRAIT ? -40 : 220, spPos.y - 430 * spPos.scale);
           activeBubbleInst = mountVuiVeProp(L_BUBBLES, {
             type: 'speech_bubble',
             text: activeLine.bubble,
-            x: bx, y: by, width: 470,
+            x: bx, y: by, width: bWidth,
             tail_dir: spPos.x < bx ? -1 : 1,
           });
         }
@@ -390,9 +428,21 @@ window.__story2d = {
       p.inst.update(t, p.cfg.t_show ?? shot.t0, p.cfg.t_hide ?? shot.t1);
     }
 
-    // Bold Vietnamese title banner & handwritten `*editor:` note pop-in
+    // Bold Vietnamese title banner & handwritten `*hây hô:` note pop-in + TikTok Safe-Zone Subtitles
     titleEl.style.opacity = shot.title ? clamp01(localT / 0.22).toFixed(3) : '0';
     noteEl.style.opacity = shot.editor_note ? clamp01((localT - 0.15) / 0.22).toFixed(3) : '0';
+    if (SHOW_SUBS && activeLine && activeLine.text && activeLine.text !== '...') {
+      // Hide bottom subtitle only if character already shows an explicit dialogue bubble to avoid duplicate text
+      const hideForBubble = Boolean(wantBubble && activeLine.bubble && activeLine.bubble.length >= activeLine.text.length * 0.6);
+      if (hideForBubble) {
+        subEl.style.opacity = '0';
+      } else {
+        subEl.textContent = activeLine.subtitle || activeLine.text;
+        subEl.style.opacity = '1';
+      }
+    } else {
+      subEl.style.opacity = '0';
+    }
 
     const cur = document.getElementById('cinema-curtain');
     let fade = 0;

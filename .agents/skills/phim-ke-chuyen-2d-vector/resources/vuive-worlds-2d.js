@@ -98,13 +98,14 @@ export function wrapCenteredSvgText(parent, rawText, cx, baseY, maxW, startSize 
   return { node: tx, lines: lines.length, fontSize: fs, maxLineW: widest, totalH: lines.length * fs * 1.26 };
 }
 
-/** Paint a subtle starry night sky texture (inspired by @VuiVe step_24!) */
+/** Paint a natural randomly-scattered starry night sky across both 16:9 and tall 9:16 skies! */
 function drawStars(parent, count = 85, maxY = 420) {
+  const h = (n) => { const s = Math.sin(n) * 43758.5453123; return s - Math.floor(s); };
   for (let i = 0; i < count; i++) {
-    const x = ((i * 4993 + 73) % 1920);
-    const y = 18 + ((i * 2311 + 41) % maxY);
-    const r = (i % 5 === 0) ? 2.6 : 1.3;
-    mk('circle', { cx: x, cy: y, r, fill: '#f8fafc', opacity: (0.28 + (i % 5) * 0.14).toFixed(2) }, parent);
+    const x = -120 + h(i * 127.1 + 31.7) * 2160;
+    const y = -420 + h(i * 269.5 + 183.3) * (maxY + 420);
+    const r = (i % 5 === 0) ? 2.7 : 1.4;
+    mk('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r, fill: '#f8fafc', opacity: (0.28 + (i % 5) * 0.14).toFixed(2) }, parent);
   }
 }
 
@@ -213,74 +214,119 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
   const animated = { clouds: [], waves: [], leaves: [], flames: [], lightning: null, photoBg: null };
 
   if (envName === 'photo_backdrop' || envName === 'photo_cutaway') {
-    // 100% Authentic @VuiVe Real-World Photo Backdrop (like Hofburg Palace in step_16!) or Documentary Cutaway!
+    // 100% Authentic @VuiVe Real-World Photo Backdrop or Documentary Cutaway (Native 16:9 + 9:16 TikTok!)
+    const isPort = Boolean(opts.isPortrait);
     const mode = opts.photoMode || (envName === 'photo_cutaway' ? 'color_clean' : 'mono_blur');
     const photoUrl = opts.bgPhoto || '';
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: mode === 'mono_blur' ? '#cbd5e1' : '#0f172a' }, bgLayer);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: mode === 'mono_blur' ? '#cbd5e1' : '#0f172a' }, bgLayer);
 
-    const imgWrap = mk('g', { transform: 'translate(960, 540)' }, bgLayer);
-    const filterMap = {
-      mono_blur: 'url(#vv-photo-mono-blur)',
-      color_blur: 'url(#vv-photo-color-blur)',
-      color_clean: '',
-    };
-    const imgAttrs = {
-      x: -1060, y: -600, width: 2120, height: 1200,
-      preserveAspectRatio: 'xMidYMid slice',
-      href: photoUrl,
-    };
-    if (filterMap[mode]) imgAttrs.filter = filterMap[mode];
-    const imgEl = mk('image', imgAttrs, imgWrap);
-    imgEl.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
-    animated.photoBg = { node: imgWrap, t0: opts.t0 || 0, dur: opts.dur || 6.0, kb: opts.kenBurns !== false };
+    if (isPort && envName === 'photo_cutaway') {
+      // Portrait TikTok Documentary Cutaway: Atmospheric blurred full-bleed backdrop + razor-sharp framed photo card in center!
+      const blurBg = mk('image', {
+        x: 340, y: -500, width: 1240, height: 2120,
+        preserveAspectRatio: 'xMidYMid slice',
+        href: photoUrl, filter: 'url(#vv-photo-color-blur)', opacity: 0.72,
+      }, bgLayer);
+      blurBg.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
+      mk('rect', { x: 340, y: -500, width: 1240, height: 2120, fill: '#0f172a', opacity: 0.42 }, bgLayer);
 
-    if (mode === 'mono_blur') {
-      // Soft light atmospheric wash matching @VuiVe step_16 so bold black-inked colorful chibi cast POPS!
-      mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#f8fafc', opacity: 0.16 }, bgLayer);
-    } else if (mode === 'color_blur') {
-      mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#0f172a', opacity: 0.18 }, bgLayer);
+      const cw = 920, ch = 530, cx = 960, cy = 310;
+      const cardG = mk('g', { transform: `translate(${cx}, ${cy})` }, bgLayer);
+      mk('rect', { x: -cw / 2 + 12, y: -ch / 2 + 14, width: cw + 24, height: ch + 24, rx: 22, fill: '#000000', opacity: 0.35, transform: 'translate(-12,-12)' }, cardG);
+      mk('rect', { x: -cw / 2 - 14, y: -ch / 2 - 14, width: cw + 28, height: ch + 28, rx: 22, fill: '#ffffff', stroke: INK, 'stroke-width': 7.5 }, cardG);
+      const cId = `vv-pcut-${++_photoClipSeq}`;
+      const cp = mk('clipPath', { id: cId }, cardG);
+      mk('rect', { x: -cw / 2, y: -ch / 2, width: cw, height: ch, rx: 12 }, cp);
+      const clipG = mk('g', { 'clip-path': `url(#${cId})` }, cardG);
+      const imgWrap = mk('g', {}, clipG);
+      const imgEl = mk('image', { x: -cw / 2, y: -ch / 2, width: cw, height: ch, preserveAspectRatio: 'xMidYMid slice', href: photoUrl }, imgWrap);
+      imgEl.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
+      mk('rect', { x: -cw / 2, y: -ch / 2, width: cw, height: ch, rx: 12, fill: 'none', stroke: INK, 'stroke-width': 4 }, cardG);
+      animated.photoBg = { node: imgWrap, t0: opts.t0 || 0, dur: opts.dur || 6.0, kb: opts.kenBurns !== false, localCard: true };
+
+      if (opts.calloutCircle) {
+        const cc = opts.calloutCircle;
+        const rx = ((cc.x ?? 960) - 960) * (cw / 1920);
+        const ry = ((cc.y ?? 540) - 540) * (ch / 1080);
+        mk('ellipse', {
+          cx: cx + rx, cy: cy + ry, rx: (cc.rx ?? cc.r ?? 130) * 0.62, ry: (cc.ry ?? cc.r ?? 110) * 0.62,
+          fill: 'none', stroke: '#ef4444', 'stroke-width': 9, 'stroke-linecap': 'round',
+          transform: `rotate(-8, ${cx + rx}, ${cy + ry})`,
+        }, fgLayer);
+      }
     } else {
-      // Subtle top/bottom vignette so Vietnamese red title & documentary photo caption always stay readable
-      mk('rect', { x: -200, y: -120, width: 2320, height: 320, fill: 'url(#vv-photo-top-shade)' }, bgLayer);
-      mk('rect', { x: -200, y: 860, width: 2320, height: 340, fill: 'url(#vv-photo-bot-shade)' }, bgLayer);
-    }
+      const imgWrap = mk('g', { transform: 'translate(960, 540)' }, bgLayer);
+      const filterMap = {
+        mono_blur: 'url(#vv-photo-mono-blur)',
+        color_blur: 'url(#vv-photo-color-blur)',
+        color_clean: '',
+      };
+      const imgAttrs = isPort
+        ? { x: -640, y: -1120, width: 1280, height: 2240, preserveAspectRatio: 'xMidYMid slice', href: photoUrl }
+        : { x: -1060, y: -600, width: 2120, height: 1200, preserveAspectRatio: 'xMidYMid slice', href: photoUrl };
+      if (filterMap[mode]) imgAttrs.filter = filterMap[mode];
+      const imgEl = mk('image', imgAttrs, imgWrap);
+      imgEl.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
+      animated.photoBg = { node: imgWrap, t0: opts.t0 || 0, dur: opts.dur || 6.0, kb: opts.kenBurns !== false };
 
-    // Optional hand-drawn red comic callout circle on documentary photo cutaway!
-    if (opts.calloutCircle) {
-      const cc = opts.calloutCircle;
-      mk('ellipse', {
-        cx: cc.x ?? 960, cy: cc.y ?? 540, rx: cc.rx ?? cc.r ?? 130, ry: cc.ry ?? cc.r ?? 110,
-        fill: 'none', stroke: '#ef4444', 'stroke-width': 10, 'stroke-linecap': 'round',
-        'stroke-dasharray': '12 0', transform: `rotate(-8, ${cc.x ?? 960}, ${cc.y ?? 540})`,
-      }, fgLayer);
+      if (mode === 'mono_blur') {
+        mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: '#f8fafc', opacity: 0.16 }, bgLayer);
+      } else if (mode === 'color_blur') {
+        mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: '#0f172a', opacity: 0.18 }, bgLayer);
+      } else {
+        mk('rect', { x: -200, y: -120, width: 2320, height: 320, fill: 'url(#vv-photo-top-shade)' }, bgLayer);
+        mk('rect', { x: -200, y: 860, width: 2320, height: 340, fill: 'url(#vv-photo-bot-shade)' }, bgLayer);
+      }
+
+      if (opts.calloutCircle) {
+        const cc = opts.calloutCircle;
+        mk('ellipse', {
+          cx: cc.x ?? 960, cy: cc.y ?? 540, rx: cc.rx ?? cc.r ?? 130, ry: cc.ry ?? cc.r ?? 110,
+          fill: 'none', stroke: '#ef4444', 'stroke-width': 10, 'stroke-linecap': 'round',
+          'stroke-dasharray': '12 0', transform: `rotate(-8, ${cc.x ?? 960}, ${cc.y ?? 540})`,
+        }, fgLayer);
+      }
     }
 
     // Optional clean documentary source caption pill on camera-independent HUD layer (ZERO overflow & ZERO zoom-clip EVER!)
     if (opts.photoCaption) {
       const capText = String(opts.photoCaption);
       const targetHud = opts.hudLayer || fgLayer;
-      const cg = mk('g', { transform: 'translate(80, 962)' }, targetHud);
-      const pillRect = mk('rect', { x: 0, y: 0, width: 600, height: 64, rx: 16, fill: 'rgba(18,17,20,0.88)', stroke: '#ffffff', 'stroke-width': 3.5 }, cg);
-      const tx = mk('text', {
-        x: 30, y: 42, fill: '#f8fafc', 'font-size': 27, 'font-weight': 700,
-        'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
-      }, cg);
-      tx.textContent = capText;
-      const maxPillW = 1760;
-      const maxTextW = maxPillW - 60;
-      const finalFs = fitSingleLine(tx, maxTextW, 27, 17);
-      tx.setAttribute('y', String(Math.round(32 + finalFs * 0.36)));
-      let tw = capText.length * 16;
-      try { tw = tx.getComputedTextLength(); } catch (_) {}
-      const pillW = Math.min(maxPillW, Math.max(280, Math.ceil(tw + 60)));
-      pillRect.setAttribute('width', String(pillW));
-      const hudX = Math.max(64, Math.round((1920 - pillW) / 2));
-      cg.setAttribute('transform', `translate(${hudX}, 962)`);
+      if (isPort) {
+        // Portrait TikTok HUD Pill: centered, auto-wrapped to 1-2 lines inside max 880px!
+        // Placed right below photo_cutaway card (y=695) or cleanly below character feet on photo_backdrop (y=855), ALWAYS above #vv-sub!
+        const hudY = envName === 'photo_cutaway' ? 638 : 858;
+        const cg = mk('g', { transform: `translate(960, ${hudY})` }, targetHud);
+        const tmpG = mk('g', {}, cg);
+        const res = wrapCenteredSvgText(tmpG, capText, 0, 8, 820, 26, 2, { fill: '#f8fafc', 'font-weight': 700, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI' });
+        const pw = Math.min(890, Math.max(340, Math.ceil(res.maxLineW + 64)));
+        const ph = Math.max(62, Math.ceil(res.totalH + 28));
+        const pillRect = mk('rect', { x: -pw / 2, y: -ph / 2, width: pw, height: ph, rx: 18, fill: 'rgba(18,17,20,0.90)', stroke: '#ffffff', 'stroke-width': 3.5 }, cg);
+        cg.insertBefore(pillRect, tmpG);
+      } else {
+        const cg = mk('g', { transform: 'translate(80, 962)' }, targetHud);
+        const pillRect = mk('rect', { x: 0, y: 0, width: 600, height: 64, rx: 16, fill: 'rgba(18,17,20,0.88)', stroke: '#ffffff', 'stroke-width': 3.5 }, cg);
+        const tx = mk('text', {
+          x: 30, y: 42, fill: '#f8fafc', 'font-size': 27, 'font-weight': 700,
+          'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+        }, cg);
+        tx.textContent = capText;
+        const maxPillW = 1760;
+        const maxTextW = maxPillW - 60;
+        const finalFs = fitSingleLine(tx, maxTextW, 27, 17);
+        tx.setAttribute('y', String(Math.round(32 + finalFs * 0.36)));
+        let tw = capText.length * 16;
+        try { tw = tx.getComputedTextLength(); } catch (_) {}
+        const pillW = Math.min(maxPillW, Math.max(280, Math.ceil(tw + 60)));
+        pillRect.setAttribute('width', String(pillW));
+        const hudX = Math.max(64, Math.round((1920 - pillW) / 2));
+        cg.setAttribute('transform', `translate(${hudX}, 962)`);
+      }
     }
 
   } else if (envName === 'white_desk') {
     // 100% Original Creator Commentary Desk: Warm Light Oak Desk + Sky-Silver Laptop with Orange Star Sticker + Coffee Cup!
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#ffffff' }, bgLayer);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: '#ffffff' }, bgLayer);
     mk('rect', { x: 410, y: 845, width: 1110, height: 118, rx: 38, fill: '#c69972', stroke: INK, 'stroke-width': 7.5 }, fgLayer);
     mk('line', { x1: 450, y1: 874, x2: 1480, y2: 874, stroke: '#e2be9c', 'stroke-width': 6, 'stroke-linecap': 'round', opacity: 0.7 }, fgLayer);
     // Sleek Sky-Silver Laptop (copyright-safe — NOT pink!) + vibrant orange lightning/star sticker!
@@ -300,7 +346,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
 
   } else if (envName === 'white_stage') {
     // Clean white storybook cutaway (like Francis II banquet table in step_14!)
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#ffffff' }, bgLayer);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: '#ffffff' }, bgLayer);
     if (opts.banquet) {
       mk('rect', { x: 320, y: 745, width: 1280, height: 265, fill: '#92623a', stroke: INK, 'stroke-width': 6.5 }, fgLayer);
       mk('path', {
@@ -321,17 +367,17 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
   } else if (envName === 'vn_palace_ink' || envName === 'mono_palace') {
     const isMono = envName === 'mono_palace';
     const g = mk('g', isMono ? { filter: 'url(#vv-mono-blur)' } : {}, bgLayer);
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-palace)' }, g);
-    // Wooden carved beam eaves at top
-    mk('path', { d: 'M -80,0 L 2000,0 L 2000,175 Q 960,245 -80,175 Z', fill: '#7f1d1d', stroke: INK, 'stroke-width': 7 }, g);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: 'url(#vv-grad-palace)' }, g);
+    // Wooden carved beam eaves at top (extends seamlessly above y=0 for tall 9:16!)
+    mk('path', { d: 'M -80,-650 L 2000,-650 L 2000,175 Q 960,245 -80,175 Z', fill: '#7f1d1d', stroke: INK, 'stroke-width': 7 }, g);
     mk('path', { d: 'M -40,152 Q 960,220 1960,152', fill: 'none', stroke: '#facc15', 'stroke-width': 8 }, g);
-    // Perspective wooden palace floor + Ornate Crimson-Gold Đông Sơn Carpet!
-    mk('rect', { x: -200, y: 775, width: 2320, height: 420, fill: '#8a5a3a', stroke: INK, 'stroke-width': 6 }, g);
+    // Perspective wooden palace floor + Ornate Crimson-Gold Đông Sơn Carpet (extends down to y=1750 for 9:16!)
+    mk('rect', { x: -200, y: 775, width: 2320, height: 980, fill: '#8a5a3a', stroke: INK, 'stroke-width': 6 }, g);
     for (let x = -100; x <= 2020; x += 180) {
-      mk('line', { x1: x, y1: 775, x2: 960 + (x - 960) * 1.45, y2: 1180, stroke: INK, 'stroke-width': 3.5, opacity: 0.45 }, g);
+      mk('line', { x1: x, y1: 775, x2: 960 + (x - 960) * 1.95, y2: 1750, stroke: INK, 'stroke-width': 3.5, opacity: 0.45 }, g);
     }
-    mk('polygon', { points: '650,775 1270,775 1510,1160 410,1160', fill: '#991b1b', stroke: INK, 'stroke-width': 6 }, g);
-    mk('polygon', { points: '690,775 1230,775 1440,1160 480,1160', fill: 'none', stroke: '#facc15', 'stroke-width': 7, 'stroke-dasharray': '22 14' }, g);
+    mk('polygon', { points: '650,775 1270,775 1780,1750 140,1750', fill: '#991b1b', stroke: INK, 'stroke-width': 6 }, g);
+    mk('polygon', { points: '690,775 1230,775 1700,1750 220,1750', fill: 'none', stroke: '#facc15', 'stroke-width': 7, 'stroke-dasharray': '22 14' }, g);
     // Giant Hand-Inked Ngọc Lũ Đông Sơn Bronze Drum gleaming in center!
     const dr = mk('g', { transform: 'translate(960, 480)' }, g);
     mk('circle', { cx: 0, cy: 0, r: 220, fill: '#92400e', stroke: INK, 'stroke-width': 7 }, dr);
@@ -360,7 +406,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
     }
 
   } else if (envName === 'forest_river_ink') {
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-day)' }, bgLayer);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: 'url(#vv-grad-day)' }, bgLayer);
     mk('circle', { cx: 1560, cy: 190, r: 120, fill: 'url(#vv-glow-warm)' }, bgLayer);
     mk('circle', { cx: 1560, cy: 190, r: 58, fill: '#fef08a', stroke: INK, 'stroke-width': 4.5, opacity: 0.92 }, bgLayer);
     // Layered hand-inked mountain backdrop
@@ -373,7 +419,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       animated.waves.push({ node: w, phase: i * 0.9 });
     }
     // Foreground meadow & inked forest trunks + flowering bushes + mossy stones!
-    mk('path', { d: 'M -120,895 Q 520,865 960,905 Q 1460,945 2060,890 L 2060,1220 L -120,1220 Z', fill: '#84a955', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    mk('path', { d: 'M -120,895 Q 520,865 960,905 Q 1460,945 2060,890 L 2060,1750 L -120,1750 Z', fill: '#84a955', stroke: INK, 'stroke-width': 6 }, bgLayer);
     // Organic hand-inked branching forest trunks + ruffled layered canopies (matching @VuiVe step_24!)
     for (const [tx, tw, h] of [[140, 52, 740], [345, 38, 600], [1595, 42, 630], [1785, 56, 760]]) {
       const topY = 820 - h;
@@ -404,7 +450,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
     }
 
   } else if (envName === 'mountain_peak_ink') {
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-golden)' }, bgLayer);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: 'url(#vv-grad-golden)' }, bgLayer);
     mk('circle', { cx: 1450, cy: 230, r: 150, fill: 'url(#vv-glow-warm)' }, bgLayer);
     mk('circle', { cx: 1450, cy: 230, r: 68, fill: '#fef08a', stroke: INK, 'stroke-width': 4.5 }, bgLayer);
     mk('path', { d: 'M -120,760 L 240,340 L 620,620 L 980,250 L 1420,600 L 1800,340 L 2100,740 L 2100,1180 L -120,1180 Z', fill: '#3f7d58', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bgLayer);
@@ -415,14 +461,14 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       animated.clouds.push({ node: cg, x0: 180 + i * 420, y0: 180 + (i % 3) * 90, spd: 18 + (i % 3) * 8 });
     }
     // Summit rocky terrace with hand-inked stones
-    mk('path', { d: 'M -120,825 Q 480,780 960,810 Q 1460,840 2080,795 L 2080,1220 L -120,1220 Z', fill: '#64748b', stroke: INK, 'stroke-width': 6.5 }, bgLayer);
+    mk('path', { d: 'M -120,825 Q 480,780 960,810 Q 1460,840 2080,795 L 2080,1750 L -120,1750 Z', fill: '#64748b', stroke: INK, 'stroke-width': 6.5 }, bgLayer);
     mk('path', { d: 'M -120,825 Q 480,780 960,810 Q 1460,840 2080,795 L 2080,860 Q 1460,895 960,870 Q 480,842 -120,875 Z', fill: '#22c55e', stroke: INK, 'stroke-width': 5 }, bgLayer);
     drawInkedBush(fgLayer, 110, 990, 140, 75, '#14532d', false);
     drawInkedBush(fgLayer, 1810, 990, 140, 75, '#14532d', false);
 
   } else if (envName === 'storm_flood_ink') {
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-night)' }, bgLayer);
-    drawStars(bgLayer, 55, 360);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: 'url(#vv-grad-night)' }, bgLayer);
+    drawStars(bgLayer, 90, 420);
     // Jagged hand-inked branching lightning bolt!
     const bolt = mk('g', { opacity: 0 }, bgLayer);
     mk('path', { d: 'M 1450,-20 L 1360,210 L 1445,235 L 1280,540 M 1360,210 L 1230,335', fill: 'none', stroke: '#7dd3fc', 'stroke-width': 20, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: 0.55 }, bolt);
@@ -434,7 +480,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
     mk('path', { d: 'M -160,1200 Q 80,580 310,500 Q 520,420 760,640 Q 900,740 1020,860 L 1020,1200 Z', fill: '#2d6a4f', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bgLayer);
     drawInkedBush(bgLayer, 140, 790, 150, 74, '#14532d', false);
     drawInkedBush(bgLayer, 740, 810, 125, 62, '#14532d', false);
-    mk('path', { d: 'M -160,830 Q 320,800 840,835 L 980,1220 L -160,1220 Z', fill: '#475569', stroke: INK, 'stroke-width': 6.5 }, bgLayer);
+    mk('path', { d: 'M -160,830 Q 320,800 840,835 L 980,1750 L -160,1750 Z', fill: '#475569', stroke: INK, 'stroke-width': 6.5 }, bgLayer);
 
     // Optional Forged Iron Net (Lưới sắt sông Từ Liêm!) drawn in crisp comic ink!
     if (opts.ironNet) {
@@ -448,15 +494,15 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
     }
 
     // Right: Organic curling tsunami waves sweeping smoothly across (no hard chopped vertical box!)
-    const w1 = mk('path', { d: 'M 720,920 Q 860,640 1120,660 Q 1340,540 1620,640 Q 1860,540 2180,680 L 2180,1240 L 680,1240 Z', fill: '#0369a1', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, bgLayer);
-    const w2 = mk('path', { d: 'M 640,980 Q 880,760 1160,820 Q 1460,690 1760,800 Q 1980,730 2180,820 L 2180,1250 L 600,1250 Z', fill: '#0284c7', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
-    const w3 = mk('path', { d: 'M 520,1060 Q 860,890 1240,960 Q 1620,860 2180,950 L 2180,1280 L 480,1280 Z', fill: '#0c4a6e', stroke: '#bae6fd', 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
+    const w1 = mk('path', { d: 'M 720,920 Q 860,640 1120,660 Q 1340,540 1620,640 Q 1860,540 2180,680 L 2180,1750 L 680,1750 Z', fill: '#0369a1', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, bgLayer);
+    const w2 = mk('path', { d: 'M 560,980 Q 860,760 1160,820 Q 1460,690 1760,800 Q 1980,730 2180,820 L 2180,1750 L 520,1750 Z', fill: '#0284c7', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
+    const w3 = mk('path', { d: 'M 280,1080 Q 740,890 1240,960 Q 1620,860 2180,950 L 2180,1750 L 260,1750 Z', fill: '#0c4a6e', stroke: '#bae6fd', 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
     animated.waves.push({ node: w1, phase: 0 }, { node: w2, phase: 1.5 }, { node: w3, phase: 3.0 });
 
   } else if (envName === 'night_garden_ink') {
     // 100% Authentic @VuiVe step_24 starry night brick-wall rose garden!
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: 'url(#vv-grad-night)' }, bgLayer);
-    drawStars(bgLayer, 95, 340);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: 'url(#vv-grad-night)' }, bgLayer);
+    drawStars(bgLayer, 120, 420);
     // Hand-inked grey-blue brick wall across mid-ground
     mk('rect', { x: -40, y: 265, width: 2000, height: 325, fill: '#4e677a', stroke: INK, 'stroke-width': 6 }, bgLayer);
     for (let row = 0; row < 7; row++) {
@@ -467,7 +513,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
         mk('line', { x1: x, y1: y, x2: x, y2: y + 46, stroke: INK, 'stroke-width': 4 }, bgLayer);
       }
     }
-    mk('rect', { x: -40, y: 585, width: 2000, height: 600, fill: '#335263', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    mk('rect', { x: -40, y: 585, width: 2000, height: 1180, fill: '#335263', stroke: INK, 'stroke-width': 6 }, bgLayer);
     // Dark winter trees + flowering rose bushes + stepping stones!
     for (const tx of [180, 620, 1080]) {
       mk('path', { d: `M ${tx},640 L ${tx - 14},380 L ${tx - 78},200 M ${tx - 14},380 L ${tx + 46},170 M ${tx + 12},640 L ${tx + 18},360 L ${tx + 92},230`, fill: 'none', stroke: '#2c3d4f', 'stroke-width': 22, 'stroke-linecap': 'round' }, bgLayer);
@@ -480,14 +526,14 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
 
   } else {
     // wood_interior_ink — 100% Authentic @VuiVe step_30 Rapunzel tower wooden room!
-    mk('rect', { x: -200, y: -200, width: 2320, height: 1480, fill: '#cbb18b' }, bgLayer);
+    mk('rect', { x: -200, y: -650, width: 2320, height: 2450, fill: '#cbb18b' }, bgLayer);
     // Arched stone window showing blue sky
     mk('path', { d: 'M 630,365 Q 630,40 960,40 Q 1290,40 1290,365 Z', fill: '#a89272', stroke: INK, 'stroke-width': 6 }, bgLayer);
     mk('path', { d: 'M 710,340 Q 710,95 960,95 Q 1210,95 1210,340 Z', fill: '#6c92b8', stroke: INK, 'stroke-width': 6 }, bgLayer);
     mk('rect', { x: 585, y: 345, width: 750, height: 34, rx: 6, fill: '#7c5234', stroke: INK, 'stroke-width': 6 }, bgLayer);
     // Stone base molding + angled perspective wooden floorboards!
     mk('rect', { x: -40, y: 545, width: 2000, height: 170, fill: '#a6967a', stroke: INK, 'stroke-width': 6 }, bgLayer);
-    mk('rect', { x: -40, y: 710, width: 2000, height: 480, fill: '#94623d', stroke: INK, 'stroke-width': 6 }, bgLayer);
+    mk('rect', { x: -40, y: 710, width: 2000, height: 1050, fill: '#94623d', stroke: INK, 'stroke-width': 6 }, bgLayer);
     for (let x = -200; x <= 2120; x += 210) {
       mk('line', { x1: x, y1: 710, x2: 960 + (x - 960) * 1.48, y2: 1180, stroke: INK, 'stroke-width': 5 }, bgLayer);
     }
@@ -527,8 +573,12 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       if (animated.photoBg && animated.photoBg.kb) {
         const u = Math.max(0, Math.min(1, (t - animated.photoBg.t0) / Math.max(0.5, animated.photoBg.dur)));
         const sc = 1.0 + u * 0.065;
-        const panX = (u - 0.5) * -28;
-        animated.photoBg.node.setAttribute('transform', `translate(${(960 + panX).toFixed(1)}, 540) scale(${sc.toFixed(4)})`);
+        if (animated.photoBg.localCard) {
+          animated.photoBg.node.setAttribute('transform', `scale(${sc.toFixed(4)})`);
+        } else {
+          const panX = (u - 0.5) * -28;
+          animated.photoBg.node.setAttribute('transform', `translate(${(960 + panX).toFixed(1)}, 540) scale(${sc.toFixed(4)})`);
+        }
       }
     },
   };
@@ -752,6 +802,36 @@ export function mountVuiVeProp(parent, cfg) {
       }, inner);
       tLbl.textContent = lbl;
     });
+  } else if (type === 'youtube_bio_cta') {
+    // High-Conversion TikTok -> YouTube Bio Funnel CTA Card (Zero-Overflow Auto-Fit!)
+    const w = cfg.width || 780;
+    const h = cfg.height || 230;
+    mk('rect', { x: -w / 2 + 10, y: -h / 2 + 12, width: w, height: h, rx: 28, fill: '#000000', opacity: 0.22 }, inner);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: h, rx: 28, fill: '#fffbeb', stroke: INK, 'stroke-width': 7 }, inner);
+    mk('rect', { x: -w / 2, y: -h / 2, width: w, height: 76, rx: 24, fill: '#ef4444', stroke: INK, 'stroke-width': 6 }, inner);
+    // Crisp YouTube red/white play icon
+    const yg = mk('g', { transform: `translate(${-w / 2 + 56}, ${-h / 2 + 38})` }, inner);
+    mk('rect', { x: -28, y: -19, width: 56, height: 38, rx: 10, fill: '#ffffff', stroke: INK, 'stroke-width': 4 }, yg);
+    mk('polygon', { points: '-8,-10 14,0 -8,10', fill: '#ef4444' }, yg);
+    const hdr = mk('text', {
+      x: 24, y: -h / 2 + 50, 'text-anchor': 'middle', fill: '#ffffff', stroke: INK, 'stroke-width': 7, 'paint-order': 'stroke',
+      'font-size': 32, 'font-weight': 900, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+    }, inner);
+    hdr.textContent = cfg.heading || 'XEM BẢN FULL 1 TIẾNG TRÊN YOUTUBE';
+    fitSingleLine(hdr, w - 130, 32, 18);
+    const l1 = mk('text', {
+      x: 0, y: 20, 'text-anchor': 'middle', fill: INK,
+      'font-size': 30, 'font-weight': 800, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+    }, inner);
+    l1.textContent = cfg.line1 || 'Trọn bộ 17 chương Bắc – Trung – Nam!';
+    fitSingleLine(l1, w - 60, 30, 18);
+    const l2 = mk('text', {
+      x: 0, y: 74, 'text-anchor': 'middle', fill: '#dc2626',
+      'font-size': 28, 'font-weight': 900, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI',
+    }, inner);
+    l2.textContent = cfg.line2 || '👆 Bấm link YouTube ngay trên BIO Hây Hô nhé!';
+    fitSingleLine(l2, w - 60, 28, 17);
+
   } else if (type === 'white_serpent_comic') {
     drawComicIcon(inner, 'serpent', 0, 0, 1.85);
   } else {

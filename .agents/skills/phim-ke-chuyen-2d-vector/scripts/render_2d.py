@@ -231,15 +231,14 @@ def _render_edge_dialogue_wav(text: str, edge_voice: str, speed_mult: float, pit
     ok = asyncio.run(_gen())
     src_audio = raw_mp3
     if not ok:
-        # 100% offline local fallback using OmniVoice social-tu-van (distinct timbre from Hayho!)
+        # Match gender on offline fallback so male characters never switch to a female voice!
+        fb_voice = "social-tu-van" if "HoaiMy" in edge_voice else "vui-ve"
         fb_wav = out_wav + ".fb.wav"
         subprocess.run(
-            [sys.executable, SPEAK_PY, "--voice", "social-tu-van", "--text", clean_text, "--out", fb_wav],
+            [sys.executable, SPEAK_PY, "--voice", fb_voice, "--text", clean_text, "--out", fb_wav],
             check=True,
         )
         src_audio = fb_wav
-        if edge_voice == "vi-VN-HoaiMyNeural" and abs(pitch_semi) < 0.5:
-            pitch_semi = 4.2
 
     af_parts = [
         "aresample=48000",
@@ -491,6 +490,7 @@ def main():
     render_payload = {
         "project_name": proj,
         "aspect": aspect,
+        "subtitles": story.get("subtitles", aspect == "9:16"),
         "fps": fps,
         "total_duration": round(total_dur, 3),
         "shots": compiled_shots,
@@ -573,7 +573,10 @@ def main():
                 ff = subprocess.Popen(
                     ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                      "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "-",
-                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", c_mp4],
+                     "-vf", "scale=in_range=full:out_range=tv,format=yuv420p",
+                     "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-maxrate", "10M", "-bufsize", "20M",
+                     "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
+                     c_mp4],
                     stdin=subprocess.PIPE,
                 )
                 for fi in range(f0, f1):
