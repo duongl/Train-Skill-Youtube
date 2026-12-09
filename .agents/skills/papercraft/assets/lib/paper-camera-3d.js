@@ -183,3 +183,144 @@ export function applyCinematicShot(ctx, shot, t) {
 
   return { u, pitchDeg, dist, azim };
 }
+
+/**
+ * Bind continuous camera waypoints directly to voice_timeline.json LINES (1-to-1 sync, ZERO jarring cuts!).
+ * Each spec: { lineId, keyword, offsetSec, pos: [x,y,z], target: [x,y,z], roll, fov, focusBand, maxBlur, holdSec }
+ */
+export function buildContinuousTimeline(lines, specs, totalDur) {
+  const byId = new Map((lines || []).map((l) => [l.id, l]));
+  const pts = [];
+  for (let i = 0; i < specs.length; i++) {
+    const sp = specs[i];
+    let t = sp.t;
+    if (t === undefined) {
+      if (i === 0 && !sp.lineId && !sp.keyword) t = 0;
+      else if (sp.atEnd) t = totalDur;
+      else {
+        const ln = sp.lineId ? byId.get(sp.lineId) : (lines || []).find((l) =>
+          sp.keyword && String(l.text || '').toLowerCase().includes(sp.keyword.toLowerCase())
+        );
+        t = ln ? phraseTime(ln, sp.keyword || '', sp.leadSec ?? 0.08) : (i / Math.max(1, specs.length - 1)) * totalDur;
+      }
+      t = Math.max(0, Math.min(totalDur, t + (sp.offsetSec || 0)));
+    }
+    pts.push({
+      t,
+      pos: new THREE.Vector3(...(sp.pos || [0, 5, 22])),
+      target: new THREE.Vector3(...(sp.target || [0, 2, 0])),
+      roll: sp.roll ?? 0,
+      fov: sp.fov ?? 28,
+      focusBand: sp.focusBand ?? 0.58,
+      maxBlur: sp.maxBlur ?? 8.5,
+      ease: sp.ease || 'smooth',
+    });
+  }
+  pts.sort((a, b) => a.t - b.t);
+  // Guarantee strictly monotonic timestamps (minimum 0.08s spacing)
+  for (let i = 1; i < pts.length; i++) {
+    if (pts[i].t <= pts[i - 1].t + 0.05) pts[i].t = pts[i - 1].t + 0.08;
+  }
+  return pts;
+}
+
+/**
+ * Evaluate a C1-smooth Catmull-Rom spline over continuous camera keyframes (ZERO hard cuts!).
+ * Supports smooth horizontal tracking dollies, vertical sky/well cranes, push-ins, grand pull-backs,
+ * subtle organic handheld breathing, and damped comedic/dramatic impact shakes!
+ */
+function _catmullVec(p0, p1, p2, p3, u, out) {
+  const u2 = u * u, u3 = u2 * u;
+  const f = (v0, v1, v2, v3) => 0.5 * (
+    (2 * v1)
+    + (-v0 + v2) * u
+    + (2 * v0 - 5 * v1 + 4 * v2 - v3) * u2
+    + (-v0 + 3 * v1 - 3 * v2 + v3) * u3
+  );
+  return out.set(
+    f(p0.x, p1.x, p2.x, p3.x),
+    f(p0.y, p1.y, p2.y, p3.y),
+    f(p0.z, p1.z, p2.z, p3.z),
+  );
+}
+
+const _cPos = new THREE.Vector3();
+const _cTgt = new THREE.Vector3();
+
+export function applyContinuousCamera(ctx, waypoints, t, opts = {}) {
+  if (!waypoints || !waypoints.length) return;
+  const n = waypoints.length;
+  let i1 = 0;
+  for (let i = 0; i < n - 1; i++) {
+    if (t >= waypoints[i].t) i1 = i;
+  }
+  const i2 = Math.min(n - 1, i1 + 1);
+  const i0 = Math.max(0, i1 - 1);
+  const i3 = Math.min(n - 1, i2 + 1);
+
+  const w0 = waypoints[i0], w1 = waypoints[i1], w2 = waypoints[i2], w3 = waypoints[i3];
+  const rawU = i1 === i2 ? 0 : clamp01((t - w1.t) / Math.max(0.05, w2.t - w1.t));
+  const u = w1.ease === 'linear' ? rawU : (rawU * rawU * (3 - 2 * rawU));
+
+  if (i1 === i2) {
+    _cPos.copy(w1.pos);
+    _cTgt.copy(w1.target);
+  } else {
+    _catmullVec(w0.pos, w1.pos, w2.pos, w3.pos, u, _cPos);
+    _catmullVec(w0.target, w1.target, w2.target, w3.target, u, _cTgt);
+  }
+
+  // Gentle organic storybook breathing micro-drift (never robotic!)
+  const drift = opts.drift ?? 0.08;
+  _cPos.x += Math.sin(t * 0.72) * drift;
+  _cPos.y += Math.cos(t * 0.58) * drift * 0.55;
+
+  // Optional list of damped impact shakes: [{ t: 28.4, amp: 0.35, dur: 0.5 }]
+  let sx = 0, sy = 0;
+  for (const sh of (opts.shakes || [])) {
+    if (t >= sh.t && t < sh.t + (sh.dur || 0.45)) {
+      const k = 1 - (t - sh.t) / (sh.dur || 0.45);
+      const dec = k * k;
+      sx += Math.sin(t * 68) * (sh.amp || 0.32) * dec;
+      sy += Math.cos(t * 59) * (sh.amp || 0.28) * dec;
+    }
+  }
+  _cPos.x += sx;
+  _cPos.y += sy;
+  _cTgt.x += sx * 0.5;
+  _cTgt.y += sy * 0.5;
+
+  const roll = lerp(w1.roll, w2.roll, u) * DEG;
+  const fov = lerp(w1.fov, w2.fov, u);
+  if (Math.abs(ctx.camera.fov - fov) > 0.05) {
+    ctx.camera.fov = fov;
+    ctx.camera.updateProjectionMatrix();
+  }
+
+  ctx.camera.position.copy(_cPos);
+  ctx.target.copy(_cTgt);
+
+  _fwd.subVectors(ctx.target, ctx.camera.position).normalize();
+  const baseUp = Math.abs(_fwd.y) > 0.96 ? new THREE.Vector3(0, 0, -1) : new THREE.Vector3(0, 1, 0);
+  if (Math.abs(roll) > 1e-4) {
+    _right.crossVectors(_fwd, baseUp).normalize();
+    _up.crossVectors(_right, _fwd).normalize();
+    _up.applyAxisAngle(_fwd, roll);
+    ctx.camera.up.copy(_up);
+  } else {
+    ctx.camera.up.copy(baseUp);
+  }
+  ctx.camera.lookAt(ctx.target);
+
+  if (ctx.fitShadow && ctx.lights) {
+    ctx.fitShadow(ctx.lights, new THREE.Vector3(ctx.target.x, Math.max(0, ctx.target.y * 0.25), ctx.target.z));
+  }
+  if (ctx.setFocus) {
+    ctx.setFocus(ctx.target.x, ctx.target.y, ctx.target.z);
+  }
+  if (ctx.post && ctx.post.o) {
+    ctx.post.o.focusBand = lerp(w1.focusBand, w2.focusBand, u);
+    ctx.post.o.maxBlur = lerp(w1.maxBlur, w2.maxBlur, u);
+  }
+  return { u, seg: i1, pos: _cPos, target: _cTgt };
+}

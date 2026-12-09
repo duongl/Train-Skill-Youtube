@@ -242,6 +242,7 @@ def _render_edge_dialogue_wav(text: str, edge_voice: str, speed_mult: float, pit
             pitch_semi = 4.2
 
     af_parts = [
+        "aresample=48000",
         "silenceremove=start_periods=1:start_silence=0.04:start_threshold=-45dB",
         "areverse,silenceremove=start_periods=1:start_silence=0.05:start_threshold=-45dB,areverse",
     ]
