@@ -424,43 +424,63 @@ def build_paper_sfx_track(total_dur: float, cues: list[dict]) -> np.ndarray:
 # ---------------------------------------------------------------------------
 def _char_voice_profile(speaker: str, explicit_voice: str | None = None, explicit_pitch: float | None = None):
     sp = (speaker or "narrator").lower()
-    if sp in ("narrator", "ke_chuyen", "host"):
-        return explicit_voice or "vi-VN-HoaiMyNeural", (0.0 if explicit_pitch is None else float(explicit_pitch)), 1.00
-    if sp in ("bee", "ong", "child", "rabbit", "tho"):
-        return explicit_voice or "vi-VN-HoaiMyNeural", (1.1 if explicit_pitch is None else float(explicit_pitch)), 1.02
+    # Default Papercraft Narrator = nam-minh-mac-dinh (vi-VN-NamMinhNeural, warm clear male storyteller!)
+    if sp in ("narrator", "ke_chuyen", "host", "nam-minh-mac-dinh"):
+        return explicit_voice or "vi-VN-NamMinhNeural", (0.0 if explicit_pitch is None else float(explicit_pitch)), 1.00
+    if sp in ("bee", "ong", "child", "rabbit", "tho", "female", "nu", "my_nuong", "au_co"):
+        return explicit_voice or "vi-VN-HoaiMyNeural", (0.8 if explicit_pitch is None else float(explicit_pitch)), 1.02
     if sp in ("toad", "coc", "frog", "ech", "crab", "cua"):
-        return explicit_voice or "vi-VN-NamMinhNeural", (0.6 if explicit_pitch is None else float(explicit_pitch)), 1.00
-    if sp in ("bear", "gau", "thunder_god", "thien_loi", "king", "elder", "rua"):
-        return explicit_voice or "vi-VN-NamMinhNeural", (-1.5 if explicit_pitch is None else float(explicit_pitch)), 0.95
+        return explicit_voice or "vi-VN-NamMinhNeural", (1.4 if explicit_pitch is None else float(explicit_pitch)), 1.03
+    if sp in ("bear", "gau", "king", "elder", "rua"):
+        return explicit_voice or "vi-VN-NamMinhNeural", (-1.8 if explicit_pitch is None else float(explicit_pitch)), 0.94
+    if sp in ("thunder_god", "thien_loi", "villain", "boss"):
+        return explicit_voice or "vi-VN-NamMinhNeural", (-2.2 if explicit_pitch is None else float(explicit_pitch)), 0.96
     return explicit_voice or "vi-VN-NamMinhNeural", (0.0 if explicit_pitch is None else float(explicit_pitch)), 1.00
 
 
-def _synth_edge_line(text: str, voice_name: str, speed_mult: float, pitch_semi: float, out_wav: str, fallback_voice: str = "social-tu-van"):
+def _synth_edge_line(text: str, voice_name: str, speed_mult: float, pitch_semi: float, out_wav: str, label: str = ""):
     import edge_tts
 
     clean_text = re.sub(r"[?!]{2,}", "!", text).strip()
     raw_mp3 = out_wav + ".raw.mp3"
 
     async def _gen():
-        for attempt in range(4):
+        for attempt in range(7):
             try:
+                if os.path.isfile(raw_mp3):
+                    os.remove(raw_mp3)
                 comm = edge_tts.Communicate(text=clean_text, voice=voice_name)
                 await comm.save(raw_mp3)
                 if os.path.isfile(raw_mp3) and os.path.getsize(raw_mp3) > 512:
                     return True
-            except Exception:
-                pass
-            await asyncio.sleep(0.8 + attempt * 0.7)
+            except Exception as e:
+                print(f"  [EDGE RETRY {attempt + 1}/7] {label} ({voice_name}): {e}", flush=True)
+            await asyncio.sleep(1.0 + attempt * 0.9)
         return False
 
     ok = asyncio.run(_gen())
-    src = raw_mp3
+    # Secondary retry via edge-tts CLI in a clean subprocess if aiohttp session hiccupped
     if not ok:
+        try:
+            subprocess.run(
+                [sys.executable, "-m", "edge_tts", "--voice", voice_name, "--text", clean_text, "--write-media", raw_mp3],
+                check=True, timeout=45, capture_output=True,
+            )
+            ok = os.path.isfile(raw_mp3) and os.path.getsize(raw_mp3) > 512
+        except Exception as e:
+            print(f"  [EDGE CLI RETRY FAILED] {label}: {e}", flush=True)
+
+    src = raw_mp3
+    if ok:
+        print(f"  [EDGE OK] {label} -> {voice_name} (pitch={pitch_semi:+.1f}, spd={speed_mult:.2f})", flush=True)
+    else:
+        # Match gender on emergency offline fallback so a male narrator NEVER switches to a female voice!
+        is_female = "HoaiMy" in voice_name
+        fb_voice = "social-tu-van" if is_female else "vui-ve"
+        print(f"  [WARN FALLBACK] {label} -> {fb_voice} (Edge-TTS unavailable after retries!)", flush=True)
         fb = out_wav + ".fb.wav"
-        subprocess.run([sys.executable, SPEAK_PY, "--voice", fallback_voice, "--text", clean_text, "--out", fb], check=True)
+        subprocess.run([sys.executable, SPEAK_PY, "--voice", fb_voice, "--text", clean_text, "--out", fb], check=True)
         src = fb
-        if voice_name == "vi-VN-HoaiMyNeural" and abs(pitch_semi) < 0.5:
-            pitch_semi = 3.8
 
     af = [
         "aresample=48000",
@@ -491,8 +511,8 @@ def _synth_edge_line(text: str, voice_name: str, speed_mult: float, pitch_semi: 
             os.remove(f)
 
 
-def synthesize_paper_multivoice(lines: list[dict], out_dir: str, narrator_mode: str = "hoai-my") -> dict:
-    """Synthesize warm storybook narrator + multi-voice character dialogue clips into voice_only.wav + voice_timeline.json."""
+def synthesize_paper_multivoice(lines: list[dict], out_dir: str, narrator_mode: str = "nam-minh-mac-dinh") -> dict:
+    """Synthesize warm storybook narrator (default: nam-minh-mac-dinh) + multi-voice character dialogue clips."""
     os.makedirs(out_dir, exist_ok=True)
     seg_dir = os.path.join(out_dir, "_segs")
     os.makedirs(seg_dir, exist_ok=True)
@@ -501,8 +521,8 @@ def synthesize_paper_multivoice(lines: list[dict], out_dir: str, narrator_mode: 
     tl_lines = []
     cur_t = 0.0
 
-    # If narrator uses OmniVoice clone (e.g. 'vui-ve'), batch narrator lines once!
-    use_omni_narr = narrator_mode not in ("hoai-my", "nam-minh", "edge")
+    # If narrator explicitly requests an OmniVoice clone (e.g. 'vui-ve'), batch narrator lines once!
+    use_omni_narr = narrator_mode not in ("nam-minh-mac-dinh", "nam-minh", "hoai-my", "edge")
     omni_map = {}
     if use_omni_narr:
         narr_lines = [ln for ln in lines if (ln.get("speaker") or "narrator").lower() in ("narrator", "ke_chuyen", "host")]
@@ -535,12 +555,14 @@ def synthesize_paper_multivoice(lines: list[dict], out_dir: str, narrator_mode: 
             seg_wav = omni_map[lid]
         else:
             ev, pitch, spd = _char_voice_profile(sp, ln.get("voice"), ln.get("pitch"))
-            if sp in ("narrator", "ke_chuyen", "host") and narrator_mode == "nam-minh":
+            if sp in ("narrator", "ke_chuyen", "host") and narrator_mode == "hoai-my":
+                ev = "vi-VN-HoaiMyNeural"
+            elif sp in ("narrator", "ke_chuyen", "host") and narrator_mode in ("nam-minh-mac-dinh", "nam-minh"):
                 ev = "vi-VN-NamMinhNeural"
             if ln.get("speed"):
                 spd = float(ln["speed"])
-            _synth_edge_line(ln["text"], ev, spd, pitch, seg_wav)
-            time.sleep(0.25)
+            _synth_edge_line(ln["text"], ev, spd, pitch, seg_wav, label=f"{lid}:{sp}")
+            time.sleep(0.55)
 
         data, _ = sf.read(seg_wav, dtype="float32")
         if data.ndim > 1:

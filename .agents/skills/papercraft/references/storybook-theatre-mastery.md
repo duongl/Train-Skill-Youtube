@@ -43,12 +43,16 @@ Instead of jarring jump-cuts between disconnected stages, lay out the entire sto
 
 ---
 
-## 4. Storytelling, Multi-Voice Cast & Captions
-- **Narrator Cadence**: Warm, expressive Vietnamese storybook narrator (never robotic), leaving **`0.35–0.75s` breathing gaps** for diegetic SFX and **`0.8–1.2s` dramatic silence pauses** right before comedic punchlines.
-- **Multi-Voice Character Dialogue + Speaker-Locked Lip-Sync**: Whenever characters speak directly (e.g., Frog/Toad, Bear, Bee, 5 Blind Masters, Tortoise & Hare), switch cleanly to distinct character voices (female/child/deep elder/bright energetic pitch profiles) and animate ONLY the active speaker's stacked 3D red `O` mouth + gesturing arms + head-nod!
-- **Clean Optional Captions**:
-  - `16:9` Storybook mode: Subtle, crisp single-line bottom white subtitle with soft dark shadow (no heavy black box blocking the diorama art).
-  - `9:16` Shorts/Reels mode: Punchy 1–3 word bold lower-center kinetic caption with clean dark outline for mobile retention.
+## 4. Storytelling, Default `nam-minh-mac-dinh` Voice, Multi-Voice Cast & Dual `16:9` + `9:16` Standards
+- **Default Narrator Voice (`nam-minh-mac-dinh`)**: Every Papercraft film defaults to **`nam-minh-mac-dinh`** (`vi-VN-NamMinhNeural`, warm male storyteller cadence) in `scripts/build_paper_audio.py`, leaving **`0.35–0.75s` breathing gaps** for diegetic SFX and **`0.8–1.2s` dramatic silence pauses** right before comedic punchlines.
+- **Multi-Voice Character Dialogue + Speaker-Locked Lip-Sync**: Whenever characters speak directly (e.g., Frog/Toad, Bear, Bee, 5 Blind Masters, Tortoise & Hare), switch cleanly to distinct character voices (`vi-VN-HoaiMyNeural` for female/light roles, natural pitch-shaped `NamMinhNeural` for distinct male roles with `aresample=48000` before `asetrate`) and animate ONLY the active speaker's stacked 3D red `O` mouth + gesturing arms + head-nod!
+- **Mandatory Simultaneous Dual-Format Render (`16:9` YouTube + `9:16` TikTok/Shorts — ZERO Cropping!)**:
+  - Every render exports BOTH `output/<Ten-Phim>/<Ten-Phim>.mp4` (`1920×1080`) AND `output/<Ten-Phim>-9x16/<Ten-Phim>-9x16.mp4` (`1080×1920`) from the **EXACT same 3D scene & mastered audio** via `scripts/render_paper_dual.py`.
+  - **Zero-Crop 3D Portrait Camera**: Never center-crop `16:9` into `9:16`! `applyContinuousCamera` automatically detects `aspect < 0.95` and pulls the 3D camera smoothly back along the same viewing ray (`fovY 42°–50°`, preserving ~98% horizontal world width) + shifts `target.y` gently so EVERY character, signboard, and building stays cleanly inside `9:16` ABOVE TikTok's bottom 22% UI!
+  - **Extra-Deep Diorama Ground Bounds (`z1 >= 90`, `x0 <= -80`, `x1 >= 95`)**: Tall `9:16` crane/sky pullbacks see much further forward along the ground plane than `16:9`. Always extend `bounds.z1 >= 90` and `createStorybookSkyBackdrop({ width: 235, height: 115 })` so ZERO bottom-edge ground gaps or sky seams ever appear in portrait shots!
+  - **Adaptive Captions**:
+    - `16:9` YouTube: Subtle crisp single-line bottom white subtitle (`bottom: 4.2%`, `text-wrap: balance;`) with warm dark shadow.
+    - `9:16` TikTok/Shorts: Crisp safe-zone subtitle (`bottom: 20.5%`, `left: 6%`, `right: 14%`, `text-wrap: balance;`) clearing both TikTok's bottom caption bar and right-side engagement buttons without single-word orphan lines!
 
 ---
 

@@ -291,7 +291,42 @@ export function applyContinuousCamera(ctx, waypoints, t, opts = {}) {
   _cTgt.y += sy * 0.5;
 
   const roll = lerp(w1.roll, w2.roll, u) * DEG;
-  const fov = lerp(w1.fov, w2.fov, u);
+  let fov = lerp(w1.fov, w2.fov, u);
+  let focusBand = lerp(w1.focusBand, w2.focusBand, u);
+  let maxBlur = lerp(w1.maxBlur, w2.maxBlur, u);
+
+  // AUTOMATIC ZERO-CROP 9:16 PORTRAIT REFRAMING (TikTok / YouTube Shorts)!
+  // Preserves ~95% of 16:9 horizontal world span along the EXACT same viewing ray so ZERO characters,
+  // props, or signboards get cropped off left/right, while vertically framing painted sky above + lush ground below
+  // and lifting action slightly into TikTok's upper-middle safe zone!
+  const aspect = ctx.camera.aspect || (16 / 9);
+  if (aspect < 0.95 && opts.autoPortraitReframe !== false) {
+    const refAspect = 16 / 9;
+    const refHalfTanX = Math.tan((fov * 0.5) * DEG) * refAspect;
+    const portraitFov = Math.min(50, Math.max(42, fov * 1.56));
+    const portHalfTanX = Math.tan((portraitFov * 0.5) * DEG) * aspect;
+    // Exact distance multiplier to preserve full horizontal scene width (~98% of 16:9!)
+    const widthKeep = opts.portraitWidthKeep ?? 0.98;
+    const pullFactor = Math.max(1.0, (refHalfTanX / Math.max(0.05, portHalfTanX)) * widthKeep);
+
+    const ray = new THREE.Vector3().subVectors(_cPos, _cTgt);
+    const origDist = ray.length();
+    const newDist = origDist * pullFactor;
+    ray.multiplyScalar(pullFactor);
+
+    // Gentle vertical safe-zone offset so subjects sit cleanly ABOVE TikTok bottom 22% caption bar!
+    const visH = 2 * newDist * Math.tan((portraitFov * 0.5) * DEG);
+    const safeShiftY = -(opts.portraitSafeShift ?? 0.035) * visH;
+    _cTgt.y += safeShiftY;
+    _cPos.copy(_cTgt).add(ray);
+    // Keep camera smoothly above ground plane
+    if (_cPos.y < 1.2) _cPos.y = 1.2;
+
+    fov = portraitFov;
+    focusBand = Math.max(focusBand, 0.70);
+    maxBlur = Math.min(maxBlur, 5.2);
+  }
+
   if (Math.abs(ctx.camera.fov - fov) > 0.05) {
     ctx.camera.fov = fov;
     ctx.camera.updateProjectionMatrix();
@@ -319,8 +354,8 @@ export function applyContinuousCamera(ctx, waypoints, t, opts = {}) {
     ctx.setFocus(ctx.target.x, ctx.target.y, ctx.target.z);
   }
   if (ctx.post && ctx.post.o) {
-    ctx.post.o.focusBand = lerp(w1.focusBand, w2.focusBand, u);
-    ctx.post.o.maxBlur = lerp(w1.maxBlur, w2.maxBlur, u);
+    ctx.post.o.focusBand = focusBand;
+    ctx.post.o.maxBlur = maxBlur;
   }
   return { u, seg: i1, pos: _cPos, target: _cTgt };
 }

@@ -920,7 +920,7 @@ export function createPaperRainSystem({ x0 = -24, x1 = 36, z0 = -10, z1 = 10, he
  * Ref 1/3/4 Signature: Painted Watercolor Paper Sky Backdrop + Receding Cut-Paper Hills +
  * Spinning Cut-Paper Rayed Sun + Drifting Layered Cut-Paper Clouds!
  */
-export function createStorybookSkyBackdrop({ paper = null, zSky = -26, width = 145, height = 58 } = {}) {
+export function createStorybookSkyBackdrop({ paper = null, zSky = -26, width = 235, height = 115 } = {}) {
   const g = new THREE.Group();
 
   // 1. Giant painted watercolor paper sky plane (rich pastel aqua-blue Ref 3/4 sky!)
