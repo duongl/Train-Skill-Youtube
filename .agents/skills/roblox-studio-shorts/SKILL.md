@@ -1,17 +1,23 @@
 ---
 name: roblox-studio-shorts
-description: Viết ý tưởng, kịch bản, dựng bảng phân cảnh hoặc xuất phim 3D dọc kiểu Roblox Studio cho YouTube Shorts. Dùng khi người dùng gọi Roblox, brolox studio, Rô tóc bạc, thư viện dàn vai đa giọng, Rô Tới Chơi, truyện luật lạ, phim khối vuông kể ngôi tôi, hoặc muốn dựng thử trong Studio. Hỗ trợ kịch bản riêng và dựng MP4 qua Three.js hoặc bố trí cảnh Roblox Studio qua RBXMX.
+description: Viết ý tưởng, kịch bản, dựng bảng phân cảnh hoặc xuất phim 3D dọc kiểu Roblox Studio cho YouTube Shorts. Dùng khi người dùng gọi Roblox, brolox studio, Rô tóc bạc, thư viện dàn vai đa giọng, Rô Tới Chơi, truyện luật lạ, phim khối vuông kể ngôi tôi, hoặc muốn dựng thử trong Studio. Hỗ trợ kịch bản riêng và dựng MP4 qua Three.js hoặc xuất dự án Roblox Studio dạng RBXLX.
 ---
 
 # Roblox Studio Shorts
 
 Đọc AGENTS.md, charactor/hayho_brand_and_bios.md, hai tài liệu cinematic-directing-mastery và vietnamese-heritage-bible trong papercraft/references, rồi đọc persona.md của giọng chọn trước khi soạn lời. Đọc [quy tắc kể và nguồn](references/writing.md). Tạo truyện mới, không sao lại nhân vật, âm thanh nền hay tình tiết của kênh mẫu.
 
-## Chọn kênh trước khi viết
+## Phim không gắn thương hiệu
+
+Tên thư mục chỉ dùng quản lý nội bộ. Dự án chưa có tên kênh. Mọi video trong skill này đều không có tên kênh, logo, watermark, giới thiệu kênh, @handle hay lời xin đăng ký, kể cả biển quảng cáo và đạo cụ. Trang phục, mũ, phụ kiện không có chữ hoặc số. Gọi tên người trong đối thoại khi tự nhiên. Chỉ giữ tên trên đồ thất lạc nếu tình tiết đòi hỏi. Tài liệu nhận diện ở bước đọc chung không phải nguồn tạo hình cho phim này.
+
+Nếu yêu cầu quay bằng Roblox Studio, ưu tiên xuất --studio và kiểm tra Play, ghi hình thực tế. Ghi rõ công cụ đã tạo từng MP4. Khi Studio chưa đăng nhập, chỉ giao bản Three.js dưới tên xem trước cùng dự án Studio chưa chạy. Không coi một tệp XML hợp lệ là kiểm chứng Play.
+
+## Chọn thư viện trước khi viết
 
 Khi làm kênh Rô hoặc Rô tóc bạc, dùng [thư viện Rô](../../../channel-assets/ro-toc-bac/index.html) và [quy trình đa giọng](references/channels.md). Đọc kenh.json, ke-chuyen.md, cach-noi.md và persona.md của từng vai tham gia. Giữ tên Rô, tóc bạc, áo khoác xanh đen, tai nghe xanh ngọc. Tạo tập mới từ mẫu trong thư mục storyboard của kênh và giữ trường channel. Dùng cùng kho cho nhân vật chính và quần chúng. Tách speaker khỏi actor, kiểm tra khẩu hình và lưu bảng cảnh bằng --library.
 
-Với các kênh khác, dùng hồ sơ tương ứng. Chỉ dùng mẫu Hây Hô bên dưới cho phim không có hồ sơ kênh.
+Với các kênh khác, dùng hồ sơ tương ứng. Với phim không có hồ sơ riêng dùng mẫu trung tính bên dưới, nhân vật chính tóc bạc, áo không chữ.
 
 ## Từ ý tưởng tới cảnh
 
@@ -43,4 +49,4 @@ Kiểm tra candidate.mp4 sau mã hóa, nghe đầu, thân, kết và đối chi�
 python "$skill/scripts/render.py" $spec $job --mix-only --name Chuyen-Xe-Do-That-Lac
 ```
 
-Nếu cần bản bố trí cho Studio, chạy --studio trước khi dọn, dùng tệp trong phiên làm việc theo hướng dẫn ở references/directing.md. Không tuyên bố MP4 quay trong Studio.
+Xuất bản dự án cho Studio theo [hướng dẫn](references/directing.md) trước khi dọn tệp tạm. Chỉ công bố bản quay khi đã kiểm tra chính đoạn ghi từ Studio.

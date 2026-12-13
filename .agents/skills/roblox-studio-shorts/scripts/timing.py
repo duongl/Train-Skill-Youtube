@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import re
+import unicodedata
 import subprocess
 import numpy as np
 import soundfile as sf
@@ -36,13 +37,27 @@ def boundaries(words, audio):
         times.append(int(ix[times[-1]]))
     return np.array(times[::-1])*.01
 
+def neutral(value):
+    normalized=unicodedata.normalize('NFC',value.lower())
+    # Keep character names such as Rô in natural conversation. The channel
+    # identifier, handles and old brand are never diegetic text.
+    if '@' in normalized or re.search(
+        r'(?<!\w)(?:hây[\W_]*hô|hayho|rô[\W_]*tới[\W_]*chơi|rô[\W_]*tóc[\W_]*bạc|rotoichoi|rotocbac)(?!\w)',
+        normalized
+    ):
+        raise ValueError('Remove channel branding from dialogue/signage: '+value)
+
+
 def prepare(spec,work):
     channel_data={}
+    for row in spec['lines']:
+        neutral(row['text'])
     if 'channel' in spec:
         import sys
         sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'voice'))
         from channel_assets import resolve
         _, channel, cast=resolve(spec)
+        for sign in channel.get('signs',{}).values(): neutral(sign)
         channel_data=dict(cast=cast,signs=channel.get('signs',{}),channel=channel['id'])
     voice=read(work/'voice_timeline.json')
     x,sr=sf.read(work/'voice_only.wav',dtype='float32')

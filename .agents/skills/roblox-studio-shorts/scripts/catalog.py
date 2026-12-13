@@ -78,7 +78,7 @@ def build(spec_path, work, data, browser_job):
         finally:
             index.write_text(film,encoding='utf8')
     print(f"Portraits: {len(cast)-len(signatures)} reused, {len(signatures)} generated")
-    src = digest(web/'film.js',web/'sets.js',web/'cast.js',web/'three.module.min.js',cast,data['signs'])
+    src = digest(web/'BeVietnamPro-Black.ttf',web/'camera.js',web/'market.js',web/'film.js',web/'sets.js',web/'cast.js',web/'three.module.min.js',cast,data['signs'])
     records = []
     missing = []
     for i,line in enumerate(data['lines']):

@@ -15,12 +15,24 @@ export function mesh(p,geo,col,x,y,z,w,h,d){
  o.scale.set(w,h,d);o.receiveShadow=true;o.castShadow=true;return o
 }
 export const box=(p,...a)=>mesh(p,unit,...a),ball=(p,...a)=>mesh(p,sphere,...a),cyl=(p,...a)=>mesh(p,tube,...a)
+const font = await new FontFace('FilmVN','url(./BeVietnamPro-Black.ttf)',{weight:'900'}).load()
+document.fonts.add(font)
+export function fit(c,text,w,h,px){
+ const words=text.normalize('NFC')
+ c.textAlign='center';c.textBaseline='alphabetic'
+ do{
+  c.font='900 '+px+'px FilmVN'
+  const m=c.measureText(words),up=m.actualBoundingBoxAscent,down=m.actualBoundingBoxDescent
+  if(m.width<=w && up+down<=h)return [words,(up-down)*.5]
+ }while(--px>0)
+ throw Error('Text overflow '+words)
+}
 const labels=new Map()
 export function label(p,text,x,y,z,w,h,bg='#142743',ink='#fff5ca'){
  const k=[text,bg,ink,w/h].join('|')
  if(!labels.has(k))labels.set(k,new T.MeshBasicMaterial({map:paint(768,Math.round(768*h/w),(c,W,H)=>{
  c.fillStyle=bg;c.fillRect(0,0,W,H);c.strokeStyle=ink;c.lineWidth=6;c.strokeRect(10,10,W-20,H-20)
- c.fillStyle=ink;c.font='900 '+Math.floor(H*.65)+'px Arial';c.textAlign='center';c.textBaseline='middle';c.fillText(text,W/2,H*.54,W-55)})}))
+ c.fillStyle=ink;const [words,y]=fit(c,text,W-72,H*.76,Math.floor(H*.62));c.fillText(words,W/2,H/2+y)})}))
  const o=box(p,labels.get(k),x,y,z,w,h,.025);o.userData.label=text;o.userData.ink=ink;o.userData.bg=bg;o.castShadow=false;return o
 }
 const faces={}
@@ -36,23 +48,30 @@ function face(mood,blink,old,talk=false){
  oval(x+j*41,258,49,18,'#fc6d4c70')
  if(blink)arc(x-46,201,x,213,x+46,201,12)
  else{
+ if(mood==='calm'){
+  c.save();c.beginPath();c.rect(x-75,157,150,121);c.clip()
+  oval(x,181,62,71,'white',7)
+  oval(x-j*9,175,17,42,ink)
+  c.restore();arc(x-62,156,x,165,x+62,156,9)
+ }else{
  oval(x,183,s?72:61,s?80:64,'white',7)
  oval(x-j*8,188,s?14:24,s?31:41,ink)
  oval(x-j*8-6,169,7,10,'white')
+ }
  if(old)oval(x,197,80,75,'#ffffff11',5)
  }
  arc(x-j*50,sad?65:95,x,65,x+j*55,sad?109:g?93:63,11)
  }
  if(talk){oval(256,307,47,29,ink);oval(256,321,27,9,'#ff7580')}
  else if(mood==='grin'){arc(188,284,260,377,333,275,10);arc(324,264,338,269,344,287,6)}
- else if(mood==='wow'){oval(256,317,40,50,ink);oval(256,342,25,13,'#f2747f')}
+ else if(mood==='wow'){arc(208,321,221,274,257,302,10);arc(257,302,288,330,300,297,10)}
  else if(mood==='sad')arc(197,330,256,276,315,330,10)
  else arc(210,308,241,332,304,297,9)
  })
  return faces[k]=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false})
 }
 const colors={
- boy:['#0374e9','#ff651b','#ffcd7a','#122e61'],kid:['#159bfc','#ff6615','#ffcd7a','#223971'],
+ boy:['#182745','#e4eeff','#ffcc91','#26355b','hero'],kid:['#159bfc','#e4eeff','#ffcd7a','#223971','hero'],
  gran:['#bb3050','#dddce6','#ffd69b','#532141'],young:['#c33743','#42233a','#ffd69b','#522140'],
  driver:['#008782','#432a25','#edac67','#202642']}
 // A tapered sweep, with a curved spine so the fringe reads in silhouette.
@@ -67,7 +86,7 @@ function lock(head,color,x,y,z,dx,dy,dz,width){
               pos.getZ(n)*bulge*Math.sign(dy)+dz*t)
  }
  geo.computeVertexNormals()
- mesh(head,geo,color,x,y,z,1,1,1)
+ mesh(head,geo,color,x,y,z,1,1,1).userData.lock={dx,dy,dz,width}
 }
 function hairdo(head,torso,style,hair,coat){
  const silver=['#a7bad7',hair,'#f9fbff','#ceddf5']
@@ -89,7 +108,12 @@ function hairdo(head,torso,style,hair,coat){
    box(torso,'#3165be',j*.4,.48,.52,.48,.08,.069).rotation.z=.27*j
   }
   box(torso,'#4793a6',0,.8,.517,.063,1.54,.065)
-  label(torso,'RÔ',0,1,.565,.84,.46,'#141c31','#61ffff')
+  for(const j of [-1,1]){
+   box(torso,'#070d25',j*.48,1.49,.551,.67,.33,.14).rotation.z=j*.58
+   box(torso,'#6df5fd',j*.48,1.42,.627,.65,.052,.034).rotation.z=j*.58
+  }
+  box(torso,'#bdd9ea',0,1.06,.602,.12,.21,.055)
+  box(torso,'#12203c',0,.08,0,1.88,.22,1.045)
   return
  }
  if(style==='elder'){
@@ -99,7 +123,7 @@ function hairdo(head,torso,style,hair,coat){
    ball(head,'#f6efe7',j*.162,-.245,.862,.39,.12,.098).rotation.z=-j*.27
   }
   for(let y of [.36,.75,1.15])ball(torso,'#facb63',0,y,.51,.14,.14,.08)
-  label(torso,'07',.55,1.08,.52,.47,.33)
+  box(torso,'#194555',.54,1,.51,.47,.36,.05)
   return
  }
  ball(head,hair,0,.76,-.15,2.2,.92,2)
@@ -117,49 +141,75 @@ function hairdo(head,torso,style,hair,coat){
  }
  ball(torso,'#fff2cb',0,1.36,.477,.92,.66,.12)
  ball(torso,coat,0,1.49,.524,.8,.58,.11)
- box(torso,'#fff2cd',0,.58,.51,.68,.41,.07)
+ box(torso,'#fff2cd',0,.28,.51,1.78,.12,.07)
+}
+const fabrics=new Map()
+function fabric(base){
+ if(!fabrics.has(base)){
+  const map=paint(512,512,c=>{
+   c.fillStyle=base;c.fillRect(0,0,512,512)
+   const shade=c.createLinearGradient(0,0,512,56)
+   for(const [x,col] of [[0,'#0306179a'],[.05,'#ffffff18'],[.21,'#000b2914'],[.7,'#ffffff1c'],[.93,'#06122742'],[1,'#00041590']])shade.addColorStop(x,col)
+   c.fillStyle=shade;c.fillRect(0,0,512,512)
+   for(let i=-512;i<512;i+=4){
+    c.strokeStyle='#ffffff11';c.beginPath();c.moveTo(i,0);c.lineTo(i+512,512);c.stroke()
+   }
+   for(let j of [1,-1]){
+    c.save();if(j<0){c.translate(512,0);c.scale(-1,1)}
+    c.fillStyle='#060d2650'
+    for(let n=0;n<4;n++){
+     let y=285+54*n;c.beginPath();c.moveTo(0,y);c.quadraticCurveTo(48,y-8,124+n*15,y-38);c.lineTo(0,y+11);c.fill()
+    }
+    c.strokeStyle='#ffffff69';c.lineWidth=3;c.setLineDash([7,6]);c.strokeRect(16,13,480,486);c.restore()
+   }
+  })
+  const m=new T.MeshPhongMaterial({map,shininess:9,specular:0x111522})
+  m.userData.base=base;m.userData.fabric=true;fabrics.set(base,m)
+ }
+ return fabrics.get(base)
 }
 export function makeCast(root,cast){
  const roster={}
- const presets=cast||Object.fromEntries(Object.entries(colors).map(([id,[coat,hair,skin,pants]])=>[id,{coat,hair,skin,pants}]))
+ const presets=cast||Object.fromEntries(Object.entries(colors).map(([id,[coat,hair,skin,pants,style]])=>[id,{coat,hair,skin,pants,style}]))
  for(const [id,{coat,hair,skin,pants,style}] of Object.entries(presets)){
  const g=group(root),kid=id==='kid'||style==='twins',grand=['gran','young'].includes(id)||style==='bun',cap=id==='driver'||['driver','cap'].includes(style)
  const glasses=grand||style==='elder'
  g.scale.setScalar(kid?.69:1)
  const torso=group(g,0,1.66,0),head=group(torso,0,2.48,0),arms=[],legs=[]
- box(torso,coat,0,.86,0,1.82,1.73,.97)
+ box(torso,fabric(coat),0,.86,0,1.82,1.73,.97)
  box(torso,pants,0,.07,0,1.84,.14,1)
  if(style&&!cap&&!grand){
  hairdo(head,torso,style,hair,coat)
  }else if(!cap&&!grand){
  ball(torso,coat,0,1.52,-.34,2.06,.7,1.1)
  box(torso,'#00479c',0,.41,.51,1.19,.45,.07)
- label(torso,'HÂY HÔ',0,.84,.51,1.01,.31,'#123068','#ffdf68')
+
  }else if(grand){
  box(torso,'#ffdda2',0,.65,.51,1.37,1.23,.09)
  box(torso,'#db4e40',0,.45,.576,.9,.38,.05)
- }else label(torso,style==='cap'?'T':'12',.41,1.07,.512,.55,.39)
+ }else box(torso,'#122949',.41,1.07,.512,.55,.1,.04)
  cyl(torso,skin,0,1.70,0,1.02,.44,.94)
  cyl(head,skin,0,0,0,1.83,1.5,1.73)
  for(let j of [-1,1])ball(head,skin,0,j*.66,0,1.83,.36,1.73)
  const eyes=mesh(head,new T.CylinderGeometry(.934,.934,1.41,48,1,true,-1.14,2.28),face('calm',false,glasses),0,0,0,1,1,.959);eyes.castShadow=false;eyes.userData.eyes=true
  for(let j of [-1,1]){
  const leg=group(g,j*.456,1.68,0);legs.push(leg)
- box(leg,pants,0,-.77,0,.9,1.58,.93)
+ box(leg,fabric(pants),0,-.77,0,.9,1.58,.93)
  box(leg,grand?'#6a332b':'#111d38',0,-1.44,.055,.92,.37,1.07)
- box(leg,'#586580',0,-1.61,.055,.94,.14,1.1)
+ for(let k=0;k<3;k++)box(leg,'#afc7da',0,-1.32-k*.065,.595,.46,.032,.027).rotation.z=.14*(k%2?1:-1)
+ box(leg,'#94aecc',0,-1.61,.055,.94,.14,1.1)
  const arm=group(torso,j*1.34,1.35,0);arms.push(arm)
- box(arm,coat,0,-.25,0,.85,1.27,.95)
+ box(arm,fabric(coat),0,-.25,0,.85,1.27,.95)
  box(arm,grand?'#f6af63':'#e6f6ff',0,-.81,0,.87,.16,.96)
  box(arm,skin,0,-1.135,0,.835,.5,.9)
  if(grand)box(torso,'#ffe5b7',j*.56,1.48,.51,.16,.5,.08)
- else if(!cap)box(torso,'#ffefdf',j*.23,1.4,.525,.047,.5,.048).rotation.z=j*.16
- else box(torso,'#f8be41',j*.62,1.66,.5,.42,.1,.09)
+ else if(!cap&&style!=='hero')box(torso,'#ffefdf',j*.23,1.4,.525,.047,.5,.048).rotation.z=j*.16
+ else if(cap)box(torso,'#f8be41',j*.62,1.66,.5,.42,.1,.09)
  }
  if(cap){
  cyl(head,style==='cap'?coat:'#19334b',0,.756,0,2.05,.42,2)
  box(head,'#182539',0,.6,.83,1.94,.11,.98)
- label(head,style==='cap'?'T':'12',0,.83,1.01,.66,.36,'#0f2339','#ffe483')
+ box(head,'#e3b563',0,.71,1.01,1.13,.05,.051)
  }else if(!style||grand){
  ball(head,hair,0,.83,-.1,2.16,.9,2.03)
  if(grand){ball(head,hair,0,1.27,-.35,.99,.87,1);ball(head,hair,0,.18,-.48,2.03,1.67,1.25)}
@@ -175,7 +225,7 @@ export function makeCast(root,cast){
  }
  }
  if(style==='hero')for(const a of arms)box(a,'#40dcf0',0,-.52,0,.87,.12,.97)
- roster[id]={g,head,torso,arms,legs,kid,emote:(m,b,talk)=>eyes.material=face(m,b,glasses,talk)}
+ roster[id]={g,head,torso,arms,legs,kid,emote:(m,b,talk)=>{eyes.material=face(m,b,glasses,talk);eyes.userData.mood=m;eyes.userData.talking=!!talk;eyes.userData.blink=b}}
  }
  return roster
 }

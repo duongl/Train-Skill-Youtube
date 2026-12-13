@@ -1,3 +1,4 @@
+import {market} from './market.js'
 import * as T from './three.module.min.js'
 import {at,group,box,ball,cyl,label,paint,PI,sin,cos} from './cast.js'
 let seed=121
@@ -28,7 +29,7 @@ function loaf(p,x,y,z,size=1){
  for(let j=-1;j<=1;j++)ball(g,'#ffe391',j*.49,.47,.24,.118,.26,.46).rotation.z=-.57
  return g
 }
-function parcel(p,x,y,z,fancy=false,name='HÂY HÔ'){
+function parcel(p,x,y,z,fancy=false,name='RÔ'){
  const q=group(p,x,y,z)
  box(q,'#0377c8',0,0,0,1.86,1.24,1.27)
  box(q,'#03aee4',0,.03,.642,1.7,1.05,.03)
@@ -36,33 +37,8 @@ function parcel(p,x,y,z,fancy=false,name='HÂY HÔ'){
  const lid=group(q,0,.66,0)
  box(lid,'#0657a4',0,.02,0,1.99,.23,1.38)
  box(lid,'#ffca36',0,.02,0,.29,.25,1.4)
- if(fancy){label(q,name,0,.025,.686,1.29,.48,'#fff4c8','#522422');box(q,mint,0,.56,0,1.85,.07,1.31)}
+ if(fancy){lid.userData.address=label(q,name,0,.025,.686,1.29,.48,'#fff4c8','#522422');box(q,mint,0,.56,0,1.85,.07,1.31)}
  return lid
-}
-function street(p){
- box(p,road,0,-.24,0,110,.47,100)
- box(p,'#243456',0,-.082,-7,98,.16,8)
- for(let i=-5;i<=5;i++){
- const x=6.7*i,h=10+rand()*12
- box(p,'#ffc948',x,.017,-7,3,.01,.21)
- box(p,[brick,'#30989d','#e28040','#b55550','#524778'][Math.abs(i)%5],x,h/2,-16,6.56,h,9)
- for(let j=0;j<h-2;j+=4){
- box(p,'#f9dca1',x,j+.2,-11.48,6.7,.27,.59)
- for(let l of [-1,1]){
- box(p,'#192538',x+1.5*l,j+2.17,-11.47,2.38,3,.19)
- box(p,rand()<.53?lamp:'#3481ad',x+1.5*l,j+2.17,-11.32,1.97,2.6,.15)
- box(p,'#24253c',x+1.5*l,j+2.17,-11.2,.1,2.6,.12)
- }}
- if(i%2){
- cyl(p,'#6a392b',x,2.35,-9,.5,4.7,.5)
- for(let j=0;j<10;j++)ball(p,j%2?'#27874c':'#7ab434',x+sin(j)*1.5,4.6+rand()*2,-9+cos(j),3,3.1,3)
- }}
- for(const x of [-4.8,4.8]){
- cyl(p,'#163344',x,3.47,-2.5,.14,6.94,.14)
- cyl(p,'#162837',x,.68,-2.5,.48,1.35,.48)
- ball(p,lamp,x,7,-2.5,.94,1.28,.94)
- cyl(p,'#133246',x,7.61,-2.5,1.12,.18,1.12)
- }
 }
 function vehicle(p,signs){
  const g=group(p,0,0,-6)
@@ -84,14 +60,14 @@ function vehicle(p,signs){
 }
 export function buildSets(root,signs={}){
  const room=group(root),shop=group(root),stop=group(root),town=group(root)
- street(town)
+ market(town,shop,room)
  const bus=vehicle(stop,signs)
- label(stop,'TRẠM 12',-2.7,5,-1.55,2.5,.87,'#006866')
- cyl(stop,'#c8dae2',-2.7,2.5,-1.63,.15,5,.15)
+ label(stop,'12',-3.48,5,-1.55,1.07,1.06,'#006866')
+ cyl(stop,'#c8dae2',-3.48,2.5,-1.63,.15,5,.15)
  box(stop,wood,0,.89,-1.53,6,.26,1.26)
  for(let x of [-2.5,2.5])box(stop,'#1f253e',x,.42,-1.53,.21,.84,1.08)
- box(shop,brick,0,4.4,-5,24,12,1)
- box(shop,wood,0,-.222,1,26,.44,25)
+ box(shop,brick,0,7.5,-5,35,18,1)
+ box(shop,wood,0,-.222,2,38,.44,41)
  for(let x of [-4,0,4]){
  box(shop,'#73331e',x,3.45,-4,3.95,6.44,.78)
  box(shop,'#371a20',x,3.45,-3.58,3.64,6.05,.19)
@@ -104,7 +80,7 @@ export function buildSets(root,signs={}){
  box(shop,col,i*.91,7.31,-2,.91,.17,4.2).rotation.x=.16
  box(shop,col,i*.91,6.54,.07,.909,.99,.12)
  }
- label(shop,signs.shop||'BÁNH MÌ NGOẠI',0,6.3,.21,6.82,1.03,'#971d25')
+ const bakery=label(shop,signs.shop||'BÁNH MÌ',0,6.55,.21,4.1,.93,'#971d25')
  for(let j of [-1,1]){
  box(shop,wood,4.4*j,2,-.9,1.5,4,2)
  for(let i=0;i<6;i++)loaf(shop,4.4*j+rand()-.5,4.46+rand()*.75,-1+rand(),.85).rotation.z=j*1.16
@@ -125,7 +101,7 @@ export function buildSets(root,signs={}){
  }
  for(let i=-2;i<=2;i++)for(let y=0;y<4;y++)parcel(room,i*2.02,.63+1.55*y,-8.9)
  label(room,'KHO ĐỒ THẤT LẠC',0,6.93,-9,7.65,1)
- return {room,town,shop,stop,bus}
+ return {bakery,room,town,shop,stop,bus}
 }
 export function props(root,signs={}){
  const all={}
@@ -146,7 +122,10 @@ export function props(root,signs={}){
  cyl(clock,'#fff0bc',0,0,.19,1.94,.085,1.94).rotation.x=PI/2
  for(let i=0;i<12;i++)box(clock,'#43232a',sin(i*PI/6)*.84,cos(i*PI/6)*.84,.25,.069,.176,.05).rotation.z=-i*PI/6
  const hand=group(clock,0,0,.31);box(hand,'#ea2410',0,.33,0,.085,.84,.09)
- box(clock,'#2b2431',-.21,.09,.26,.58,.105,.05).rotation.z=-.42
+ const hour=group(clock,0,0,.27)
+ box(hour,'#292038',0,.24,0,.095,.54,.05)
+ cyl(clock,'#f9ac3a',0,0,.37,.18,.08,.18).rotation.x=PI/2
+ for(let k=0;k<60;k++)if(k%5)box(clock,'#725744',sin(k*PI/30)*.86,cos(k*PI/30)*.86,.245,.024,.053,.03)
  const sparks=Array.from({length:52},(_,i)=>box(all.glow,i%2?lamp:mint,0,0,0,.1,.18,.1))
  const meal=all.meal=group(root)
  box(meal,wood,0,-.55,0,6,.28,1.86)
@@ -157,7 +136,7 @@ export function props(root,signs={}){
  }
  const crumbs=all.crumbs=group(root)
  for(const j of [-1,1])ball(crumbs,'#ffcf61',.97*j,.52,0,.61,.56,.62)
- for(const [id,text] of [['tag','MẤT  •  THỜI GIAN'],['dated',(signs.parcel||'HÂY HÔ')+'   05 / 12']]){
+ for(const [id,text] of [['tag','MẤT  •  THỜI GIAN'],['dated',(signs.parcel||'RÔ')+'   05 / 12']]){
  const q=all[id]=group(root)
  parcel(q,0,0,0)
  label(q,text,0,0,.693,1.82,.52,'#fff3cf','#391523')
@@ -172,6 +151,6 @@ export function props(root,signs={}){
  box(seat,wood,0,.93,0,2.54,.18,1.82)
  for(let j of [-1,1])box(seat,wood,1.1*j,.49,0,.21,.96,1.65)
  const cases=all.cases=group(root),tops=[]
- for(let x=-2;x<=2;x++)tops.push(parcel(cases,x*2.09,0,0,true,signs.parcel))
- return {all,hand,lid,sparks,tops}
+ for(let x=-2;x<=2;x++)tops.push(parcel(cases,x*2.09,0,0,false))
+ return {all,hour,hand,lid,sparks,tops}
 }

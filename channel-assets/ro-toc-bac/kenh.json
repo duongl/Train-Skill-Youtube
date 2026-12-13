@@ -1,6 +1,6 @@
 {
   "id": "ro-toc-bac",
-  "name": "Rô tóc bạc",
+  "name": "Dàn nhân vật của Rô",
   "narrator": "ro",
   "cast": {
     "ro": "thuong-xuyen/ro",
@@ -15,7 +15,7 @@
   "guide": "ke-chuyen.md",
   "signs": {
     "bus": "12   •   BẾN CHỢ",
-    "shop": "BÁNH MÌ BÀ TƯ",
-    "parcel": "RÔ"
+    "shop": "BÁNH MÌ",
+    "parcel": "05 : 00"
   }
 }

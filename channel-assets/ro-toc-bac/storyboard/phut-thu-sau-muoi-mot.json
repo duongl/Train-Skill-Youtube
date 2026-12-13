@@ -17,7 +17,9 @@
       "cue": "chậm đúng một",
       "shot": "detail",
       "fx": "freeze",
-      "before": "none"
+      "before": "none",
+      "move": "crane",
+      "reveal": "punch"
     },
     {
       "id": "R02",
@@ -32,7 +34,9 @@
       "text": "Rô, cậu nhìn kìa! Kim giây đứng im rồi!",
       "cue": "Kim giây đứng",
       "shot": "close",
-      "fx": "freeze"
+      "fx": "freeze",
+      "move": "pull",
+      "reveal": "pan"
     },
     {
       "id": "R03",
@@ -47,7 +51,9 @@
       "text": "Ông thay pin ba lần rồi con ạ. Nó cứ đợi đúng năm giờ mới đứng.",
       "cue": "Nó cứ đợi",
       "shot": "detail",
-      "fx": "freeze"
+      "fx": "freeze",
+      "move": "arc",
+      "reveal": "punch"
     },
     {
       "id": "R04",
@@ -61,7 +67,9 @@
       "light": "sun",
       "text": "Tôi quyết định đi tìm kẻ trộm một phút của cả thị trấn.",
       "cue": "kẻ trộm một",
-      "shot": "wide"
+      "shot": "wide",
+      "move": "track",
+      "reveal": "push"
     },
     {
       "id": "R05",
@@ -75,7 +83,9 @@
       "light": "sun",
       "text": "Mình giao hàng ở đây suốt. Cứ năm giờ là có một cô bé chạy qua.",
       "cue": "Cứ năm giờ",
-      "shot": "close"
+      "shot": "close",
+      "move": "track",
+      "reveal": "pan"
     },
     {
       "id": "R06",
@@ -93,7 +103,9 @@
       "crowd": [
         "tin",
         "mi"
-      ]
+      ],
+      "move": "crane",
+      "reveal": "pan"
     },
     {
       "id": "R07",
@@ -107,7 +119,9 @@
       "light": "sun",
       "text": "Ngày nào nó cũng xin bà cắt ổ bánh làm đôi.",
       "cue": "cắt ổ bánh",
-      "shot": "table"
+      "shot": "table",
+      "move": "pull",
+      "reveal": "punch"
     },
     {
       "id": "R08",
@@ -123,7 +137,9 @@
       "cue": "đứng ngay sau",
       "shot": "close",
       "afterActor": "na",
-      "before": "none"
+      "before": "none",
+      "move": "push",
+      "reveal": "pan"
     },
     {
       "id": "R09",
@@ -137,7 +153,9 @@
       "light": "sun",
       "text": "Anh ơi, anh có thể chạy ra giữ xe cho em một chút không?",
       "cue": "anh có thể",
-      "shot": "close"
+      "shot": "close",
+      "move": "pull",
+      "reveal": "push"
     },
     {
       "id": "R10",
@@ -157,7 +175,9 @@
       ],
       "afterActor": "bac-sau",
       "before": "none",
-      "fx": "wait"
+      "fx": "wait",
+      "move": "track",
+      "reveal": "pan"
     },
     {
       "id": "R11",
@@ -172,7 +192,9 @@
       "text": "Bác cố tình cho đồng hồ nghỉ một phút, để con bé kịp chuyến cuối mà!",
       "cue": "để con bé",
       "shot": "close",
-      "fx": "freeze"
+      "fx": "freeze",
+      "move": "arc",
+      "reveal": "push"
     },
     {
       "id": "R12",
@@ -191,7 +213,9 @@
         "co-lan",
         "tin"
       ],
-      "fx": "give"
+      "fx": "give",
+      "move": "arc",
+      "reveal": "crane"
     },
     {
       "id": "R13",
@@ -205,7 +229,9 @@
       "light": "sun",
       "text": "Vậy là cậu tìm thấy kẻ trộm thời gian rồi hả?",
       "cue": "kẻ trộm thời",
-      "shot": "wide"
+      "shot": "wide",
+      "move": "arc",
+      "reveal": "pan"
     },
     {
       "id": "R14",
@@ -221,7 +247,9 @@
       "cue": "Hôm sau, chính",
       "shot": "detail",
       "before": "none",
-      "fx": "reverse"
+      "fx": "reverse",
+      "move": "pull",
+      "reveal": "punch"
     }
   ]
 }

@@ -13,7 +13,8 @@
       "prop": "bus",
       "cue": "chuyên trả đồ",
       "light": "night",
-      "shot": "wide"
+      "shot": "wide",
+      "move": "crane"
     },
     {
       "id": "S02",
@@ -160,7 +161,8 @@
       "prop": "box",
       "cue": "trên nắp ghi",
       "light": "night",
-      "shot": "detail"
+      "shot": "detail",
+      "readAddress": true
     },
     {
       "id": "S13",
@@ -347,7 +349,8 @@
       "face": "grin",
       "prop": "none",
       "cue": "ngoại cháu có",
-      "light": "night"
+      "light": "night",
+      "reveal": "pan"
     },
     {
       "id": "S27",
@@ -519,7 +522,8 @@
       "cue": "rồi chạy một",
       "light": "night",
       "before": "none",
-      "shot": "wide"
+      "shot": "wide",
+      "reveal": "pan"
     },
     {
       "id": "S40",
@@ -531,7 +535,8 @@
       "face": "wow",
       "prop": "none",
       "cue": "hai tay giấu",
-      "light": "night"
+      "light": "night",
+      "reveal": "pan"
     },
     {
       "id": "S41",
@@ -544,7 +549,8 @@
       "prop": "none",
       "cue": "bánh nằm trong",
       "light": "night",
-      "shot": "wide"
+      "shot": "wide",
+      "reveal": "pan"
     },
     {
       "id": "S42",
@@ -602,7 +608,8 @@
       "light": "night",
       "shot": "wide",
       "before": "glow",
-      "fx": "release"
+      "fx": "release",
+      "reveal": "pan"
     },
     {
       "id": "S46",

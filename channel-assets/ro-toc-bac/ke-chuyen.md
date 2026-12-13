@@ -1,6 +1,8 @@
-# Rô tóc bạc
+# Hồ sơ nhân vật Rô
 
-Rô là người kể, cũng là người đoán sai đầu tiên. Cậu xưng tôi, đôi khi gọi bạn. Tóc bạc vuốt lệch, tai nghe viền xanh ngọc, áo khoác xanh đen có tên RÔ. Dùng giọng tổng hợp ro-toi-choi đã lưu trong kho chung.
+Rô là người kể, cũng là người đoán sai đầu tiên. Cậu xưng tôi, đôi khi gọi bạn. Tóc bạc vuốt lệch, tai nghe viền xanh ngọc, áo khoác xanh đen viền xanh ngọc, không chữ. Dùng giọng tổng hợp ro-toi-choi đã lưu trong kho chung.
+
+Đây là mã thư viện nội bộ, chưa đặt tên kênh. Không giới thiệu kênh bằng hình hay tiếng. Không in tên, số hiệu, logo lên người, mũ và áo. Gọi nhau tự nhiên qua đối thoại.
 
 ## Cách kể
 Mở bằng một việc tưởng bình thường bị sai đúng một chi tiết. Cho người xem nhìn rõ chi tiết đó. Rô phản ứng nhanh, đoán một nguyên nhân hơi quá đà rồi chạy đi kiểm tra. Mi thử bác lại bằng thứ cô vừa trông thấy. Mỗi nhân chứng chỉ thêm một mẩu thông tin họ biết.

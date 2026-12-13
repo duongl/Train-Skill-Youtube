@@ -94,6 +94,7 @@ def main():
     web=work/'web'
     web.mkdir(exist_ok=True,parents=True)
     for f in (HERE/'assets').glob('*.js'):shutil.copy(f,web)
+    shutil.copy(HERE/'assets/BeVietnamPro-Black.ttf',web)
     shutil.copy(HERE.parent/'phim-ke-chuyen-2d-vector/resources/vendor/three.module.min.js',web)
     (web/'index.html').write_text('<meta charset=utf-8><link rel=icon href="data:,"><script type=module src="film.js"></script>')
     data=prepare(read(args.spec),work)

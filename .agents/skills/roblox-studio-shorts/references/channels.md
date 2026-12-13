@@ -2,6 +2,8 @@
 
 Mọi đường dẫn bên dưới tính từ gốc repo. Với Rô tóc bạc dùng channel-assets/ro-toc-bac. Mở index.html để xem dàn nhân vật, lọc vai, xem bốn biểu cảm, nghe giọng và so sánh các tập. File HTML cần các tài nguyên tương đối bên cạnh. Giữ nguyên cấu trúc thư mục.
 
+Mã ro-toc-bac chỉ dùng nội bộ. Giữ trang phục và mũ không chữ. Không đọc tên kênh hoặc đưa lên phim.
+
 ## Hồ sơ lâu dài
 
 - kenh.json chứa ID, tên kênh, narrator, cast, guide và các biển hiệu signs. Lưu hướng dẫn ngôi kể, nhịp điệu và cấu trúc câu chuyện ở ke-chuyen.md.
