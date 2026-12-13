@@ -135,6 +135,7 @@ def synth_omnivoice(lines, prof, tmp_dir):
         json.dump({
             "lines": enriched,
             "pt_path": pt_path,
+            "preserve_short_syllables": prof.get("preserve_short_syllables", False),
             "ref_wav": ref_wav,
             "ref_text": ref_text,
             "num_step": num_step,
@@ -158,7 +159,8 @@ def clean_omnivoice_clip(wav_np, sr=24000):
     rms = np.array([float(np.sqrt(np.mean(x[i*hop:(i+1)*hop]**2))) for i in range(n_fr)])
     peak = max(float(np.max(rms)), 1e-6)
     thr = max(0.012, peak * 0.055)
-    active = rms > thr
+    preserve = job.get("preserve_short_syllables", False)
+    active = rms > (max(.003, peak * .012) if preserve else thr)
     # Find speech runs (start_frame, end_frame)
     runs = []
     i = 0
@@ -175,12 +177,12 @@ def clean_omnivoice_clip(wav_np, sr=24000):
     end_fr = n_fr
     if runs:
         # Drop any tiny isolated leading artifact burst (<= 220ms) separated by >= 70ms quiet gap from real speech!
-        while len(runs) >= 2 and runs[0][0] < 45 and (runs[0][1] - runs[0][0]) <= 22 and (runs[1][0] - runs[0][1]) >= 7:
+        while not preserve and len(runs) >= 2 and runs[0][0] < 45 and (runs[0][1] - runs[0][0]) <= 22 and (runs[1][0] - runs[0][1]) >= 7:
             runs.pop(0)
         # Drop any tiny isolated trailing artifact pop (<= 160ms) separated by >= 80ms quiet gap after real speech!
-        while len(runs) >= 2 and (runs[-1][1] - runs[-1][0]) <= 16 and (runs[-1][0] - runs[-2][1]) >= 8:
+        while not preserve and len(runs) >= 2 and (runs[-1][1] - runs[-1][0]) <= 16 and (runs[-1][0] - runs[-2][1]) >= 8:
             runs.pop()
-        start_fr = max(0, runs[0][0] - 2)
+        start_fr = max(0, runs[0][0] - (5 if preserve else 2))
         end_fr = min(n_fr, runs[-1][1] + 5)
     x = x[start_fr * hop : end_fr * hop].copy()
     # 2. Apply silky micro fade-in (18ms) and fade-out (35ms) to eliminate hard splice clicks/chokes!

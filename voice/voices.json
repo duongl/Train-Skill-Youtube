@@ -25,6 +25,15 @@
       "engine": "omnivoice",
       "language": "vi",
       "style": "Tư vấn chuyên nghiệp, gãy gọn, rõ con số báo giá & CTA chuẩn TikTok/Facebook Reels"
+    },
+    {
+      "folder": "voice/ro-toi-choi",
+      "id": "ro-toi-choi",
+      "display_name": "Rô Tới Chơi · giọng tổng hợp",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "Nam, khẩu âm Nam Bộ, kể nhanh ngôi tôi, tò mò, ngắt gọn, hạ giọng ở điểm đảo nghĩa",
+      "source_url": "https://www.youtube.com/shorts/wWsFp5iMMek"
     }
   ]
 }

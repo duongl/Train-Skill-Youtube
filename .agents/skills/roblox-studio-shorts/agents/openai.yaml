@@ -1,0 +1,4 @@
+interface:
+  display_name: "Roblox Studio Shorts · Hây Hô"
+  short_description: "Viết và dựng phim ngắn 3D dọc kể chuyện tiếng Việt"
+  default_prompt: "Dùng $roblox-studio-shorts để kể một truyện mới về một quy luật lạ trong thị trấn và dựng Short 9:16."

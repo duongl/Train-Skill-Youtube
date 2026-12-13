@@ -1,0 +1,87 @@
+{
+  "id": "ro-toi-choi",
+  "display_name": "Rô Tới Chơi · giọng tổng hợp",
+  "aliases": [
+    "ro toi choi",
+    "rotoichoi",
+    "Rô Tới Chơi"
+  ],
+  "language": "vi",
+  "gender": "male",
+  "style": "Nam, khẩu âm Nam Bộ, kể nhanh ngôi tôi, tò mò, ngắt gọn, hạ giọng ở điểm đảo nghĩa",
+  "persona_file": "persona.md",
+  "source_url": "https://www.youtube.com/shorts/wWsFp5iMMek",
+  "source_title": "Rừng người đá",
+  "engine": "omnivoice",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "fallback_edge_rate": "+10%",
+  "ref_audio": "ref_clean.wav",
+  "ref_text_file": "ref_text.txt",
+  "ref_text": "Rừng chia làm nhiều vòng lồng vào nhau. Mỗi vòng có một hàng cột đá bao quanh. Giữa rừng với làng chỉ có một hàng rào gỗ thấp ngang hông. Luật truyền đời bắt bạn vào rừng lúc chập tối và ra trước bình minh.",
+  "ref_window_sec": [
+    6.895,
+    15.775
+  ],
+  "ref_duration_sec": 9.01,
+  "alt_ref_audio": "ref_alt.wav",
+  "alt_ref_text": "Bố tôi có tên ở hàng thứ năm, nhưng đã đánh đổi bằng một vết sẹo dài trên vai. Hàng thứ chín trên đỉnh bảng chỉ có một dấu gạch chéo đỏ, vì chưa ai vào tới vòng chín mà còn sống trở về.",
+  "acoustics": {
+    "median_f0_hz": 153.8,
+    "estimated_wpm": 299.7,
+    "sample_rate": 24000,
+    "source_median_f0_hz": 163.3
+  },
+  "omnivoice_params": {
+    "language": "vi",
+    "num_step": 36,
+    "guidance_scale": 2.0,
+    "speed": 0.95
+  },
+  "tone_presets": {
+    "normal": {
+      "speed": 0.95,
+      "edge_rate": "+8%",
+      "pause_before": 0,
+      "pause_after": 0.09
+    },
+    "banter": {
+      "speed": 0.98,
+      "edge_rate": "+12%",
+      "pause_before": 0,
+      "pause_after": 0.08
+    },
+    "joke": {
+      "speed": 0.99,
+      "edge_rate": "+11%",
+      "pause_before": 0,
+      "pause_after": 0.1
+    },
+    "punchline": {
+      "speed": 0.93,
+      "edge_rate": "+6%",
+      "pause_before": 0.07,
+      "pause_after": 0.24
+    },
+    "serious": {
+      "speed": 0.92,
+      "edge_rate": "+3%",
+      "pause_before": 0.05,
+      "pause_after": 0.18
+    },
+    "suspense": {
+      "speed": 0.91,
+      "edge_rate": "+1%",
+      "pause_before": 0.08,
+      "pause_after": 0.21
+    },
+    "chapter_title": {
+      "speed": 0.94,
+      "edge_rate": "+4%",
+      "pause_before": 0.2,
+      "pause_after": 0.18
+    }
+  },
+  "preserve_short_syllables": true
+}
