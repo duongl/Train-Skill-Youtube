@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Thư viện nhân vật</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#101c34;--teal:#006961;--paper:#f5f4ef}
+body{margin:0;background:var(--paper);font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--navy)}
+main{max-width:1440px;margin:auto}
+section{padding:32px 44px;background:var(--paper)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:24px}
+h1,h2,h3,p{margin:0}
+h1,h2{font-size:clamp(30px,4vw,52px);letter-spacing:-.04em;line-height:1.2}
+small,.stamp{font-size:13px;font-weight:700;color:var(--teal);letter-spacing:.1em;text-transform:uppercase}
+button,a,select{border:none;font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+a{color:var(--teal)}
+button,select{padding:9px 16px;border-radius:40px;background:#e5e6e4;color:var(--navy)}
+button.active,.person button{color:white;background:var(--navy)}
+button:hover,.person button:hover,.person button.active{background:var(--teal);color:white}
+#grid,#scenes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+article{overflow:hidden;background:white;border-radius:18px;border:1px solid #19274818}
+.portrait{height:228px;position:relative;background:linear-gradient(145deg,#fff7,var(--bg))}
+.portrait:before{position:absolute;content:"";width:185px;height:185px;left:50%;top:50%;transform:translate(-50%,-50%);background:#ffffff65;border-radius:100%}
+.portrait img{width:100%;height:100%;position:relative;object-fit:contain;filter:drop-shadow(0 9px 5px #17253925)}
+.portrait span{position:absolute;top:12px;left:16px;font:700 14px Consolas;color:#162344a0}
+.info{padding:14px 18px 17px}
+h3{font-size:24px}
+.info p{font-size:15px;color:#445266;margin:2px 0}
+.info button{font-size:14px}
+details{margin-top:10px}
+summary{cursor:pointer;color:var(--teal);font-weight:600;font-size:14px}
+details img{width:100%;background:#e8edf3;border-radius:8px;margin:8px 0}
+#guide{background:var(--navy);color:#f3f4fe;margin:5px 44px;padding:21px 28px;border-radius:16px;white-space:pre-wrap}
+#guide summary{font-size:19px;color:#71f2de}
+#guide p{max-width:880px}
+#scenes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.frames{display:flex;gap:3px;background:#162644;justify-content:center}
+figure{position:relative;margin:0;width:50%}
+figure img{width:100%;display:block}
+figcaption{position:absolute;left:8px;top:8px;color:white;background:#0a1028d9;border-radius:6px;padding:3px 7px;font:600 14px Consolas}
+#scenes h3{font-size:19px}
+#scenes .info p{color:var(--navy);font-size:16px}
+#scenes small{text-transform:none;letter-spacing:0;font-size:14px}
+#scenes .row{margin-bottom:6px}#scenes button{font-size:14px;padding:6px 12px}
+select{max-width:100%}
+footer{padding:30px 44px}
+@media(max-width:1050px){#grid,#scenes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){section{padding:18px 14px}#grid,#scenes{grid-template-columns:minmax(0,1fr)}#guide{margin:8px 14px}button{font-size:13px;padding:8px 11px}nav{gap:5px}}
+</style>
+<main>
+<section id="people">
+<header><div><small>Thư viện nhân vật &nbsp; / &nbsp; 3D Shorts</small><h1></h1></div>
+<nav><button class="active">Tất cả</button><button>Thường xuyên</button><button>Quần chúng</button></nav></header>
+<div id="grid"></div>
+</section>
+<details id="guide"><summary>Cách kể và giọng điệu của kênh</summary><p></p></details>
+<section id="board">
+<header><div><small id="summary"></small><h2></h2></div><select aria-label="Chọn tập"></select></header>
+<div id="scenes"></div>
+</section>
+<footer>Giọng tổng hợp bằng OmniVoice. Chọn “Nghe giọng” để đối chiếu từng vai.</footer>
+<audio></audio>
+</main>
+<script>
+const data=/*DATA*/
+const $=s=>document.querySelector(s),player=$('audio')
+function el(parent,tag,text,cls){
+ const n=document.createElement(tag)
+ if(text)n.textContent=text
+ if(cls)n.className=cls
+ parent.append(n)
+ return n
+}
+const colors=['#79cacc','#f6a9bb','#a9c7e5','#f6c9a3','#ffcc7b','#beb1ed','#8fc8ee','#a9d9b6']
+$('h1').textContent=document.title=data.name
+$('#guide p').textContent=data.guide.replace(/^#+ /gm,'')
+let playing
+function idle(){
+ if(playing){playing.classList.remove('active');playing.textContent=playing.dataset.label}
+ playing=null
+}
+player.onended=idle
+function bind(hear,src){
+ hear.dataset.label=hear.textContent
+ hear.onclick=async()=>{
+  const same=playing===hear
+  player.pause();idle()
+  if(same)return
+  playing=hear;hear.textContent='Ⅱ  Dừng';hear.classList.add('active')
+  player.src=src
+  try{await player.play()}catch(e){if(playing===hear){idle();hear.textContent='Thiếu âm thanh'}}
+ }
+}
+data.cast.forEach((p,i)=>{
+ const card=el($('#grid'),'article','','person')
+ card.dataset.group=p.folder.split('/')[0]
+ const pic=el(card,'div','','portrait')
+ pic.style.setProperty('--bg',colors[i%colors.length])
+ el(pic,'span',String(i+1).padStart(2,'0'))
+ const image=el(pic,'img')
+ image.src=p.image;image.alt=p.name
+ const info=el(card,'div','','info'),row=el(info,'div','','row')
+ el(row,'h3',p.name)
+ const hear=el(row,'button','▶  Nghe giọng')
+ bind(hear,p.voiceSample)
+ el(info,'p',p.role)
+ el(info,'p',p.timbre)
+ const more=el(info,'details')
+ el(more,'summary','Biểu cảm và cách nói')
+ el(more,'img').src=p.faces
+ el(more,'p',p.delivery)
+ el(more,'a','Hồ sơ · '+p.voice).href=p.folder+'/nhan-vat.json'
+})
+document.querySelectorAll('nav button').forEach((btn,i)=>btn.onclick=()=>{
+ player.pause();idle()
+ $('nav .active').classList.remove('active');btn.classList.add('active')
+ document.querySelectorAll('.person').forEach(card=>card.hidden=!!i&&card.dataset.group!==['','thuong-xuyen','quan-chung'][i])
+})
+const names=Object.fromEntries(data.cast.map(p=>[p.id,p.name]))
+const select=$('select')
+for(const [key,ep] of Object.entries(data.episodes))el(select,'option',ep.title).value=key
+select.onchange=()=>{
+ player.pause();idle()
+ const ep=data.episodes[select.value]
+ $('#summary').textContent='Bảng phân cảnh   /   '+ep.seconds+' giây   /   '+ep.shots.length+' góc máy'
+ $('h2').textContent=ep.title
+ $('#scenes').replaceChildren()
+ let last,frames
+ for(const shot of ep.shots){
+  if(last!==shot.line){
+   const card=el($('#scenes'),'article')
+   frames=el(card,'div','','frames')
+   const info=el(card,'div','','info'),row=el(info,'div','','row')
+   el(row,'h3',names[shot.who]+' nói')
+   el(row,'small',shot.line+'  ·  '+shot.tone)
+   if(shot.audio)bind(el(row,'button','▶  Nghe câu'),shot.audio)
+   el(info,'p',shot.text)
+   last=shot.line
+  }
+  const fig=el(frames,'figure')
+  const im=el(fig,'img');im.src=shot.img;im.alt=names[shot.actor]
+  el(fig,'figcaption',shot.start.toFixed(2)+'s · '+names[shot.actor])
+ }
+}
+select.onchange()
+</script>
+</html>

@@ -1,0 +1,62 @@
+{
+  "id": "ro-na",
+  "display_name": "Rô tóc bạc · Na",
+  "language": "vi",
+  "gender": "female",
+  "style": "nữ nhỏ tuổi, tò mò",
+  "engine": "omnivoice",
+  "persona_file": "persona.md",
+  "source_title": "OmniVoice Voice Design",
+  "instruct": "female, child, high pitch",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "ref_text": "Ở lớp em có một cái hộp màu vàng, bên trong toàn là những viên bi. Em thích nhất là viên màu xanh, vì nó trông giống hệt một giọt nước.",
+  "ref_text_file": "ref_text.txt",
+  "ref_audio": "ref_clean.wav",
+  "ref_duration_sec": 7.92,
+  "preserve_short_syllables": true,
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-HoaiMyNeural",
+  "omnivoice_params": {
+    "language": "vi",
+    "speed": 1.02,
+    "num_step": 32,
+    "guidance_scale": 2
+  },
+  "tone_presets": {
+    "normal": {
+      "speed": 1.02,
+      "pause_before": 0,
+      "pause_after": 0.16
+    },
+    "banter": {
+      "speed": 1.05,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "joke": {
+      "speed": 1.06,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "punchline": {
+      "speed": 1.01,
+      "pause_before": 0.06,
+      "pause_after": 0.3
+    },
+    "serious": {
+      "speed": 0.99,
+      "pause_before": 0.06,
+      "pause_after": 0.28
+    },
+    "suspense": {
+      "speed": 0.98,
+      "pause_before": 0.06,
+      "pause_after": 0.25
+    },
+    "chapter_title": {
+      "speed": 1.02,
+      "pause_before": 0,
+      "pause_after": 0.33
+    }
+  }
+}

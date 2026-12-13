@@ -1,0 +1,21 @@
+{
+  "id": "ro-toc-bac",
+  "name": "Rô tóc bạc",
+  "narrator": "ro",
+  "cast": {
+    "ro": "thuong-xuyen/ro",
+    "mi": "thuong-xuyen/mi",
+    "ong-bay": "thuong-xuyen/ong-bay",
+    "ba-tu": "thuong-xuyen/ba-tu",
+    "tin": "quan-chung/tin",
+    "co-lan": "quan-chung/co-lan",
+    "bac-sau": "quan-chung/bac-sau",
+    "na": "quan-chung/na"
+  },
+  "guide": "ke-chuyen.md",
+  "signs": {
+    "bus": "12   •   BẾN CHỢ",
+    "shop": "BÁNH MÌ BÀ TƯ",
+    "parcel": "RÔ"
+  }
+}

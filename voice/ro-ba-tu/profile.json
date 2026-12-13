@@ -1,0 +1,62 @@
+{
+  "id": "ro-ba-tu",
+  "display_name": "Rô tóc bạc · Bà Tư",
+  "language": "vi",
+  "gender": "female",
+  "style": "nữ cao tuổi, ấm và từ tốn",
+  "engine": "omnivoice",
+  "persona_file": "persona.md",
+  "source_title": "OmniVoice Voice Design",
+  "instruct": "female, elderly, low pitch",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "ref_text": "Con ghé vào đây ngồi cho đỡ mỏi chân. Bà vừa lấy bánh ra khỏi lò, để bà chọn cho con một cái thật giòn, ăn lúc còn nóng mới ngon.",
+  "ref_text_file": "ref_text.txt",
+  "ref_audio": "ref_clean.wav",
+  "ref_duration_sec": 8.44,
+  "preserve_short_syllables": true,
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-HoaiMyNeural",
+  "omnivoice_params": {
+    "language": "vi",
+    "speed": 0.95,
+    "num_step": 32,
+    "guidance_scale": 2
+  },
+  "tone_presets": {
+    "normal": {
+      "speed": 0.95,
+      "pause_before": 0,
+      "pause_after": 0.16
+    },
+    "banter": {
+      "speed": 0.98,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "joke": {
+      "speed": 0.99,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "punchline": {
+      "speed": 0.94,
+      "pause_before": 0.06,
+      "pause_after": 0.3
+    },
+    "serious": {
+      "speed": 0.92,
+      "pause_before": 0.06,
+      "pause_after": 0.28
+    },
+    "suspense": {
+      "speed": 0.91,
+      "pause_before": 0.06,
+      "pause_after": 0.25
+    },
+    "chapter_title": {
+      "speed": 0.95,
+      "pause_before": 0,
+      "pause_after": 0.33
+    }
+  }
+}

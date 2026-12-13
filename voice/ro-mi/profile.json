@@ -1,0 +1,62 @@
+{
+  "id": "ro-mi",
+  "display_name": "Rô tóc bạc · Mi",
+  "language": "vi",
+  "gender": "female",
+  "style": "nữ trẻ, nhanh và sắc",
+  "engine": "omnivoice",
+  "persona_file": "persona.md",
+  "source_title": "OmniVoice Voice Design",
+  "instruct": "female, young adult, high pitch",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "ref_text": "Cậu chờ một chút, cái đèn trên gác vừa sáng lần thứ hai rồi đấy. Nếu cửa hàng đã đóng từ chiều thì ai đang ở trong đó nhỉ?",
+  "ref_text_file": "ref_text.txt",
+  "ref_audio": "ref_clean.wav",
+  "ref_duration_sec": 7.07,
+  "preserve_short_syllables": true,
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-HoaiMyNeural",
+  "omnivoice_params": {
+    "language": "vi",
+    "speed": 1.04,
+    "num_step": 32,
+    "guidance_scale": 2
+  },
+  "tone_presets": {
+    "normal": {
+      "speed": 1.04,
+      "pause_before": 0,
+      "pause_after": 0.16
+    },
+    "banter": {
+      "speed": 1.07,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "joke": {
+      "speed": 1.08,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "punchline": {
+      "speed": 1.03,
+      "pause_before": 0.06,
+      "pause_after": 0.3
+    },
+    "serious": {
+      "speed": 1.01,
+      "pause_before": 0.06,
+      "pause_after": 0.28
+    },
+    "suspense": {
+      "speed": 1.0,
+      "pause_before": 0.06,
+      "pause_after": 0.25
+    },
+    "chapter_title": {
+      "speed": 1.04,
+      "pause_before": 0,
+      "pause_after": 0.33
+    }
+  }
+}

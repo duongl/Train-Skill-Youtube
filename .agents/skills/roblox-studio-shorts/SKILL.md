@@ -1,18 +1,24 @@
 ---
 name: roblox-studio-shorts
-description: Viết ý tưởng, kịch bản, dựng bảng phân cảnh hoặc xuất phim 3D dọc kiểu Roblox Studio cho YouTube Shorts. Dùng khi người dùng gọi Roblox, brolox studio, Rô Tới Chơi, truyện luật lạ, phim khối vuông kể ngôi tôi, hoặc muốn dựng thử trong Studio. Hỗ trợ kịch bản riêng và dựng MP4 qua Three.js hoặc bố trí cảnh Roblox Studio qua RBXMX.
+description: Viết ý tưởng, kịch bản, dựng bảng phân cảnh hoặc xuất phim 3D dọc kiểu Roblox Studio cho YouTube Shorts. Dùng khi người dùng gọi Roblox, brolox studio, Rô tóc bạc, thư viện dàn vai đa giọng, Rô Tới Chơi, truyện luật lạ, phim khối vuông kể ngôi tôi, hoặc muốn dựng thử trong Studio. Hỗ trợ kịch bản riêng và dựng MP4 qua Three.js hoặc bố trí cảnh Roblox Studio qua RBXMX.
 ---
 
 # Roblox Studio Shorts
 
 Đọc AGENTS.md, charactor/hayho_brand_and_bios.md, hai tài liệu cinematic-directing-mastery và vietnamese-heritage-bible trong papercraft/references, rồi đọc persona.md của giọng chọn trước khi soạn lời. Đọc [quy tắc kể và nguồn](references/writing.md). Tạo truyện mới, không sao lại nhân vật, âm thanh nền hay tình tiết của kênh mẫu.
 
+## Chọn kênh trước khi viết
+
+Khi làm kênh Rô hoặc Rô tóc bạc, dùng [thư viện Rô](../../../channel-assets/ro-toc-bac/index.html) và [quy trình đa giọng](references/channels.md). Đọc kenh.json, ke-chuyen.md, cach-noi.md và persona.md của từng vai tham gia. Giữ tên Rô, tóc bạc, áo khoác xanh đen, tai nghe xanh ngọc. Tạo tập mới từ mẫu trong thư mục storyboard của kênh và giữ trường channel. Dùng cùng kho cho nhân vật chính và quần chúng. Tách speaker khỏi actor, kiểm tra khẩu hình và lưu bảng cảnh bằng --library.
+
+Với các kênh khác, dùng hồ sơ tương ứng. Chỉ dùng mẫu Hây Hô bên dưới cho phim không có hồ sơ kênh.
+
 ## Từ ý tưởng tới cảnh
 
 1. Nếu chỉ cần ý tưởng, đưa tối đa mười tựa ngắn, mỗi tựa kèm luật, cái giá và cú đảo. Nếu đã có đề bài, đi thẳng vào bài. Khi chỉ yêu cầu viết, giao kịch bản hoặc bảng cảnh, không tự tổng hợp giọng hay render.
 2. Chọn một chi tiết phải quay lại ở kết. Dùng động từ có thể diễn được. Tạo JSON bằng cách thay toàn bộ nội dung truyện trong [mẫu](assets/demonstration.json). Đặt bản mới trong thư mục dự án con của _work_tmp. Đổi title, seconds và lines. Mẫu 157 giây, khung dọc 1080×1920. Dự trù 4,4–4,9 tiếng mỗi giây, đo lại theo WAV. Mốc này điều chỉnh theo yêu cầu, không coi 157 là chuẩn của cả kênh.
 3. Giữ bối cảnh và ngoại hình đồng nhất. Mỗi dòng có id duy nhất, text, tone, set, actor, action, face, prop, light. Đặt cue là cụm nguyên văn bắt đầu tại ranh giới từ cho nhịp thứ hai, để trống nếu chỉ có một cú máy. Không chia đều cảnh. Dùng [bảng trường và hướng dẫn Studio](references/directing.md).
-4. Dùng giọng theo yêu cầu. Nếu bỏ trống dùng nam-minh-mac-dinh theo AGENTS. Giọng ro-toi-choi là tổng hợp OmniVoice. Xác nhận đúng engine, không ghi nhận giọng dự phòng là clone. Ghi rõ nguồn giọng tổng hợp khi giao.
+4. Dùng giọng theo yêu cầu. Nếu kịch bản không có channel và bỏ trống giọng, dùng nam-minh-mac-dinh theo AGENTS. Giọng ro-toi-choi là tổng hợp OmniVoice. Xác nhận đúng engine, không ghi nhận giọng dự phòng là clone. Ghi rõ nguồn giọng tổng hợp khi giao.
 5. Với sản xuất video, chạy ở gốc repo. Cần Python, NumPy, SciPy, SoundFile, Pillow, Playwright, Edge, FFmpeg và ffprobe. Dùng lại bản Three.js đã lưu trong workspace. Ví dụ tái tạo demo đã chỉ định giọng Rô Tới Chơi, đổi biến khi dựng truyện khác.
 
 ```powershell

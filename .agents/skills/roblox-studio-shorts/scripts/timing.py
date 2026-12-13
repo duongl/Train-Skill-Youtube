@@ -37,6 +37,13 @@ def boundaries(words, audio):
     return np.array(times[::-1])*.01
 
 def prepare(spec,work):
+    channel_data={}
+    if 'channel' in spec:
+        import sys
+        sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'voice'))
+        from channel_assets import resolve
+        _, channel, cast=resolve(spec)
+        channel_data=dict(cast=cast,signs=channel.get('signs',{}),channel=channel['id'])
     voice=read(work/'voice_timeline.json')
     x,sr=sf.read(work/'voice_only.wav',dtype='float32')
     if sr!=48000 or x.ndim!=1:
@@ -51,6 +58,8 @@ def prepare(spec,work):
     for j,(a,b) in enumerate(zip(spec['lines'],voice['lines'],strict=True)):
         if (a['id'],a['text'])!=(b['id'],b['text']):
             raise ValueError('Voice and storyboard differ at '+a['id'])
+        if channel_data and (b.get('voice_id')!=a['voice_id'] or b.get('tone')!=a['tone']):
+            raise ValueError("Stale voice or tone at "+a['id'])
         words=a['text'].split()
         t=boundaries(words,x[round(b['start']*sr):round(b['end']*sr)])
         stamps=np.round((b['start']+t)*ratio,4).tolist()
@@ -67,9 +76,16 @@ def prepare(spec,work):
                 k+=1
             captions.append([stamps[i], ' '.join(words[i:k]).strip('.,!?'),i==idx and bool(idx)])
             i=k
+        if channel_data:
+            # Open the mouth only on voiced intervals in this speaker's line.
+            clip=x[round(b['start']*sr):round(b['end']*sr)]
+            windows=clip[:len(clip)//960*960].reshape(-1,960)
+            rms=np.sqrt(np.mean(windows**2,axis=1))
+            a['mouth']=(rms>max(.008,np.quantile(rms,.55))).astype(int).tolist()
+            a['mouthStep']=.02*ratio
         result.append(dict(a,start=round(b['start']*ratio,4),end=round(b['end']*ratio,4),
                            captions=captions,hit=stamps[idx],index=j))
-    data=dict(lines=result,seconds=seconds,title=spec['title'])
+    data=dict(lines=result,seconds=seconds,title=spec['title'],**channel_data)
     (work/'shots.json').write_text(json.dumps(data,ensure_ascii=False),encoding='utf8')
     print(len(result),'lines,',sum(1+bool(l.get('cue')) for l in result),'shots, tempo',round(1/ratio,4))
     return data

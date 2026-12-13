@@ -24,8 +24,8 @@ export function label(p,text,x,y,z,w,h,bg='#142743',ink='#fff5ca'){
  const o=box(p,labels.get(k),x,y,z,w,h,.025);o.userData.label=text;o.userData.ink=ink;o.userData.bg=bg;o.castShadow=false;return o
 }
 const faces={}
-function face(mood,blink,old){
- const k=mood+blink+old
+function face(mood,blink,old,talk=false){
+ const k=mood+blink+old+talk
  if(faces[k])return faces[k]
  const map=paint(512,404,c=>{
  const ink='#211323'
@@ -43,7 +43,8 @@ function face(mood,blink,old){
  }
  arc(x-j*50,sad?65:95,x,65,x+j*55,sad?109:g?93:63,11)
  }
- if(mood==='grin'){arc(188,284,260,377,333,275,10);arc(324,264,338,269,344,287,6)}
+ if(talk){oval(256,307,47,29,ink);oval(256,321,27,9,'#ff7580')}
+ else if(mood==='grin'){arc(188,284,260,377,333,275,10);arc(324,264,338,269,344,287,6)}
  else if(mood==='wow'){oval(256,317,40,50,ink);oval(256,342,25,13,'#f2747f')}
  else if(mood==='sad')arc(197,330,256,276,315,330,10)
  else arc(210,308,241,332,304,297,9)
@@ -54,26 +55,94 @@ const colors={
  boy:['#0374e9','#ff651b','#ffcd7a','#122e61'],kid:['#159bfc','#ff6615','#ffcd7a','#223971'],
  gran:['#bb3050','#dddce6','#ffd69b','#532141'],young:['#c33743','#42233a','#ffd69b','#522140'],
  driver:['#008782','#432a25','#edac67','#202642']}
-export function makeCast(root){
+// A tapered sweep, with a curved spine so the fringe reads in silhouette.
+function lock(head,color,x,y,z,dx,dy,dz,width){
+ const geo=new T.CylinderGeometry(.015,width,1,12,9)
+ const pos=geo.attributes.position
+ for(let n=0;n<pos.count;n++){
+  const t=pos.getY(n)+.5
+  const bulge=Math.min(1.16,Math.sqrt(t*6+.015))
+  const rise=t-.21*(1-t)**5
+  pos.setXYZ(n,pos.getX(n)*bulge+dx*t*t,dy*rise+.14*dx*pos.getX(n),
+              pos.getZ(n)*bulge*Math.sign(dy)+dz*t)
+ }
+ geo.computeVertexNormals()
+ mesh(head,geo,color,x,y,z,1,1,1)
+}
+function hairdo(head,torso,style,hair,coat){
+ const silver=['#a7bad7',hair,'#f9fbff','#ceddf5']
+ if(style==='hero'){
+  ball(head,silver[0],0,.77,-.14,2.07,1.18,2)
+  for(let n=0;n<13;n++){
+   const a=n*2*PI/13,x=.7*cos(a),z=.6*sin(a)
+   lock(head,silver[n%4],x,.66,z,.52+x*.15,.64+.27*sin(n*5),-.58+z*.44,.43)
+  }
+  for(let j=-2;j<=2;j++){
+   lock(head,silver[(j+4)%4],j*.29,.89,.02,.53,.98-.06*Math.abs(j),-.6,.42)
+   lock(head,silver[(j+5)%4],j*.32,.97,.58,-.31,-.54+.095*sin(j*2),.345,.297)
+  }
+  for(let j of [-1,1]){
+   cyl(head,'#16192e',j*.969,-.02,0,.72,.29,.72).rotation.z=PI/2
+   cyl(head,'#55f1f3',j*1.12,-.02,0,.51,.07,.51).rotation.z=PI/2
+   cyl(head,'#21204b',j*1.165,-.02,0,.36,.07,.36).rotation.z=PI/2
+   box(torso,'#28cfe5',j*.79,.81,.509,.095,1.56,.05)
+   box(torso,'#3165be',j*.4,.48,.52,.48,.08,.069).rotation.z=.27*j
+  }
+  box(torso,'#4793a6',0,.8,.517,.063,1.54,.065)
+  label(torso,'RÔ',0,1,.565,.84,.46,'#141c31','#61ffff')
+  return
+ }
+ if(style==='elder'){
+  ball(head,hair,0,.71,-.28,2.03,.72,1.67)
+  for(let j of [-1,1]){
+   ball(head,hair,j*.82,.45,0,.48,.94,1.07)
+   ball(head,'#f6efe7',j*.162,-.245,.862,.39,.12,.098).rotation.z=-j*.27
+  }
+  for(let y of [.36,.75,1.15])ball(torso,'#facb63',0,y,.51,.14,.14,.08)
+  label(torso,'07',.55,1.08,.52,.47,.33)
+  return
+ }
+ ball(head,hair,0,.76,-.15,2.2,.92,2)
+ ball(head,hair,0,.16,-.49,2.09,1.88,1.38)
+ for(let j of [-1,1]){
+  ball(head,hair,j*.9,style==='long'?-.49:.04,.14,.45,style==='long'?2.59:1.53,1.02)
+  if(style==='twins'){
+   ball(head,hair,j*1.1,.45,-.31,.7,.87,.75)
+   ball(head,'#ffcb49',j*.96,.48,.12,.31,.28,.27)
+  }
+ }
+ for(let i=0;i<6;i++)ball(head,hair,-.75+i*.3,.71+.1*sin(i),.6,.52,.57,.64).rotation.z=.58
+ if(style==='bob'){
+  for(const dy of [0,.16])box(head,'#ffdf55',.77,.46+dy,.74,.39,.073,.16).rotation.z=.42
+ }
+ ball(torso,'#fff2cb',0,1.36,.477,.92,.66,.12)
+ ball(torso,coat,0,1.49,.524,.8,.58,.11)
+ box(torso,'#fff2cd',0,.58,.51,.68,.41,.07)
+}
+export function makeCast(root,cast){
  const roster={}
- for(const [id,[coat,hair,skin,pants]] of Object.entries(colors)){
- const g=group(root),kid=id==='kid',grand=['gran','young'].includes(id),cap=id==='driver'
+ const presets=cast||Object.fromEntries(Object.entries(colors).map(([id,[coat,hair,skin,pants]])=>[id,{coat,hair,skin,pants}]))
+ for(const [id,{coat,hair,skin,pants,style}] of Object.entries(presets)){
+ const g=group(root),kid=id==='kid'||style==='twins',grand=['gran','young'].includes(id)||style==='bun',cap=id==='driver'||['driver','cap'].includes(style)
+ const glasses=grand||style==='elder'
  g.scale.setScalar(kid?.69:1)
  const torso=group(g,0,1.66,0),head=group(torso,0,2.48,0),arms=[],legs=[]
  box(torso,coat,0,.86,0,1.82,1.73,.97)
  box(torso,pants,0,.07,0,1.84,.14,1)
- if(!cap&&!grand){
+ if(style&&!cap&&!grand){
+ hairdo(head,torso,style,hair,coat)
+ }else if(!cap&&!grand){
  ball(torso,coat,0,1.52,-.34,2.06,.7,1.1)
  box(torso,'#00479c',0,.41,.51,1.19,.45,.07)
  label(torso,'HÂY HÔ',0,.84,.51,1.01,.31,'#123068','#ffdf68')
  }else if(grand){
  box(torso,'#ffdda2',0,.65,.51,1.37,1.23,.09)
  box(torso,'#db4e40',0,.45,.576,.9,.38,.05)
- }else label(torso,'12',.41,1.07,.512,.55,.39)
+ }else label(torso,style==='cap'?'T':'12',.41,1.07,.512,.55,.39)
  cyl(torso,skin,0,1.70,0,1.02,.44,.94)
  cyl(head,skin,0,0,0,1.83,1.5,1.73)
  for(let j of [-1,1])ball(head,skin,0,j*.66,0,1.83,.36,1.73)
- const eyes=mesh(head,new T.CylinderGeometry(.934,.934,1.41,48,1,true,-1.14,2.28),face('calm',false,grand),0,0,0,1,1,.959);eyes.castShadow=false;eyes.userData.eyes=true
+ const eyes=mesh(head,new T.CylinderGeometry(.934,.934,1.41,48,1,true,-1.14,2.28),face('calm',false,glasses),0,0,0,1,1,.959);eyes.castShadow=false;eyes.userData.eyes=true
  for(let j of [-1,1]){
  const leg=group(g,j*.456,1.68,0);legs.push(leg)
  box(leg,pants,0,-.77,0,.9,1.58,.93)
@@ -88,10 +157,10 @@ export function makeCast(root){
  else box(torso,'#f8be41',j*.62,1.66,.5,.42,.1,.09)
  }
  if(cap){
- cyl(head,'#19334b',0,.756,0,2.05,.42,2)
+ cyl(head,style==='cap'?coat:'#19334b',0,.756,0,2.05,.42,2)
  box(head,'#182539',0,.6,.83,1.94,.11,.98)
- label(head,'12',0,.83,1.01,.66,.36,'#0f2339','#ffe483')
- }else{
+ label(head,style==='cap'?'T':'12',0,.83,1.01,.66,.36,'#0f2339','#ffe483')
+ }else if(!style||grand){
  ball(head,hair,0,.83,-.1,2.16,.9,2.03)
  if(grand){ball(head,hair,0,1.27,-.35,.99,.87,1);ball(head,hair,0,.18,-.48,2.03,1.67,1.25)}
  for(let i=0;i<14;i++){
@@ -105,7 +174,8 @@ export function makeCast(root){
  cyl(head,'#ffaf25',j*1.14,-.02,0,.54,.09,.54).rotation.z=PI/2
  }
  }
- roster[id]={g,head,torso,arms,legs,emote:(m,b)=>eyes.material=face(m,b,grand)}
+ if(style==='hero')for(const a of arms)box(a,'#40dcf0',0,-.52,0,.87,.12,.97)
+ roster[id]={g,head,torso,arms,legs,kid,emote:(m,b,talk)=>eyes.material=face(m,b,glasses,talk)}
  }
  return roster
 }

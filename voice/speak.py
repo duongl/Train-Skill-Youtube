@@ -115,33 +115,30 @@ def synth_omnivoice(lines, prof, tmp_dir):
         print(f"[WARN] OmniVoice venv not found at {OMNIVOICE_PYTHON}; falling back to Edge-TTS.", file=sys.stderr)
         return synth_edge(lines, prof, tmp_dir)
 
-    vdir = prof["_dir"]
-    pt_path = os.path.join(vdir, prof.get("voice_prompt_pt", "voice_prompt.pt"))
-    ref_wav = os.path.join(vdir, prof.get("ref_audio", "ref_clean.wav"))
-    ref_text = prof.get("ref_text", "")
-    params = prof.get("omnivoice_params", {})
-    base_speed = float(params.get("speed", 1.0))
-    num_step = int(params.get("num_step", 32))
-    guidance = float(params.get("guidance_scale", 2.0))
-
-    enriched = []
+    # Resolve voice IDs from the local library, never paths supplied by a script.
+    reg = load_registry() if any("voice_id" in ln for ln in lines) else {}
+    profiles, enriched = {}, []
     for ln in lines:
-        tcfg = tone_cfg(prof, ln.get("tone", "normal"))
-        spd = float(ln.get("speed", tcfg.get("speed", base_speed)))
-        enriched.append({"text": ln["text"], "speed": spd})
-
+        speaker = reg[ln["voice_id"]] if "voice_id" in ln else prof
+        if speaker["engine"] != "omnivoice":
+            raise ValueError("An OmniVoice batch requires OmniVoice profiles")
+        vid = speaker["id"]
+        folder = speaker["_dir"]
+        params = speaker.get("omnivoice_params", {})
+        profiles[vid] = {
+            "pt_path": os.path.join(folder, speaker.get("voice_prompt_pt", "voice_prompt.pt")),
+            "ref_wav": os.path.join(folder, speaker.get("ref_audio", "ref_clean.wav")),
+            "ref_text": speaker.get("ref_text", ""),
+            "preserve_short_syllables": speaker.get("preserve_short_syllables", False),
+            "num_step": int(params.get("num_step", 32)),
+            "guidance_scale": float(params.get("guidance_scale", 2.0)),
+        }
+        cfg = tone_cfg(speaker, ln.get("tone", "normal"))
+        speed = ln.get("speed", cfg.get("speed", params.get("speed", 1.0)))
+        enriched.append(dict(text=ln["text"], speed=float(speed), voice_id=vid))
     job_json = os.path.join(tmp_dir, "omni_job.json")
     with open(job_json, "w", encoding="utf-8") as f:
-        json.dump({
-            "lines": enriched,
-            "pt_path": pt_path,
-            "preserve_short_syllables": prof.get("preserve_short_syllables", False),
-            "ref_wav": ref_wav,
-            "ref_text": ref_text,
-            "num_step": num_step,
-            "guidance_scale": guidance,
-            "tmp_dir": tmp_dir,
-        }, f, ensure_ascii=False)
+        json.dump(dict(profiles=profiles, lines=enriched, tmp_dir=tmp_dir), f, ensure_ascii=False)
 
     worker_code = r"""
 import json, os, sys, numpy as np, torch, soundfile as sf
@@ -159,7 +156,7 @@ def clean_omnivoice_clip(wav_np, sr=24000):
     rms = np.array([float(np.sqrt(np.mean(x[i*hop:(i+1)*hop]**2))) for i in range(n_fr)])
     peak = max(float(np.max(rms)), 1e-6)
     thr = max(0.012, peak * 0.055)
-    preserve = job.get("preserve_short_syllables", False)
+    preserve = cfg.get("preserve_short_syllables", False)
     active = rms > (max(.003, peak * .012) if preserve else thr)
     # Find speech runs (start_frame, end_frame)
     runs = []
@@ -201,20 +198,24 @@ device = "cuda:0" if torch.cuda.is_available() else "cpu"
 dtype = torch.float16 if torch.cuda.is_available() else torch.float32
 model = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map=device, dtype=dtype, use_kernels=False)
 
-pt_path = job["pt_path"]
-if os.path.isfile(pt_path):
-    prompt = VoiceClonePrompt.load(pt_path)
-else:
-    prompt = model.create_voice_clone_prompt(ref_audio=job["ref_wav"], ref_text=job["ref_text"])
-    prompt.save(pt_path)
-
+prompts = {}
 for i, ln in enumerate(job["lines"]):
+    cfg = job["profiles"][ln["voice_id"]]
+    pt_path = cfg["pt_path"]
+    if pt_path not in prompts:
+        if os.path.isfile(pt_path):
+            prompts[pt_path] = VoiceClonePrompt.load(pt_path)
+        else:
+            prompt = model.create_voice_clone_prompt(ref_audio=cfg["ref_wav"], ref_text=cfg["ref_text"])
+            prompt.save(pt_path)
+            prompts[pt_path] = prompt
+    prompt = prompts[pt_path]
     audio = model.generate(
         text=ln["text"],
         voice_clone_prompt=prompt,
         speed=ln["speed"],
-        num_step=job["num_step"],
-        guidance_scale=job["guidance_scale"],
+        num_step=cfg["num_step"],
+        guidance_scale=cfg["guidance_scale"],
     )
     raw = audio[0].detach().cpu().numpy() if hasattr(audio[0], "detach") else audio[0]
     cleaned = clean_omnivoice_clip(raw, sr=24000)
@@ -242,7 +243,7 @@ def main():
     ap = argparse.ArgumentParser(description="Workspace Voice Library & Dynamic Pacing Synthesizer")
     ap.add_argument("--list", action="store_true", help="List all registered voices")
     ap.add_argument("--show-persona", metavar="VOICE_ID", help="Print storytelling persona & comedic timing guide")
-    ap.add_argument("--voice", default="nam-minh-mac-dinh", help="Voice character ID from voice/")
+    ap.add_argument("--voice", help="Voice character ID from voice/")
     ap.add_argument("--tone", default="normal", help="Tone preset for --text mode (normal|banter|joke|punchline|serious|suspense|chapter_title)")
     ap.add_argument("--engine", choices=["auto", "omnivoice", "edge-tts"], default="auto")
     ap.add_argument("--text", help="Single line of Vietnamese text to synthesize")
@@ -271,6 +272,19 @@ def main():
         print(open(pfile, "r", encoding="utf-8").read())
         return
 
+    channel_script = False
+    if args.script:
+        with open(args.script, encoding="utf-8-sig") as f:
+            data = json.load(f)
+        channel_script = isinstance(data, dict) and "channel" in data
+        if channel_script:
+            from channel_assets import resolve, dialogue
+            _, channel, cast = resolve(data)
+            narrator = cast[channel["narrator"]]["voice"]
+            if args.voice and args.voice != narrator:
+                raise SystemExit("Use the narrator selected in kenh.json")
+            args.voice = narrator
+    args.voice = args.voice or "nam-minh-mac-dinh"
     if args.voice not in reg:
         raise SystemExit(f"Voice '{args.voice}' not found! Available: {', '.join(reg.keys())}")
 
@@ -297,17 +311,27 @@ def main():
             if not args.out_dir:
                 raise SystemExit("--out-dir is required when using --script")
             os.makedirs(args.out_dir, exist_ok=True)
-            with open(args.script, "r", encoding="utf-8") as f:
-                data = json.load(f)
             lines = data["lines"] if isinstance(data, dict) and "lines" in data else data
-            raw_files = synth_omnivoice(lines, prof, tmp_dir) if engine == "omnivoice" else synth_edge(lines, prof, tmp_dir)
+            multiple = any("voice_id" in ln for ln in lines)
+            if channel_script:
+                if engine != "omnivoice":
+                    raise SystemExit("Channel scripts require OmniVoice")
+                def generate(todo):
+                    if not os.path.isfile(OMNIVOICE_PYTHON):
+                        raise SystemExit("Missing OmniVoice runtime for new dialogue")
+                    return synth_omnivoice(todo, prof, tmp_dir)
+                raw_files = dialogue(data, reg, generate)
+            else:
+                if multiple and (engine != "omnivoice" or not os.path.isfile(OMNIVOICE_PYTHON)):
+                    raise SystemExit("Multi-voice script requires the OmniVoice runtime")
+                raw_files = synth_omnivoice(lines, prof, tmp_dir) if engine == "omnivoice" else synth_edge(lines, prof, tmp_dir)
 
             concat_list = []
             timeline = []
             cursor = 0.0
             for i, (ln, wav) in enumerate(zip(lines, raw_files)):
                 tone = ln.get("tone", "normal")
-                tcfg = tone_cfg(prof, tone)
+                tcfg = tone_cfg(reg[ln.get("voice_id", args.voice)], tone)
                 p_before = float(ln["pause_before"]) if "pause_before" in ln else float(tcfg.get("pause_before", 0.0))
                 p_after = float(ln["pause_after"]) if "pause_after" in ln else float(tcfg.get("pause_after", 0.45))
 
@@ -323,6 +347,8 @@ def main():
                 dur = get_duration(norm_wav)
                 timeline.append({
                     "id": ln.get("id", f"L{i+1:03d}"),
+                    **({"voice_id": ln.get("voice_id", args.voice)} if multiple else {}),
+                    **({"speaker": ln["speaker"]} if channel_script else {}),
                     "tone": tone,
                     "start": round(cursor, 3),
                     "end": round(cursor + dur, 3),

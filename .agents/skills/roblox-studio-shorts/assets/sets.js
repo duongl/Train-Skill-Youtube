@@ -28,7 +28,7 @@ function loaf(p,x,y,z,size=1){
  for(let j=-1;j<=1;j++)ball(g,'#ffe391',j*.49,.47,.24,.118,.26,.46).rotation.z=-.57
  return g
 }
-function parcel(p,x,y,z,fancy=false){
+function parcel(p,x,y,z,fancy=false,name='HÂY HÔ'){
  const q=group(p,x,y,z)
  box(q,'#0377c8',0,0,0,1.86,1.24,1.27)
  box(q,'#03aee4',0,.03,.642,1.7,1.05,.03)
@@ -36,7 +36,7 @@ function parcel(p,x,y,z,fancy=false){
  const lid=group(q,0,.66,0)
  box(lid,'#0657a4',0,.02,0,1.99,.23,1.38)
  box(lid,'#ffca36',0,.02,0,.29,.25,1.4)
- if(fancy){label(q,'HÂY HÔ',0,.025,.686,1.29,.48,'#fff4c8','#522422');box(q,mint,0,.56,0,1.85,.07,1.31)}
+ if(fancy){label(q,name,0,.025,.686,1.29,.48,'#fff4c8','#522422');box(q,mint,0,.56,0,1.85,.07,1.31)}
  return lid
 }
 function street(p){
@@ -64,7 +64,7 @@ function street(p){
  cyl(p,'#133246',x,7.61,-2.5,1.12,.18,1.12)
  }
 }
-function vehicle(p){
+function vehicle(p,signs){
  const g=group(p,0,0,-6)
  box(g,'#ed411a',0,3.35,0,14,5.5,4.6)
  box(g,'#ffb612',0,5.11,0,14.12,2.56,4.65)
@@ -79,13 +79,13 @@ function vehicle(p){
  for(const [r,z,col] of [[2.34,2.36,'#141625'],[1.33,2.61,'#93abbd'],[.64,2.76,'#152a47']])cyl(g,col,4.47*j,1.18,z,r,.32,r).rotation.x=PI/2
  box(g,lamp,6.7*j,1.65,2.38,.32,.9,.15)
  }
- label(g,'12   •   ĐỒ THẤT LẠC',0,5.89,2.41,6.9,.86)
+ label(g,signs.bus||'12   •   ĐỒ THẤT LẠC',0,5.89,2.41,6.9,.86)
  return g
 }
-export function buildSets(root){
+export function buildSets(root,signs={}){
  const room=group(root),shop=group(root),stop=group(root),town=group(root)
  street(town)
- const bus=vehicle(stop)
+ const bus=vehicle(stop,signs)
  label(stop,'TRẠM 12',-2.7,5,-1.55,2.5,.87,'#006866')
  cyl(stop,'#c8dae2',-2.7,2.5,-1.63,.15,5,.15)
  box(stop,wood,0,.89,-1.53,6,.26,1.26)
@@ -104,7 +104,7 @@ export function buildSets(root){
  box(shop,col,i*.91,7.31,-2,.91,.17,4.2).rotation.x=.16
  box(shop,col,i*.91,6.54,.07,.909,.99,.12)
  }
- label(shop,'BÁNH MÌ NGOẠI',0,6.3,.21,6.82,1.03,'#971d25')
+ label(shop,signs.shop||'BÁNH MÌ NGOẠI',0,6.3,.21,6.82,1.03,'#971d25')
  for(let j of [-1,1]){
  box(shop,wood,4.4*j,2,-.9,1.5,4,2)
  for(let i=0;i<6;i++)loaf(shop,4.4*j+rand()-.5,4.46+rand()*.75,-1+rand(),.85).rotation.z=j*1.16
@@ -127,11 +127,11 @@ export function buildSets(root){
  label(room,'KHO ĐỒ THẤT LẠC',0,6.93,-9,7.65,1)
  return {room,town,shop,stop,bus}
 }
-export function props(root){
+export function props(root,signs={}){
  const all={}
  for(const k of ['bread','clock','key','phone','box','glow','pile'])all[k]=group(root)
  loaf(all.bread,0,0,0)
- const lid=parcel(all.box,0,0,0,true)
+ const lid=parcel(all.box,0,0,0,true,signs.parcel)
  for(let i=-1;i<=1;i++)for(let j=0;j<3;j++)parcel(all.pile,i*2.04,1.54*j-1.53,0)
  const key=all.key
  at(key,new T.Mesh(new T.TorusGeometry(.38,.109,12,26),new T.MeshPhongMaterial({color:'#ffba16'})),0,.59,0)
@@ -157,7 +157,7 @@ export function props(root){
  }
  const crumbs=all.crumbs=group(root)
  for(const j of [-1,1])ball(crumbs,'#ffcf61',.97*j,.52,0,.61,.56,.62)
- for(const [id,text] of [['tag','MẤT  •  THỜI GIAN'],['dated','HÂY HÔ   05 / 12']]){
+ for(const [id,text] of [['tag','MẤT  •  THỜI GIAN'],['dated',(signs.parcel||'HÂY HÔ')+'   05 / 12']]){
  const q=all[id]=group(root)
  parcel(q,0,0,0)
  label(q,text,0,0,.693,1.82,.52,'#fff3cf','#391523')
@@ -172,6 +172,6 @@ export function props(root){
  box(seat,wood,0,.93,0,2.54,.18,1.82)
  for(let j of [-1,1])box(seat,wood,1.1*j,.49,0,.21,.96,1.65)
  const cases=all.cases=group(root),tops=[]
- for(let x=-2;x<=2;x++)tops.push(parcel(cases,x*2.09,0,0,true))
+ for(let x=-2;x<=2;x++)tops.push(parcel(cases,x*2.09,0,0,true,signs.parcel))
  return {all,hand,lid,sparks,tops}
 }

@@ -1,0 +1,13 @@
+{
+  "id": "tin",
+  "name": "Tín",
+  "role": "Người giao hàng",
+  "style": "cap",
+  "coat": "#f38d13",
+  "hair": "#49251e",
+  "skin": "#ec9c60",
+  "pants": "#1b324c",
+  "voice": "ro-tin",
+  "timbre": "nam thanh niên, hoạt bát",
+  "delivery": "Xưng “mình”, nói gọn lúc chạy. Nhớ số nhà nhưng hay quên tên khách."
+}

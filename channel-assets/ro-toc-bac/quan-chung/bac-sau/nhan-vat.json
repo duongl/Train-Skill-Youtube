@@ -1,0 +1,13 @@
+{
+  "id": "bac-sau",
+  "name": "Bác Sáu",
+  "role": "Tài xế tuyến mười hai",
+  "style": "driver",
+  "coat": "#1d68a7",
+  "hair": "#443021",
+  "skin": "#d99b64",
+  "pants": "#122242",
+  "voice": "ro-bac-sau",
+  "timbre": "nam trung niên, điềm đạm",
+  "delivery": "Xưng “bác”. Nhắc khách kiểm tra đồ bằng câu ngắn, ngắt rõ giữa hai vế."
+}

@@ -1,0 +1,13 @@
+{
+  "id": "ong-bay",
+  "name": "Ông Bảy",
+  "role": "Thợ sửa đồng hồ",
+  "style": "elder",
+  "coat": "#176b71",
+  "hair": "#b7bdcd",
+  "skin": "#ecac72",
+  "pants": "#222b40",
+  "voice": "ro-ong-bay",
+  "timbre": "nam cao tuổi, trầm và chậm",
+  "delivery": "Xưng “ông”, gọi “con”. Ngừng trước con số, thường hỏi ngược để người nghe tự tìm ra đáp án."
+}

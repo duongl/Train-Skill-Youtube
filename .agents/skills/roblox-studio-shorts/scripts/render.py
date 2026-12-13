@@ -86,7 +86,7 @@ def main():
     parser.add_argument('--jobs',type=int,default=2,choices=range(1,5))
     parser.add_argument('--name')
     mode=parser.add_mutually_exclusive_group()
-    for flag in ['preview-only','video-only','mix-only','studio']:
+    for flag in ['preview-only','video-only','mix-only','studio','library']:
         mode.add_argument('--'+flag,action='store_true')
     args=parser.parse_args()
     work=check_work(args.work)
@@ -98,6 +98,10 @@ def main():
     (web/'index.html').write_text('<meta charset=utf-8><link rel=icon href="data:,"><script type=module src="film.js"></script>')
     data=prepare(read(args.spec),work)
     shutil.copy(work/'shots.json',web)
+    if args.library:
+        from catalog import build
+        build(args.spec,work,data,browser_job)
+        return
     if args.preview_only:
         preview(work,data)
         return

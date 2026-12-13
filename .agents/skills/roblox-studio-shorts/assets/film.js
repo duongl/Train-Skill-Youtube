@@ -7,7 +7,8 @@ const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,po
 renderer.setSize(1080,1920)
 renderer.shadowMap.enabled=true
 renderer.shadowMap.type=T.PCFShadowMap
-const stage=buildSets(root),actors=makeCast(root),items=props(root)
+const {lines,cast,signs}=await (await fetch('shots.json')).json()
+const stage=buildSets(root,signs),actors=makeCast(root,cast),items=props(root,signs)
 const ambient=at(root,new T.HemisphereLight(0xfff4ed,0xbfb2e1,1.7))
 const key=at(root,new T.DirectionalLight(0xffedd4,2.1),5,9,6)
 key.castShadow=true
@@ -20,14 +21,14 @@ const screen=document.createElement('canvas');screen.width=1080;screen.height=19
 const c=screen.getContext('2d',{alpha:false})
 const shade=c.createRadialGradient(540,870,370,540,910,1170)
 shade.addColorStop(0,'#110c2600');shade.addColorStop(1,'#15052865')
-const {lines}=await (await fetch('shots.json')).json()
+
 function compose(t,layouts=false){
  const line=lines.findLast(l=>l.start<=t)||lines[0]
  const {action,face,light,start,end,index:i,hit}=line
  const dt=t-start,u=dt/Math.max(.1,end-start),e=t-hit,jump=e>=0&&!!line.cue
  const actor=jump&&line.afterActor||line.actor,set=jump&&line.afterSet||line.set,prop=!jump&&line.before||line.prop
  const beat=e<0?0:Math.exp(-4*e)*sin(10*e), night=light==='night',flash=light==='memory'
- const duo=!(jump&&line.afterActor)&&actor!==action&&actors[action],run=action==='run',kid=actor==='kid'
+ const duo=!(jump&&line.afterActor)&&actor!==action&&actors[action],run=action==='run',kid=actors[actor].kid
  const dir=i%2?1:-1
  stage.town.visible=set==='road'||set==='stop'
  stage.stop.visible=set==='stop'
@@ -44,6 +45,18 @@ function compose(t,layouts=false){
  const sx=duo?-1.46:prop==='pile'?-1.42:0
  act(actors[actor],duo?'look':action,face,t,dt,beat,sx,duo?.47:dir*.18)
  if(duo)act(duo,'look',face==='wow'?'calm':'grin',t+.57,dt,beat,1.46,-.57)
+ const extras=line.crowd||[]
+ extras.forEach((id,n)=>{
+  const r=actors[id],side=n%2?1:-1
+  act(r,n%2?'look':'wave','calm',t+n*.51,dt,0,side*((duo?4.55:2.86)+.2*sin(dt+n)),-side*.53)
+  r.g.position.z=-1.68-Math.floor(n/2)*1.5
+  r.g.scale.setScalar((r.kid?.69:1)*.78)
+ })
+ for(const role of [actors[actor],duo])if(role)role.g.scale.setScalar(role.kid?.69:1)
+ if(line.mouth && t<end && line.mouth[Math.floor(dt/line.mouthStep)]){
+  const speaking=actors[line.speaker]
+  if(speaking.g.visible)speaking.emote(speaking===actors[actor]?face:'grin',false,true)
+ }
  const {all,sparks,lid,hand}=items
  for(const p of Object.values(all))p.visible=false
  const p=all[prop],stack=prop==='pile',shaking=action==='shake',magic=prop==='glow'||(line.fx==='open'&&jump)
@@ -59,6 +72,23 @@ function compose(t,layouts=false){
  if(line.fx==='drop'&&jump){p.position.y=y=Math.max(.98,3.5-e*3);p.rotation.z=.7*e}
  if(prop==='crumbs')p.position.set(0,y+.15+.05*sin(5*t),1.18)
  if(prop==='glow')glow.intensity=6+2*sin(8*t)
+ }
+ if(line.fx==='wait'&&jump){
+ actors[actor].g.position.y=-.54
+ actors[actor].legs.forEach(leg=>leg.rotation.x=-1.12)
+ all.seat.visible=true;all.seat.scale.x=1;all.seat.position.set(0,0,0)
+ }
+ if(line.fx==='give'&&duo){
+ const transfer=Math.min(1,Math.max(0,1+e/.8))
+ p.position.set(-.77+1.62*transfer,2.02+.24*sin(transfer*PI),1.36)
+ p.scale.setScalar(.62)
+ actors[actor].arms[1].rotation.x=-1.5
+ duo.arms[0].rotation.x=-1.25
+ if(jump){
+ const climb=Math.min(1,e/Math.max(.1,end-hit))
+ actors[actor].g.position.set(-1.46-.45*climb,.54*climb,-2.34*climb)
+ actors[actor].g.rotation.y=climb*PI
+ }
  }
  if(line.fx==='together'&&!jump&&duo){
  for(const who of [actors[actor],duo]){
@@ -79,7 +109,8 @@ function compose(t,layouts=false){
  all.seat.visible=true;all.seat.position.set(0,kid?-.49:0,0)
  if(p)p.position.z=2
  }
- hand.rotation.z=(line.fx==='reverse'?1:-1)*dt*4.3
+ hand.rotation.z=line.fx==='freeze'?-Math.min(dt,Math.max(0,hit-start))*4.3:
+  line.fx==='reverse'&&cast?Math.min(1,Math.max(0,e))*2*PI:(line.fx==='reverse'?1:-1)*dt*4.3
  lid.position.y=.66+(magic?Math.min(3,e*4):0)
  lid.rotation.x=magic?-e*2:0
  all.glow.visible=magic
@@ -120,6 +151,18 @@ function compose(t,layouts=false){
  if(prop==='fridge'){targetX=0;targetY=2.64;radius=jump?10.1:14;pitch=jump?.05:.35;az=.015}
  if(prop==='bus'&&!jump){radius=19;targetY=3.4;pitch=.15}
  if(prop==='shop'){radius=15;az=-.38}
+ if(cast&&duo&&!extras.length){az=.04*sin(2*t);radius=21.2;pitch=.06}
+ if(extras.length){
+ radius=duo?29:22;az=.05*sin(dt*2);pitch=.11;targetY=3.06
+ }
+ if(cast&&jump&&line.shot==='detail'&&prop==='clock'){
+ radius=9.8;targetY=3.13;pitch=.09;az=.09*dir;z=.93
+ }
+ if(cast&&jump&&line.shot==='close'&&prop==='clock'){
+ radius=9.74;targetY=3.38;az=.13*dir
+ }
+ if(cast&&cast[actor].style==='hero'&&!duo&&line.shot==='close'&&jump){radius=9.85;targetY=4.04}
+ if(cast&&kid&&line.shot==='close'&&jump){radius=6.81;targetY=2.65}
  radius*=1-.054*u-.035*beat
  cam.position.set(targetX+sin(az)*radius,targetY+pitch*radius,z+cos(az)*radius)
  cam.lookAt(targetX,targetY,z);cam.rotateZ((face==='wow'?.06:.014)*dir+.014*sin(4*dt))
@@ -129,7 +172,7 @@ function compose(t,layouts=false){
  c.fillStyle=shade;c.fillRect(0,0,1080,1920)
  if(flash){c.fillStyle='#ffac4317';c.fillRect(0,0,1080,1920)}
  const sub=line.captions.findLast(a=>a[0]<=t)
- if(sub&&t<end+.05){
+ if(sub&&t<end+.05&&!window.cleanFrame){
  const [f,words,red]=sub
  c.save();c.translate(498,1397)
  c.font='900 91px "Arial Black", Arial, sans-serif'
@@ -141,6 +184,7 @@ function compose(t,layouts=false){
  c.restore()
  }
 }
+window.cleanShot=t=>{window.cleanFrame=true;compose(t);window.cleanFrame=false;return screen.toDataURL("image/jpeg",.95).split(",")[1]}
 window.frame=t=>{compose(t);return screen.toDataURL('image/jpeg',.94).split(',')[1]}
 window.batch=async ([a,b])=>{
  for(let i=a;i<b;i++){

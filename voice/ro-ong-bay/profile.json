@@ -1,0 +1,62 @@
+{
+  "id": "ro-ong-bay",
+  "display_name": "Rô tóc bạc · Ông Bảy",
+  "language": "vi",
+  "gender": "male",
+  "style": "nam cao tuổi, trầm và chậm",
+  "engine": "omnivoice",
+  "persona_file": "persona.md",
+  "source_title": "OmniVoice Voice Design",
+  "instruct": "male, elderly, very low pitch",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "ref_text": "Con thử lắng nghe xem, tiếng đồng hồ này có gì lạ không? Hồi ông còn nhỏ, cả khu phố chỉ có một cái chuông treo ở đầu đường.",
+  "ref_text_file": "ref_text.txt",
+  "ref_audio": "ref_clean.wav",
+  "ref_duration_sec": 8.15,
+  "preserve_short_syllables": true,
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "omnivoice_params": {
+    "language": "vi",
+    "speed": 0.94,
+    "num_step": 32,
+    "guidance_scale": 2
+  },
+  "tone_presets": {
+    "normal": {
+      "speed": 0.94,
+      "pause_before": 0,
+      "pause_after": 0.16
+    },
+    "banter": {
+      "speed": 0.97,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "joke": {
+      "speed": 0.98,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "punchline": {
+      "speed": 0.93,
+      "pause_before": 0.06,
+      "pause_after": 0.3
+    },
+    "serious": {
+      "speed": 0.91,
+      "pause_before": 0.06,
+      "pause_after": 0.28
+    },
+    "suspense": {
+      "speed": 0.9,
+      "pause_before": 0.06,
+      "pause_after": 0.25
+    },
+    "chapter_title": {
+      "speed": 0.94,
+      "pause_before": 0,
+      "pause_after": 0.33
+    }
+  }
+}

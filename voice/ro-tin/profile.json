@@ -1,0 +1,62 @@
+{
+  "id": "ro-tin",
+  "display_name": "Rô tóc bạc · Tín",
+  "language": "vi",
+  "gender": "male",
+  "style": "nam thanh niên, hoạt bát",
+  "engine": "omnivoice",
+  "persona_file": "persona.md",
+  "source_title": "OmniVoice Voice Design",
+  "instruct": "male, young adult, moderate pitch",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "ref_text": "Mình vừa giao xong một chuyến ở bên kia cầu. Bạn có thấy cái túi màu xanh nào rơi gần bậc cửa không, mình tìm cả buổi sáng rồi.",
+  "ref_text_file": "ref_text.txt",
+  "ref_audio": "ref_clean.wav",
+  "ref_duration_sec": 7.39,
+  "preserve_short_syllables": true,
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "omnivoice_params": {
+    "language": "vi",
+    "speed": 1.04,
+    "num_step": 32,
+    "guidance_scale": 2
+  },
+  "tone_presets": {
+    "normal": {
+      "speed": 1.04,
+      "pause_before": 0,
+      "pause_after": 0.16
+    },
+    "banter": {
+      "speed": 1.07,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "joke": {
+      "speed": 1.08,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "punchline": {
+      "speed": 1.03,
+      "pause_before": 0.06,
+      "pause_after": 0.3
+    },
+    "serious": {
+      "speed": 1.01,
+      "pause_before": 0.06,
+      "pause_after": 0.28
+    },
+    "suspense": {
+      "speed": 1.0,
+      "pause_before": 0.06,
+      "pause_after": 0.25
+    },
+    "chapter_title": {
+      "speed": 1.04,
+      "pause_before": 0,
+      "pause_after": 0.33
+    }
+  }
+}

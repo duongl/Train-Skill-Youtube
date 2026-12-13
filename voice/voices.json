@@ -34,6 +34,62 @@
       "language": "vi",
       "style": "Nam, khẩu âm Nam Bộ, kể nhanh ngôi tôi, tò mò, ngắt gọn, hạ giọng ở điểm đảo nghĩa",
       "source_url": "https://www.youtube.com/shorts/wWsFp5iMMek"
+    },
+    {
+      "folder": "voice/ro-mi",
+      "id": "ro-mi",
+      "display_name": "Rô tóc bạc · Mi",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "nữ trẻ, nhanh và sắc"
+    },
+    {
+      "folder": "voice/ro-ong-bay",
+      "id": "ro-ong-bay",
+      "display_name": "Rô tóc bạc · Ông Bảy",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "nam cao tuổi, trầm và chậm"
+    },
+    {
+      "folder": "voice/ro-ba-tu",
+      "id": "ro-ba-tu",
+      "display_name": "Rô tóc bạc · Bà Tư",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "nữ cao tuổi, ấm và từ tốn"
+    },
+    {
+      "folder": "voice/ro-tin",
+      "id": "ro-tin",
+      "display_name": "Rô tóc bạc · Tín",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "nam thanh niên, hoạt bát"
+    },
+    {
+      "folder": "voice/ro-co-lan",
+      "id": "ro-co-lan",
+      "display_name": "Rô tóc bạc · Cô Lan",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "nữ trung niên, chắc tiếng"
+    },
+    {
+      "folder": "voice/ro-bac-sau",
+      "id": "ro-bac-sau",
+      "display_name": "Rô tóc bạc · Bác Sáu",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "nam trung niên, điềm đạm"
+    },
+    {
+      "folder": "voice/ro-na",
+      "id": "ro-na",
+      "display_name": "Rô tóc bạc · Na",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "nữ nhỏ tuổi, tò mò"
     }
   ]
 }

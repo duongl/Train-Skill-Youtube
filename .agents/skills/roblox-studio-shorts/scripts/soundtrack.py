@@ -61,12 +61,12 @@ def compose(work,data):
         start,h=l['start'],l['hit']
         prop=l['prop']
         if l['action']=='run':
-            for t in np.arange(start,l['end']-.13,.315):
+            for t in np.arange(start,(h if l.get('afterActor') else l['end'])-.13,.315):
                 note(effects,t,41,.072,.19,bend=-.38)
                 swish(t,.082,.063,190,1400)
         if l['tone']=='suspense':swish(h-.26,.32,.041,190,1350)
         if prop=='clock':
-            for t in np.arange(h,l['end'],.46):
+            for t in np.arange(start if l.get('fx')=='freeze' else h,h if l.get('fx')=='freeze' else l['end'],.46):
                 note(effects,t,76,.04,.084)
                 note(effects,t,66,.053,.126)
         if prop=='phone' or l.get('before')=='phone':

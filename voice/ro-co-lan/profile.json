@@ -1,0 +1,62 @@
+{
+  "id": "ro-co-lan",
+  "display_name": "Rô tóc bạc · Cô Lan",
+  "language": "vi",
+  "gender": "female",
+  "style": "nữ trung niên, chắc tiếng",
+  "engine": "omnivoice",
+  "persona_file": "persona.md",
+  "source_title": "OmniVoice Voice Design",
+  "instruct": "female, middle-aged, low pitch",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "ref_text": "Sáng nay cô đi ngang qua chợ, lúc đó trời vẫn còn mưa. Cô nhớ rõ có hai người đứng ở góc đường, tay cầm một chiếc ô màu đỏ.",
+  "ref_text_file": "ref_text.txt",
+  "ref_audio": "ref_clean.wav",
+  "ref_duration_sec": 7.08,
+  "preserve_short_syllables": true,
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-HoaiMyNeural",
+  "omnivoice_params": {
+    "language": "vi",
+    "speed": 1.0,
+    "num_step": 32,
+    "guidance_scale": 2
+  },
+  "tone_presets": {
+    "normal": {
+      "speed": 1.0,
+      "pause_before": 0,
+      "pause_after": 0.16
+    },
+    "banter": {
+      "speed": 1.03,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "joke": {
+      "speed": 1.04,
+      "pause_before": 0,
+      "pause_after": 0.12
+    },
+    "punchline": {
+      "speed": 0.99,
+      "pause_before": 0.06,
+      "pause_after": 0.3
+    },
+    "serious": {
+      "speed": 0.97,
+      "pause_before": 0.06,
+      "pause_after": 0.28
+    },
+    "suspense": {
+      "speed": 0.96,
+      "pause_before": 0.06,
+      "pause_after": 0.25
+    },
+    "chapter_title": {
+      "speed": 1.0,
+      "pause_before": 0,
+      "pause_after": 0.33
+    }
+  }
+}
