@@ -14,13 +14,15 @@ import json
 import mimetypes
 import os
 import re
-import shutil
 import subprocess
 import sys
 import time
 
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ROOT = os.path.abspath(os.path.join(SKILL_DIR, "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from video_qc import check_video, check_work, publish
+
 ENGINE_HTML = os.path.join(SKILL_DIR, "resources", "social_engine.html")
 SPEAK_PY = os.path.join(ROOT, "voice", "speak.py")
 
@@ -44,7 +46,9 @@ def phrase_offset(line, keyword):
         return 0.0
     txt = str(line.get("text", "")).lower()
     idx = txt.find(str(keyword).lower())
-    frac = (idx / max(1, len(txt))) if idx >= 0 else 0.3
+    if idx < 0:
+        raise ValueError(f"Missing cue {keyword!r} in {line['id']}")
+    frac = idx / len(txt)
     return max(0.0, dur * frac - 0.10)
 
 
@@ -57,14 +61,17 @@ def main():
     ap.add_argument("--skip-voice", action="store_true", help="Use mock uniform timings (only for visual template QC)")
     ap.add_argument("--reuse-voice", action="store_true", help="Reuse existing voice_only.wav & voice_timeline.json in work-dir")
     ap.add_argument("--workers", type=int, default=4, help="Parallel Playwright Edge render workers (default: 4)")
-    ap.add_argument("--keep-tmp", action="store_true", help="Keep _work_tmp files (default: auto-delete 100% after MP4 export)")
+    ap.add_argument("--keep-tmp", action="store_true", help="Keep _work_tmp files (default: delete after QC after MP4 export)")
     args = ap.parse_args()
+    if args.skip_voice and not args.preview_only:
+        ap.error("--skip-voice requires --preview-only")
 
     with open(args.brief, "r", encoding="utf-8") as f:
         brief = json.load(f)
 
     proj = brief.get("project_name", "Social-Promo")
     work = args.work_dir or os.path.join(ROOT, "_work_tmp", proj)
+    check_work(work)
     os.makedirs(work, exist_ok=True)
 
     # 1. Build script.json from brief beats (each beat carries voice_lines: [{text, tone}])
@@ -97,8 +104,6 @@ def main():
             tl_lines.append({"id": ln["id"], "start": cur, "end": cur + d, "text": ln["text"]})
             cur += d + 0.35
         tl = {"total_duration": cur, "lines": tl_lines}
-        with open(tl_json, "w", encoding="utf-8") as f:
-            json.dump(tl, f, ensure_ascii=False, indent=2)
     elif args.reuse_voice and os.path.isfile(voice_wav) and os.path.isfile(tl_json):
         print(f"[REUSE] Using existing {voice_wav} + {tl_json}", flush=True)
         with open(tl_json, "r", encoding="utf-8") as f:
@@ -237,7 +242,9 @@ def main():
             ff = subprocess.Popen(
                 ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                  "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "-",
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "17", "-pix_fmt", "yuv420p", c_mp4],
+                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "17",
+                 "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709",
+                 "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-pix_fmt", "yuv420p", c_mp4],
                 stdin=subprocess.PIPE,
             )
             for fi in range(f0, f1):
@@ -292,7 +299,7 @@ def main():
     else:
         build_social_audio(synced_beats, total_dur, sfx_wav, out_bgm_wav=bgm_wav)
 
-    bgm_vol = float(brief.get("bgm_volume", 0.35))  # Default 35% (or 40-50% for branded client music)
+    bgm_vol = float(brief.get("bgm_volume", 0.25))
     sfx_vol = float(brief.get("sfx_volume", 0.42))
     premix = os.path.join(work, "premix.wav")
     fc = (
@@ -307,28 +314,28 @@ def main():
                     "-filter_complex", fc, "-map", "[mix]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", premix], check=True)
 
     p1 = subprocess.run(["ffmpeg", "-hide_banner", "-i", premix,
-                         "-af", "loudnorm=I=-14:TP=-1.5:LRA=5:print_format=json", "-f", "null", "-"],
+                         "-af", "loudnorm=I=-14:TP=-2.1:LRA=5:print_format=json", "-f", "null", "-"],
                         capture_output=True, text=True, check=True)
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, re.S)
     st = json.loads(m.group(0))
-    ln2 = (f"loudnorm=I=-14:TP=-1.5:LRA=5:linear=true:measured_I={st['input_i']}:measured_TP={st['input_tp']}:"
+    ln2 = (f"loudnorm=I=-14:TP=-2.1:LRA=5:linear=true:measured_I={st['input_i']}:measured_TP={st['input_tp']}:"
            f"measured_LRA={st['input_lra']}:measured_thresh={st['input_thresh']}:offset={st['target_offset']}")
     master_wav = os.path.join(work, "master_audio.wav")
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
                     "-i", premix, "-af", ln2, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", master_wav], check=True)
 
+    if aspect == "9:16" and not proj.endswith("-9x16"):
+        proj += "-9x16"
     out_dir = os.path.join(ROOT, "output", proj)
     os.makedirs(out_dir, exist_ok=True)
     out_mp4 = os.path.join(out_dir, f"{proj}.mp4")
-    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "warning",
+    temp = os.path.join(work, "candidate.mp4")
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                     "-i", raw_vid, "-i", master_wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                    "-movflags", "+faststart", "-shortest", out_mp4], check=True)
-    print(f"DONE! Final MP4 exported to: {out_mp4}")
-
-    # 5. Strictly clean 100% of temporary working assets after final MP4 export (AGENTS.md Rule #3!)
-    if not args.keep_tmp and os.path.isdir(work):
-        shutil.rmtree(work, ignore_errors=True)
-        print(f"CLEANED 100% temporary folder: {work}")
+                    "-af", "apad", "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
+                    "-movflags", "+faststart", "-shortest", temp], check=True)
+    check_video(temp, (W, H), total_dur)
+    publish([(temp, out_mp4)], work, args.keep_tmp)
 
 
 if __name__ == "__main__":

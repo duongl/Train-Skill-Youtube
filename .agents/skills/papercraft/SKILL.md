@@ -366,7 +366,7 @@ otherwise):
    - Toàn bộ mã nguồn dự án tạm (`index.html`, `scene.js`, `harness.js`, `lib/`, `frames/`, file WAV, ảnh kiểm tra `measure.py` / `ab_sheet.py`) đặt trong `_work_tmp\<Ten-Phim>\`.
    - File thành phẩm **DUY NHẤT** xuất vào: `C:\Users\ASUS\Downloads\Train Skill Youtube\output\<Ten-Phim>\<Ten-Phim>.mp4`.
    - Không lưu thêm ảnh preview, file `.txt`, `.wav`, `.json`, `.html` hay thumbnail vào `output\<Ten-Phim>\`.
-   - Ngay khi file `.mp4` đạt QC (độ phân giải, khớp khung hình, `-14.0 ± 0.5 LUFS`, soi frame đại diện không lỗi), **xóa sạch 100% thư mục `_work_tmp\<Ten-Phim>\`** để tránh đầy ổ đĩa.
+   - Ngay khi file `.mp4` đạt QC (độ phân giải, khớp khung hình, `-14.0 ± 0.4 LUFS`, soi frame đại diện không lỗi), **xóa sạch 100% thư mục `_work_tmp\<Ten-Phim>\`** để tránh đầy ổ đĩa.
 2. **Chuẩn hình ảnh & kể chuyện (Tham chiếu [odyssey-film-teardown.md](./references/odyssey-film-teardown.md))**:
    - **Thuần hình ảnh (Visual-First)**: Không phụ đề cứng, không nhãn chữ tên nhân vật thừa; chỉ dùng chữ khi thuộc vật thể thật trong bối cảnh (biển báo, sách, bảng...).
    - **Không để khung hình trống**: Giữ mặt đất in họa tiết trải tràn 4 mép + mật độ tiểu cảnh giấy dày dặn (`barePct <= 55`) + đưa các nhân vật liên quan xuất hiện chung khung cảnh.
@@ -390,3 +390,13 @@ otherwise):
      - Nhạc nền thính phòng dân gian Việt (**Đàn Tranh ngũ cung + Bassoon/Cello pizzicato gảy vui + Sáo Trúc + Piano đệm nỉ**), tự đổi mood và **ngắt nhạc đúng nhịp punchline/ẩu đả**, ducking mượt dưới lời kể.
      - 24 SFX giấy & thiên nhiên/hài ấm (`paper_pop`, `wood_sign_pop`, `marimba_ding`, `boing_hop`, `zip_fast`, `drum_thud`, `brawl_cloud`, `frog_croak`, `rain_pour`, `water_splash`, `sprout_pop`, `cheer_warm`...), lồng đa giọng nhân vật, master 2-pass **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`**, giữ **`>= 88%` năng lượng dưới `1500 Hz`** êm ấm đúng chuẩn 4 video mẫu.
    - Kết hợp cùng 3 thư viện sẵn có (`lib/paper-camera-3d.js`, `lib/paper-sky-dome.js`, `lib/paper-vn-art.js`) để đảm bảo mật độ bối cảnh dày dặn & đúng mỹ thuật Việt.
+
+## Kiểm tra MP4 sau mã hóa
+
+Đặt mọi file làm việc trong một thư mục dự án riêng dưới _work_tmp/. Mỗi bản dọc thêm hậu tố -9x16 cho cả tên thư mục và tên MP4. Sau khi duyệt ảnh xem trước, dùng --keep-tmp khi cần nghe, xem và sửa tiếp. Chỉ dọn dữ liệu dự án sau khi đã duyệt đủ các bản xuất.
+
+Bộ kiểm tra scripts/video_qc.py ở gốc kho đọc cả luồng hình và âm thanh, đối chiếu thời lượng với timeline, kiểm tra H.264, yuv420p, 30 fps, BT.709, −14,0 ± 0,4 LUFS và đỉnh thực ≤ −1,5 dBTP. Chạy lại bằng lệnh sau, thay đường dẫn và số giây theo timeline. Bổ sung --portrait cho bản dọc và --paper cho phim giấy.
+
+    python scripts/video_qc.py <file.mp4> --duration <so-giay>
+
+Máy quay báo lỗi khi waypoint thiếu dòng thoại hoặc sai từ khóa. Sửa mốc gốc rồi chụp lại. Cả hai bản phải đạt kiểm tra, gồm HARD_CUTS_COUNT = 0 ở ngưỡng 0,35, trước khi chuyển sang output/.

@@ -41,7 +41,7 @@
     position: absolute; left: 5.5%; right: 17%; bottom: 20.5%; z-index: 18;
     text-align: center; pointer-events: none; text-wrap: balance;
     font-family: 'Be Vietnam Pro', 'Segoe UI', sans-serif;
-    font-size: 31px; font-weight: 800; line-height: 1.30;
+    font-size: 39px; font-weight: 800; line-height: 1.30;
     color: #ffffff;
     -webkit-text-stroke: 7px #121114;
     paint-order: stroke fill;
@@ -49,7 +49,7 @@
     opacity: 0;
   }
   body.portrait #vv-title {
-    top: 9.2%; left: 5%; right: 5%;
+    top: 9.2%; left: 5.5%; right: 17%;
     font-size: 54px; line-height: 1.16;
     -webkit-text-stroke: 10px #1c0c09;
   }
@@ -183,7 +183,7 @@ let activeBubbleKey = '';
 let activeBubbleInst = null;
 const L_BUBBLES = document.createElementNS('http://www.w3.org/2000/svg', 'g');
 L_BUBBLES.setAttribute('id', 'layer-dialogue-bubbles');
-camRoot.appendChild(L_BUBBLES);
+svg.appendChild(L_BUBBLES);
 
 const CAM_MAP = {
   wide:      { zoom: 1.00, x: 960, y: 540 },
@@ -192,6 +192,29 @@ const CAM_MAP = {
   left_cu:   { zoom: 1.36, x: 640, y: 560 },
   right_cu:  { zoom: 1.36, x: 1280, y: 560 },
 };
+
+// Keep dialogue and text on the HUD. Fit all actors, including their final marks.
+function portraitLayout(shot) {
+  const chars = shot.characters || [];
+  const marks = chars.flatMap(c => [c.x, c.move_to_x, ...(c.keyframes || []).map(k => k.x)]).filter(Number.isFinite);
+  const span = Math.max(1, Math.max(...marks)-Math.min(...marks));
+  const ratio = Math.min(1, 504/span);
+  const center = (Math.max(...marks)+Math.min(...marks))/2;
+  const place = x => x == null ? x : 907 + (x-center)*ratio;
+  const actors = chars.map(c => ({
+    ...c, x: place(c.x), move_to_x: place(c.move_to_x),
+    scale: Math.min(c.scale || 1, chars.length > 2 ? .89 : chars.length === 2 ? 1.24 : 1.68),
+    keyframes: (c.keyframes || []).map(k => ({...k, x: place(k.x), ...k.portrait})),
+    ...c.portrait,
+  }));
+  const props = (shot.props || []).map(p => {
+    const card = /(_card|_cta|banner|bubble)$/.test(p.type);
+    return {...p, ...(card ? {hud:true, x:898, y:85,
+      scale:Math.min(p.scale || 1, 745/(p.width || 920))} : {x:Math.min(1230, Math.max(580,p.x??910))}), ...p.portrait};
+  });
+  return {...shot, characters:actors, props, cam_start:{zoom:1,x:960,y:540},
+    cam_end:{zoom:1.035,x:960,y:540}, ...shot.portrait};
+}
 
 function clearNode(g) { while (g.firstChild) g.removeChild(g.firstChild); }
 
@@ -220,6 +243,7 @@ function buildShot(shot) {
   curWorld = mountVuiVeWorld(shot.env || 'white_stage', L_BG, L_FG, {
     hudLayer: L_HUD,
     isPortrait: IS_PORTRAIT,
+    events: shot.events || [],
     banquet: Boolean(shot.banquet),
     ironNet: Boolean(shot.iron_net),
     bgPhoto: shot.resolved_bg_photo || shot.bg_photo_url || '',
@@ -235,14 +259,14 @@ function buildShot(shot) {
     curChars[c.id] = { cfg: c, inst: createVuiVeCharacter(L_CAST, c) };
   }
   for (const p of (shot.props || [])) {
-    curProps.push({ cfg: p, inst: mountVuiVeProp(L_PROPS, p) });
+    curProps.push({ cfg: p, inst: mountVuiVeProp(p.hud ? L_HUD : L_PROPS, p) });
   }
 
   titleEl.textContent = shot.title || '';
-  titleEl.style.color = shot.title_color || '#e64532';
+  titleEl.style.color = shot.title_color || (shot.env === 'vn_palace_ink' ? '#ffdf79' : '#e64532');
   noteEl.textContent = shot.editor_note || '';
   if (IS_PORTRAIT) {
-    noteEl.style.top = (shot.title && shot.editor_note) ? '19.5%' : '9.2%';
+    noteEl.style.top = (shot.title && shot.editor_note) ? '14.7%' : '9.2%';
   } else {
     noteEl.style.top = (shot.title && shot.editor_note) ? '15.2%' : '4.5%';
   }
@@ -257,9 +281,12 @@ window.__story2d = {
     FPS = payload.fps || 30;
     IS_PORTRAIT = payload.aspect === '9:16';
     SHOW_SUBS = payload.subtitles !== undefined ? Boolean(payload.subtitles) : IS_PORTRAIT;
+    await Promise.allSettled(['700 34px Mali', '800 31px "Be Vietnam Pro"', '900 30px "Be Vietnam Pro"']
+      .map(font => document.fonts.load(font, 'Hây Hô kể chuyện')));
     await document.fonts.ready;
     if (IS_PORTRAIT) {
       document.body.classList.add('portrait');
+      SHOTS = SHOTS.map(portraitLayout);
       // Full-width 1080x1920 vertical canvas centered at x=960 (x: 420..1500, y: -420..1500) -> ZERO cropping!
       svg.setAttribute('viewBox', '420 -420 1080 1920');
     } else {
@@ -268,10 +295,10 @@ window.__story2d = {
     }
     // Preload & decode every real-world photo into GPU/browser memory before Frame 0!
     const urls = payload.preload_images || [];
-    await Promise.all(urls.map((u) => new Promise((res) => {
+    await Promise.all(urls.map((u) => new Promise((res,reject) => {
       const img = new Image();
-      img.onload = () => (img.decode ? img.decode().catch(() => {}).finally(res) : res());
-      img.onerror = res;
+      img.onload = () => img.decode().then(res, reject);
+      img.onerror = () => reject(new Error("Failed photo: " + u));
       img.src = u;
     })));
     activeShotIdx = -1;
@@ -288,8 +315,6 @@ window.__story2d = {
     }
     const shot = SHOTS[idx];
     const localT = Math.max(0, t - shot.t0);
-    const dur = Math.max(0.25, shot.t1 - shot.t0);
-    const u = easeOut(localT / dur);
 
     if (idx !== activeShotIdx) {
       activeShotIdx = idx;
@@ -301,9 +326,11 @@ window.__story2d = {
     // Smooth gentle 2D comic camera reframing + optional comedic impact shake
     const c0 = { ...(CAM_MAP[shot.cam_from || shot.cam || 'wide'] || CAM_MAP.wide), ...(shot.cam_start || {}) };
     const c1 = { ...(CAM_MAP[shot.cam_to || shot.cam || 'wide'] || CAM_MAP.wide), ...(shot.cam_end || {}) };
-    const zoom = lerp(c0.zoom, c1.zoom, u);
-    const camX = lerp(c0.x, c1.x, u);
-    const camY = lerp(c0.y, c1.y, u);
+    const start = shot.camera_start ?? shot.t0;
+    const cameraU = easeOut((t-start)/Math.max(.1,shot.t1-start));
+    const zoom = lerp(c0.zoom, c1.zoom, cameraU);
+    const camX = lerp(c0.x, c1.x, cameraU);
+    const camY = lerp(c0.y, c1.y, cameraU);
     let sx = 0, sy = 0;
     if (shot.shake_at != null && t >= shot.shake_at && t < shot.shake_at + 0.42) {
       const dec = 1 - (t - shot.shake_at) / 0.42;
@@ -322,24 +349,24 @@ window.__story2d = {
       const ln = VOICE_LINES[i];
       if (t >= ln.start && t <= ln.end) { activeLine = ln; break; }
     }
-    if (!activeLine) {
-      for (let i = 0; i < VOICE_LINES.length; i++) {
-        const ln = VOICE_LINES[i];
-        if (t >= ln.start - 0.03 && t <= ln.end + 0.06) { activeLine = ln; break; }
-      }
-    }
     const curSpeaker = activeLine ? (activeLine.speaker || 'hayho') : null;
-    const isNarratorLine = !curSpeaker || curSpeaker === 'hayho' || curSpeaker === 'narrator' || curSpeaker === 'host';
+    const isNarratorLine = !curSpeaker || curSpeaker === 'hayho' || curSpeaker === 'narrator' || curSpeaker === 'host' || curSpeaker === 'host_main';
 
     const mouth = getSmoothedMouth(t);
     const charPositions = {};
     for (const [id, item] of Object.entries(curChars)) {
       const c = item.cfg;
+      item.inst.root.dataset.role = id;
       const isHostChar = (c.archetype === 'host_main' || c.archetype === 'hayho' || c.archetype === 'host_vuive');
 
-      let curX = c.move_to_x != null ? lerp(c.x, c.move_to_x, u) : c.x;
-      let curY = c.move_to_y != null ? lerp(c.y, c.move_to_y, u) : c.y;
+      const travel = easeOut((t - (c.enter_at ?? shot.t0))/Math.max(.1, shot.t1 - (c.enter_at ?? shot.t0)));
+      let curX = c.move_to_x != null ? lerp(c.x, c.move_to_x, travel) : c.x;
+      let curY = c.move_to_y != null ? lerp(c.y, c.move_to_y, travel) : c.y;
+      const age = t - (c.enter_at ?? shot.t0);
+      item.inst.root.style.display = age < 0 ? 'none' : '';
       const st = {
+        gaze: c.gaze ?? 0,
+        poseAge: age,
         x: curX,
         y: curY,
         flip: c.flip,
@@ -349,9 +376,9 @@ window.__story2d = {
         reaction: c.reaction || null,
         walk: Boolean(c.walk),
         action: c.action || '',
-        actionT: localT,
+        actionT: Math.max(0, age),
         mouthOpen: 0,
-        enterT: localT,
+        enterT: c.enter === false ? null : age,
       };
 
       // Dynamic beat-by-beat keyframes (position moves, walk cycles, battle lunges, recoil, pose/expr shifts!)
@@ -363,11 +390,13 @@ window.__story2d = {
           if (kf.x != null) { st.x = lerp(prevX, kf.x, ku); prevX = st.x; }
           if (kf.y != null) { st.y = lerp(prevY, kf.y, ku); prevY = st.y; }
           if (kf.flip !== undefined) st.flip = kf.flip;
+          if (kf.gaze != null) st.gaze = lerp(st.gaze,kf.gaze,easeOut((t-kf.t)/.15));
+          if (kf.pose || kf.expr) st.poseAge = t-kf.t;
           if (kf.pose) st.pose = kf.pose;
           if (kf.expr) st.expr = kf.expr;
           if (kf.reaction !== undefined) st.reaction = kf.reaction;
           if (kf.walk !== undefined) st.walk = (t < kf.t + kDur) ? Boolean(kf.walk) : false;
-          if (kf.action !== undefined) { st.action = kf.action; st.actionT = t - kf.t; }
+          if (kf.action !== undefined) { st.action = kf.action; st.actionT = t - kf.t; st.actionDuration = kDur; }
         }
       }
 
@@ -392,35 +421,26 @@ window.__story2d = {
     // Automatic Dialogue Speech Bubble directly above the currently speaking character!
     const wantBubble = (activeLine && !isNarratorLine && activeLine.bubble)
       ? `${activeLine.id}:${activeLine.speaker}` : '';
+    const spPos = charPositions[curSpeaker] || Object.values(charPositions).find(cp => cp.archetype === curSpeaker);
     if (wantBubble !== activeBubbleKey) {
       clearNode(L_BUBBLES);
       activeBubbleKey = wantBubble;
       activeBubbleInst = null;
-      if (wantBubble) {
-        // Locate speaking character on screen
-        let spPos = charPositions[activeLine.speaker];
-        if (!spPos) {
-          for (const cp of Object.values(charPositions)) {
-            if (cp.archetype === activeLine.speaker) { spPos = cp; break; }
-          }
-        }
-        if (spPos) {
-          const minX = IS_PORTRAIT ? 670 : 300;
-          const maxX = IS_PORTRAIT ? 1250 : 1620;
-          const bWidth = IS_PORTRAIT ? 410 : 470;
-          const bx = Math.max(minX, Math.min(maxX, spPos.x + (spPos.x < 960 ? 95 : -95)));
-          const by = Math.max(IS_PORTRAIT ? -40 : 220, spPos.y - 430 * spPos.scale);
-          activeBubbleInst = mountVuiVeProp(L_BUBBLES, {
-            type: 'speech_bubble',
-            text: activeLine.bubble,
-            x: bx, y: by, width: bWidth,
-            tail_dir: spPos.x < bx ? -1 : 1,
-          });
-        }
+      if (wantBubble && spPos) {
+        activeBubbleInst = mountVuiVeProp(L_BUBBLES, {
+          type: 'speech_bubble', text: activeLine.bubble, x: 0, y: 0,
+          width: IS_PORTRAIT ? 674 : 700, font_size: IS_PORTRAIT ? 35 : 36,
+          tail_dir: spPos.x < 960 ? -1 : 1,
+        });
       }
     }
-    if (activeBubbleInst && activeLine) {
-      activeBubbleInst.update(t, activeLine.start, activeLine.end + 0.08);
+    if (activeBubbleInst && spPos) {
+      const left = IS_PORTRAIT ? 840 : 390, right = IS_PORTRAIT ? 955 : 1530;
+      const bx = Math.max(left, Math.min(right, 960+sx+(spPos.x-camX)*zoom));
+      const head = 540+sy+(spPos.y-420*spPos.scale-camY)*zoom;
+      const by = Math.max(IS_PORTRAIT ? -70 : 125, head - 110);
+      L_BUBBLES.setAttribute('transform', 'translate('+bx+','+by+')');
+      activeBubbleInst.update(t, activeLine.start, activeLine.end);
     }
 
     // Animate thought bubbles, speech bubbles & comic props!
@@ -433,7 +453,7 @@ window.__story2d = {
     noteEl.style.opacity = shot.editor_note ? clamp01((localT - 0.15) / 0.22).toFixed(3) : '0';
     if (SHOW_SUBS && activeLine && activeLine.text && activeLine.text !== '...') {
       // Hide bottom subtitle only if character already shows an explicit dialogue bubble to avoid duplicate text
-      const hideForBubble = Boolean(wantBubble && activeLine.bubble && activeLine.bubble.length >= activeLine.text.length * 0.6);
+      const hideForBubble = Boolean(activeBubbleInst && wantBubble && activeLine.bubble && activeLine.bubble.length >= activeLine.text.length * 0.6);
       if (hideForBubble) {
         subEl.style.opacity = '0';
       } else {

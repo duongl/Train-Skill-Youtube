@@ -524,6 +524,8 @@ def build_chapter_bgm(chapters: list[dict], total_dur: float, out_wav: str) -> N
         "emotional_outro":  ([130.81, 196.00, 246.94, 293.66], 0.30, False),  # Cmaj9 heartfelt
     }
 
+    MOOD_CHORDS["battle_epic"] = MOOD_CHORDS["epic_battle"]
+    MOOD_CHORDS["playful_intro"] = ([196., 246.94, 293.66, 392.], .9, True)
     for ch in chapters:
         t0 = max(0.0, float(ch.get("t0", 0.0)))
         t1 = min(total_dur + 0.4, float(ch.get("t1", total_dur)))
@@ -532,6 +534,9 @@ def build_chapter_bgm(chapters: list[dict], total_dur: float, out_wav: str) -> N
         mood = str(ch.get("mood", "folktale_warm"))
         freqs, pulse_hz, use_beat = MOOD_CHORDS.get(mood, MOOD_CHORDS["folktale_warm"])
 
+        # Overlap adjacent pads so the music does not drop to zero at every change.
+        t0 = max(0., t0 - .40)
+        t1 = min(total_dur, t1 + .40)
         i0 = int(round(t0 * SR))
         i1 = min(n_total, int(round(t1 * SR)))
         t = t_all[i0:i1] - t0
@@ -546,6 +551,20 @@ def build_chapter_bgm(chapters: list[dict], total_dur: float, out_wav: str) -> N
             pad_l += (w * sw * np.sin(2 * np.pi * f0 * t)).astype(np.float32)
             pad_r += (w * sw * np.sin(2 * np.pi * (f0 * 1.003) * t + 0.4)).astype(np.float32)
 
+        if mood in ("playful_intro", "folktale_warm", "emotional_outro"):
+            # Short pentatonic plucks with alternating stereo placement.
+            step = .34 if mood == "playful_intro" else .53
+            for j, start in enumerate(np.arange(0, dur, step)):
+                degree = (0, 2, 4, 7, 9, 7, 4, 2, 0, 4, 2, 7)[j % 12]
+                freq = 2 * freqs[0] * 2**(degree/12)
+                k = int(start*SR)
+                tau = t[k:k+SR] - t[k] if k < len(t) else np.array([])
+                phase = 2*np.pi*freq*tau
+                note = (.28 * (1-np.exp(-350*tau)) * np.exp(-7*tau)
+                        * (np.sin(phase) + .22*np.sin(2*phase)))
+                pad_l[k:k+len(note)] += note * (.78 if j%2 else 1)
+                pad_r[k:k+len(note)] += note * (1 if j%2 else .78)
+
         # Gentle rhythmic low pulse for epic/crime/mystery chapters
         if use_beat:
             beat_env = np.exp(-8.5 * ((t * pulse_hz) % 1.0))
@@ -559,6 +578,12 @@ def build_chapter_bgm(chapters: list[dict], total_dur: float, out_wav: str) -> N
         mix_l[i0:i1] += pad_l * env * 0.32
         mix_r[i0:i1] += pad_r * env * 0.32
 
+    for ch in chapters:
+        for start, stop in ch.get("breaks", []):
+            distance = np.maximum(start - t_all, t_all - stop)
+            gain = .06 + .94 * np.clip(distance / .19, 0, 1)
+            mix_l *= gain
+            mix_r *= gain
     stereo = np.stack([mix_l, mix_r], axis=1)
     raw = out_wav + ".raw.wav"
     sf.write(raw, np.clip(stereo, -0.92, 0.92), SR, subtype="PCM_16")

@@ -19,7 +19,6 @@ import http.server
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
 import threading
@@ -33,6 +32,9 @@ import soundfile as sf
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RESOURCES_DIR = os.path.join(SKILL_DIR, "resources")
 ROOT = os.path.abspath(os.path.join(SKILL_DIR, "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from video_qc import check_video, check_work, publish
+
 SPEAK_PY = os.path.join(ROOT, "voice", "speak.py")
 
 sys.path.insert(0, os.path.join(SKILL_DIR, "scripts"))
@@ -93,13 +95,17 @@ def phrase_time(line: dict, keyword: str | None) -> float:
         return t0
     txt = str(line.get("text", "")).lower()
     idx = txt.find(str(keyword).lower())
-    frac = (idx / max(1, len(txt))) if idx >= 0 else 0.25
+    if idx < 0:
+        raise ValueError(f"Missing cue {keyword!r} in {line['id']}")
+    frac = idx / len(txt)
     return round(max(t0, t0 + dur * frac - 0.12), 3)
 
 
 def find_line_for_keyword(tl_lines: list[dict], s_i: int, e_i: int, keyword: str | None, line_offset: int | None = None) -> dict:
     if line_offset is not None:
-        return tl_lines[min(e_i, s_i + int(line_offset))]
+        if not 0 <= int(line_offset) <= e_i - s_i:
+            raise ValueError(f"Invalid line_offset {line_offset} in shot at {s_i}")
+        return tl_lines[s_i + int(line_offset)]
     if keyword:
         kw = str(keyword).lower()
         for li in range(s_i, e_i + 1):
@@ -129,6 +135,23 @@ def compile_director_timeline(story: dict, tl_lines: list[dict], shot_line_map: 
         shot["t1"] = round(t1, 3)
         dur = max(0.3, t1 - t0)
 
+        def cue(item):
+            keyword = item.get("cue_keyword")
+            line = find_line_for_keyword(tl_lines, s_i, e_i, keyword, item.get("line_offset"))
+            return phrase_time(line, keyword)
+
+        # Resolve scene events and camera moves from the same timeline as the cast.
+        for event in shot.get("events", []):
+            event["t"] = cue(event)
+        if shot.get("camera_cue"):
+            shot["camera_start"] = cue(shot["camera_cue"])
+        for i in range(s_i, e_i + 1):
+            ln = tl_lines[i]
+            source = sh["voice_lines"][i-s_i] if sh.get("voice_lines") else {}
+            ln["tone"] = source.get("tone", "normal")
+            if ln["tone"] == "punchline":
+                shot.setdefault("music_breaks", []).append([ln["start"] - .2, ln["end"] + .22])
+
         # Resolve prop keyword timings 1-to-1 across ALL voice lines in the shot!
         for p in shot.get("props", []):
             line_obj = find_line_for_keyword(tl_lines, s_i, e_i, p.get("cue_keyword"), p.get("line_offset"))
@@ -140,12 +163,20 @@ def compile_director_timeline(story: dict, tl_lines: list[dict], shot_line_map: 
 
         # Resolve character keyframe pose/expression switches 1-to-1 across ALL voice lines in the shot!
         for c in shot.get("characters", []):
+            if c.get("cue_keyword") or "line_offset" in c:
+                c["enter_at"] = cue(c)
             for kf in c.get("keyframes", []):
                 line_obj = find_line_for_keyword(tl_lines, s_i, e_i, kf.get("cue_keyword"), kf.get("line_offset"))
                 kt = phrase_time(line_obj, kf.get("cue_keyword"))
                 kf["t"] = kt
                 if kf.get("pose") == "attack":
                     kf["action_start"] = kt
+
+            keys = c.get("keyframes", [])
+            keys.sort(key=lambda k: k["t"])
+            for ki, key in enumerate(keys):
+                end = keys[ki+1]["t"] if ki+1 < len(keys) else t1
+                key["dur"] = min(float(key.get("dur", .62)), max(.08, end - key["t"]))
 
         # Resolve explicit shot SFX cues across ALL voice lines in the shot!
         for sc in shot.get("sfx", []):
@@ -165,6 +196,9 @@ def compile_director_timeline(story: dict, tl_lines: list[dict], shot_line_map: 
             chapters[-1]["t1"] = round(t1, 3)
         else:
             chapters.append({"t0": round(t0, 3), "t1": round(t1, 3), "mood": mood})
+
+        if shot.get("music_breaks"):
+            chapters[-1].setdefault("breaks", []).extend(shot["music_breaks"])
 
         # AUTOMATIC ANTI-STATIC DIRECTOR RULE: no shot sits completely static > 4.5s!
         cam_from = shot.get("cam_from") or shot.get("cam") or "wide"
@@ -300,7 +334,7 @@ def synthesize_multivoice(lines: list[dict], default_voice: str, work: str, voic
         if os.path.isfile(n_script) and os.path.isfile(n_wav) and os.path.isfile(n_tl_path):
             try:
                 old_lines = json.load(open(n_script, encoding="utf-8")).get("lines", [])
-                if [(x.get("id"), x.get("text")) for x in old_lines] == [(x.get("id"), x.get("text")) for x in narr_lines]:
+                if old_lines == narr_lines and json.load(open(n_tl_path, encoding="utf8")).get("voice") == default_voice:
                     need_narr = False
                     print("[VOICE] Reusing matching cached Hayho narrator_batch!", flush=True)
             except Exception:
@@ -396,8 +430,10 @@ def main():
     ap.add_argument("--reuse-voice", action="store_true", help="Reuse existing voice_only.wav & voice_timeline.json")
     ap.add_argument("--workers", type=int, default=4, help="Parallel Edge GPU render workers (default: 4)")
     ap.add_argument("--out-mp4", help="Optional custom output MP4 path (for multi-chapter assembly inside _work_tmp)")
-    ap.add_argument("--keep-tmp", action="store_true", help="Keep _work_tmp folder (default: auto-delete 100%)")
+    ap.add_argument("--keep-tmp", action="store_true", help="Keep _work_tmp folder (default: delete after QC)")
     args = ap.parse_args()
+    if args.skip_voice and not args.preview_only:
+        ap.error("--skip-voice requires --preview-only")
 
     with open(args.storyboard, "r", encoding="utf-8") as f:
         story = json.load(f)
@@ -406,6 +442,7 @@ def main():
     aspect = story.get("aspect", "16:9")
     out_folder_name = f"{proj}-9x16" if (aspect == "9:16" and not proj.endswith("-9x16")) else proj
     work = args.work_dir or os.path.join(ROOT, "_work_tmp", out_folder_name)
+    check_work(work)
     os.makedirs(work, exist_ok=True)
 
     # 1. Build script.json from shots[].voice_lines and synthesize via unified voice/speak.py
@@ -444,16 +481,19 @@ def main():
             tl_lines.append(entry)
             cur += d + 0.35
         tl = {"total_duration": cur, "lines": tl_lines}
-        with open(tl_json, "w", encoding="utf-8") as f:
-            json.dump(tl, f, ensure_ascii=False, indent=2)
     elif args.reuse_voice and os.path.isfile(voice_wav) and os.path.isfile(tl_json):
         print(f"[REUSE] Using existing {voice_wav} + {tl_json}", flush=True)
         with open(tl_json, "r", encoding="utf-8") as f:
             tl = json.load(f)
     else:
-        voice_id = story.get("voice", "nam-minh-mac-dinh")
+        voice_id = story.get("voice", "vui-ve")
         tl = synthesize_multivoice(lines, voice_id, work, voice_wav, tl_json)
 
+    if len(lines) != len(tl["lines"]) or any(
+        (a["id"], a["text"], a["speaker"]) != (b["id"], b["text"], b.get("speaker", "hayho"))
+        for a, b in zip(lines, tl["lines"])
+    ):
+        raise ValueError("Voice timeline does not match current storyboard")
     total_dur = float(tl["total_duration"]) + 0.5
     fps = args.fps
     voice_rms = [] if args.skip_voice else extract_rms_envelope(voice_wav, fps=fps)
@@ -468,10 +508,11 @@ def main():
         bg_spec = sh.get("bg_photo")
         if bg_spec:
             u = resolve_real_photo(bg_spec, media_dir, root_dir=ROOT, prefer_landscape=True)
-            if u:
-                sh["resolved_bg_photo"] = u
-                if u not in preload_images:
-                    preload_images.append(u)
+            if not u:
+                raise ValueError(f"Cannot decode photo {bg_spec}")
+            sh["resolved_bg_photo"] = u
+            if u not in preload_images:
+                preload_images.append(u)
         for p in sh.get("props", []):
             if p.get("type") == "photo_card":
                 p_spec = {
@@ -482,10 +523,11 @@ def main():
                 }
                 prefer_land = float(p.get("width", 560)) >= float(p.get("height", 360))
                 u = resolve_real_photo(p_spec, media_dir, root_dir=ROOT, prefer_landscape=prefer_land)
-                if u:
-                    p["resolved_src"] = u
-                    if u not in preload_images:
-                        preload_images.append(u)
+                if not u:
+                    raise ValueError(f"Invalid photo_card {p_spec}")
+                p["resolved_src"] = u
+                if u not in preload_images:
+                    preload_images.append(u)
 
     render_payload = {
         "project_name": proj,
@@ -503,7 +545,9 @@ def main():
 
     # 3. Serve resources/ + work/media/ via ephemeral localhost HTTP server (defaults 100% to @VuiVe 2D!)
     eng = story.get("engine", "vuive2d")
-    engine_html = "story3d_v4.html" if eng == "threejs" else ("story2d_v3.html" if eng == "svg_legacy" else "vuive_2d_engine.html")
+    if eng not in ("vuive2d", "svg_legacy"):
+        raise ValueError("Choose a 2D engine")
+    engine_html = "story2d_v3.html" if eng == "svg_legacy" else "vuive_2d_engine.html"
     srv, engine_url = start_local_server(RESOURCES_DIR, engine_html, media_dir=media_dir)
     W, H = (1080, 1920) if aspect == "9:16" else (1920, 1080)
 
@@ -573,7 +617,7 @@ def main():
                 ff = subprocess.Popen(
                     ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                      "-f", "image2pipe", "-vcodec", "mjpeg", "-r", str(fps), "-i", "-",
-                     "-vf", "scale=in_range=full:out_range=tv,format=yuv420p",
+                     "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
                      "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-maxrate", "10M", "-bufsize", "20M",
                      "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
                      c_mp4],
@@ -634,22 +678,22 @@ def main():
     bgm_vol = float(story.get("bgm_volume", 0.24))
     premix = os.path.join(work, "premix.wav")
     fc = (
-        "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,volume=1.0,asplit=2[v_m][v_sc];"
+        "[0:a]aformat=sample_rates=48000:channel_layouts=stereo,apad=pad_dur=0.5,asplit=2[v_m][v_sc];"
         f"[1:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={sfx_vol:.3f}[sfx];"
         f"[2:a]aformat=sample_rates=48000:channel_layouts=stereo,volume={bgm_vol:.3f}[bgm_r];"
         "[bgm_r][v_sc]sidechaincompress=threshold=0.08:ratio=1.8:attack=25:release=260:makeup=1[bgm_d];"
-        "[v_m][sfx][bgm_d]amix=inputs=3:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.90[mix]"
+        "[v_m][sfx][bgm_d]amix=inputs=3:duration=first:dropout_transition=2:normalize=0,alimiter=limit=0.90:latency=1[mix]"
     )
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                     "-i", voice_wav, "-i", sfx_wav, "-i", bgm_wav,
                     "-filter_complex", fc, "-map", "[mix]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", premix], check=True)
 
     p1 = subprocess.run(["ffmpeg", "-hide_banner", "-i", premix,
-                         "-af", "loudnorm=I=-14:TP=-1.5:LRA=5:print_format=json", "-f", "null", "-"],
+                         "-af", "loudnorm=I=-14:TP=-2.1:LRA=5:print_format=json", "-f", "null", "-"],
                         capture_output=True, text=True, check=True)
     m = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", p1.stderr, re.S)
     st = json.loads(m.group(0))
-    ln2 = (f"loudnorm=I=-14:TP=-1.5:LRA=5:linear=true:measured_I={st['input_i']}:measured_TP={st['input_tp']}:"
+    ln2 = (f"loudnorm=I=-14:TP=-2.1:LRA=5:linear=true:measured_I={st['input_i']}:measured_TP={st['input_tp']}:"
            f"measured_LRA={st['input_lra']}:measured_thresh={st['input_thresh']}:offset={st['target_offset']}")
     master_wav = os.path.join(work, "master_audio.wav")
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
@@ -663,14 +707,13 @@ def main():
         out_dir = os.path.join(ROOT, "output", out_folder_name)
         os.makedirs(out_dir, exist_ok=True)
         out_mp4 = os.path.join(out_dir, f"{out_folder_name}.mp4")
+    temp = os.path.join(work, "candidate.mp4")
     subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
                     "-i", raw_vid, "-i", master_wav, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
-                    "-movflags", "+faststart", "-shortest", out_mp4], check=True)
-    print(f"DONE! Final MP4 exported to: {out_mp4}", flush=True)
-
-    if not args.keep_tmp and os.path.isdir(work):
-        shutil.rmtree(work, ignore_errors=True)
-        print(f"CLEANED 100% temporary folder: {work}", flush=True)
+                    "-af", "apad", "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
+                    "-movflags", "+faststart", "-shortest", temp], check=True)
+    check_video(temp, (W, H), total_dur)
+    publish([(temp, out_mp4)], work, args.keep_tmp)
 
 
 if __name__ == "__main__":

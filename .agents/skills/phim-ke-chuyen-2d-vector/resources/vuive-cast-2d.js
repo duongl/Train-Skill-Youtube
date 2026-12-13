@@ -21,9 +21,14 @@ function mk(tag, attrs = {}, parent = null) {
 }
 
 /** Draw expressive @VuiVe-style cartoon hand gestures (bold #121114 ink, 4-finger comic mittens!) */
-function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false) {
+function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false, sleeve = '#0284c7') {
   const wrap = mk('g', { class: 'vv-hands' }, parent);
 
+  function arm(parent, side, bent = false) {
+    const path = bent ? 'M43 -100 Q72 -57 93 -107' : 'M42 -110 Q79 -61 92 -104';
+    mk('path',{d:path, transform:'scale('+side+',1)', fill:'none',stroke:INK,'stroke-width':33,'stroke-linecap':'round'},parent);
+    mk('path',{d:path, transform:'scale('+side+',1)', fill:'none',stroke:sleeve,'stroke-width':23,'stroke-linecap':'round'},parent);
+  }
   // 1. think_chin: Hand raised directly under chin (exact King in step_24 & Rapunzel in step_30!)
   const gThink = mk('g', { 'data-pose': 'think_chin', style: 'display:none', transform: hasBeard ? 'translate(34, 14) scale(0.92)' : 'translate(14, -12)' }, wrap);
   mk('path', {
@@ -49,6 +54,7 @@ function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false)
     d: 'M 22,-92 L 38,-132 Q 44,-142 52,-136 L 46,-116 L 62,-130 Q 70,-124 60,-108 L 72,-112 Q 78,-104 64,-94 L 40,-80 Z',
     fill: skinHex, stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round',
   }, gExplain);
+  gExplain.firstElementChild.setAttribute('transform','scale(-1,1) translate(12,7)');
   // Front open palm presenting forward with clean 4 cartoon fingers (step_30!)
   mk('path', {
     d: 'M 26,-78 Q 52,-94 94,-84 Q 108,-80 104,-72 L 94,-70 L 114,-64 Q 120,-56 106,-54 L 88,-56 '
@@ -60,6 +66,7 @@ function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false)
   // 4. shock_both: Both cute hands thrown up beside cheeks in comedic shock!
   const gShock = mk('g', { 'data-pose': 'shock_both', style: 'display:none' }, wrap);
   for (const sx of [-1, 1]) {
+    arm(gShock, sx);
     mk('path', {
       d: `M ${sx * 92},-106 Q ${sx * 124},-142 ${sx * 116},-164 Q ${sx * 102},-174 ${sx * 92},-152 `
        + `Q ${sx * 82},-168 ${sx * 74},-150 Q ${sx * 64},-122 ${sx * 78},-98 Z`,
@@ -69,6 +76,7 @@ function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false)
 
   // 5. angry_fist: Clenched comic fist raised high!
   const gFist = mk('g', { 'data-pose': 'angry_fist', style: 'display:none' }, wrap);
+  arm(gFist, 1, true);
   mk('path', {
     d: 'M 64,-112 Q 62,-148 92,-152 Q 118,-150 118,-122 Q 118,-96 92,-94 Q 68,-94 64,-112 Z',
     fill: skinHex, stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round',
@@ -152,7 +160,10 @@ function buildHandGestures(parent, skinHex, propName = 'none', hasBeard = false)
   mk('g', { 'data-pose': 'idle' }, wrap);
 
   return {
-    setPose(name) {
+    setPose(name, age, t) {
+      const u = Math.min(1, age / .22);
+      const lift = Math.sin(Math.PI*u);
+      wrap.setAttribute('transform', 'translate(0,' + (-9*lift + 2.4*Math.sin(t*4)) + ') rotate(' + (lift*6) + ',0,-120)');
       wrap.querySelectorAll('[data-pose]').forEach((n) => {
         n.style.display = (n.getAttribute('data-pose') === name) ? '' : 'none';
       });
@@ -214,10 +225,17 @@ function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = 
     'font-family': 'Mali, Comic Sans MS, Segoe UI', fill: INK, stroke: '#ffffff', 'stroke-width': 8, 'paint-order': 'stroke',
   }, reactG);
 
+  const pupils = [eyeL, eyeR].flatMap(e => Array.from(e.querySelectorAll('circle,rect')));
+  const cheeks = [-1, 1].map(sign => mk('ellipse', {cx: sign*47, cy: 16, rx: 14, ry: 8, fill: '#fc7152'}, fg));
   return {
-    apply(t, expr, mouthOpen, reaction, blinkOffset = 0) {
+    apply(t, expr, mouthOpen, reaction, blinkOffset, gaze, age) {
       const bc = (t + blinkOffset) % 3.5;
-      const blink = (bc > 3.34 && bc < 3.46) ? 0.12 : 1.0;
+      const lid = Math.max(0, 1 - Math.abs(bc - 3.36)/.097);
+      const blink = (1 - .94*lid*lid) * (expr === 'shock' ? 1.32 : 1);
+      const accent = Math.sin(Math.PI*Math.min(1, age/.32));
+      pupils.forEach(n => n.setAttribute('transform', 'translate(' + (gaze*4) + ',0)'));
+      for (const brow of [browL, browR]) brow.setAttribute('transform', 'translate(0,' + (-4*accent + 1.2*Math.sin(t*3.8+blinkOffset)) + ')');
+      cheeks.forEach(n => n.setAttribute('opacity', expr === 'anger' ? .44 : expr === 'happy' ? .22 : .06));
       eyeL.setAttribute('transform', `translate(-27, ${eyeY}) scale(1, ${blink})`);
       eyeR.setAttribute('transform', `translate(27, ${eyeY}) scale(1, ${blink})`);
 
@@ -244,7 +262,7 @@ function buildFaceRig(parent, isHost, isFemale, eyeColor = '#1a1414', skinHex = 
       }
 
       // Clean mouth geometry: slightly more compact vertical top for bearded elders so ZERO red ever touches the mustache!
-      if (expr === 'shock' && mouthOpen < 0.25) {
+      if (expr === 'shock' && mouthOpen > .18 && mouthOpen < .52) {
         const r = hasBeard ? 10 : 13;
         mPath.setAttribute('d', `M ${-r},4 A ${r},${r + 2} 0 1,0 ${r},4 A ${r},${r + 2} 0 1,0 ${-r},4 Z`);
         mPath.setAttribute('fill', '#991b1b');
@@ -577,8 +595,8 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
     // Crimson velvet dome + golden boat rim + 5 Lạc bird feathers
     mk('path', { d: 'M -78,-68 Q -74,-146 0,-152 Q 74,-146 78,-68 Z', fill: '#dc2626', stroke: INK, 'stroke-width': 6 }, crownG);
     mk('path', { d: 'M -92,-64 Q 0,-40 92,-64 L 84,-98 Q 0,-74 -84,-98 Z', fill: '#facc15', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, crownG);
-    for (const [fx, fh] of [[-46, -172], [0, -196], [46, -172]]) {
-      mk('path', { d: `M ${fx - 12},-96 Q ${fx * 1.15},${fh} ${fx + 12},-96 Z`, fill: fx === 0 ? '#facc15' : '#fde047', stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round' }, crownG);
+    for (const [fx, fh] of [[-46, -155], [0, -171], [46, -155]]) {
+      mk('path', { d: `M ${fx-10},-96 Q ${fx-28},-122 ${fx*1.46},${fh} Q ${fx+24},-126 ${fx+10},-96 Z`, fill: fx === 0 ? '#facc15' : '#fde047', stroke: INK, 'stroke-width': 4.5, 'stroke-linejoin': 'round' }, crownG);
     }
     mk('circle', { cx: 0, cy: -74, r: 15, fill: '#dc2626', stroke: INK, 'stroke-width': 4.5 }, crownG);
   } else if (role === 'my_nuong') {
@@ -650,7 +668,7 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
   }
 
   // ---- LAYER 6: EXPRESSIVE CARTOON GESTURE HANDS (Act out every line!) ----
-  const hands = buildHandGestures(flipG, skin, cfg.prop || 'none', hasBeard);
+  const hands = buildHandGestures(flipG, skin, cfg.prop || 'none', hasBeard, bodyG.querySelector('path')?.getAttribute('fill') || '#0284c7');
 
   return {
     root,
@@ -673,6 +691,15 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
       let actDx = 0, actDy = 0;
       const act = st.action || '';
       const at = Math.max(0, st.actionT ?? 0);
+      const progress = Math.min(1, at / (st.actionDuration || .64));
+      const impulse = progress < .24 ? -.22*Math.sin(Math.PI*progress/.24)
+        : Math.sin(Math.PI*(progress-.24)/.76)**2;
+      if (act === 'summon' || act === 'flinch' || act === 'nod') {
+        const strength = act === 'summon' ? 1 : act === 'flinch' ? -.83 : .38;
+        tilt += curFlip*strength*impulse*11;
+        actDx += curFlip*strength*impulse*24;
+        hopPhase += Math.max(0,impulse)*(act === 'nod' ? 0 : 29);
+      }
       if (act === 'lunge_right' || act === 'lunge_left') {
         const dir = act === 'lunge_right' ? 1 : -1;
         // Wind-up -> snappy forward weapon clash -> spring rebound!
@@ -711,9 +738,14 @@ export function createVuiVeCharacter(parentSvg, cfg = {}) {
         `translate(${actDx.toFixed(1)}, ${(actDy - hopPhase).toFixed(1)}) rotate(${tilt.toFixed(2)}, 0, -40) scale(${(sx * pop).toFixed(3)}, ${(sy * pop).toFixed(3)})`
       );
 
-      hands.setPose(pose);
+      const age = st.poseAge ?? t;
+      hands.setPose(pose, age, t);
+      const look = curFlip*(st.gaze || 0);
+      headG.setAttribute('transform', 'translate(0,-214) rotate(' + (look*2.8+1.4*Math.sin(t*3.7)+
+        (act === 'nod' ? 9*impulse : 0)) + ',0,65)');
       const autoBlink = cfg.blinkOffset != null ? cfg.blinkOffset : (((cfg.x || 0) * 0.0037 + (role.charCodeAt(0) || 1) * 0.41) % 3.1);
-      faceRig.apply(t, expr, mouthOpen, reaction, autoBlink);
+      root.dataset.speaking = String(mouthOpen > .18);
+      faceRig.apply(t, expr, mouthOpen, reaction, autoBlink, look, age);
     },
   };
 }

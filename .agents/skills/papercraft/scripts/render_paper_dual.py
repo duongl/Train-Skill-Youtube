@@ -17,7 +17,7 @@ import functools
 import http.server
 import json
 import os
-import shutil
+import sys
 import subprocess
 import threading
 import time
@@ -30,6 +30,9 @@ from playwright.sync_api import sync_playwright
 SKILL_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PAPER_ASSETS = os.path.join(SKILL_DIR, "assets")
 ROOT = os.path.abspath(os.path.join(SKILL_DIR, "..", "..", ".."))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from video_qc import check_video, check_work, publish
+
 
 
 class _DualAssetHandler(http.server.SimpleHTTPRequestHandler):
@@ -116,8 +119,6 @@ def _render_variant(port: int, work_dir: str, audio_wav: str, dur: float, fps: i
             pg.wait_for_function("() => Boolean(window.__paperDemo && window.__papercraft && window.__papercraft.ready)", timeout=60000)
             for f in range(f0, f1):
                 fp = os.path.join(fr_dir, f"f_{f:05d}.jpg")
-                if os.path.isfile(fp) and os.path.getsize(fp) > 2048:
-                    continue
                 pg.evaluate("(t) => window.__paperDemo.seek(t)", f / fps)
                 pg.screenshot(path=fp, type="jpeg", quality=94)
             br.close()
@@ -131,11 +132,12 @@ def _render_variant(port: int, work_dir: str, audio_wav: str, dur: float, fps: i
     subprocess.run([
         "ffmpeg", "-y", "-hide_banner", "-loglevel", "error",
         "-framerate", str(fps), "-i", os.path.join(fr_dir, "f_%05d.jpg"),
-        "-i", audio_wav,
-        "-vf", "scale=in_range=full:out_range=tv,format=yuv420p",
+        "-i", audio_wav, "-frames:v", str(n_frames),
+        "-vf", "scale=in_range=full:out_range=tv:out_color_matrix=bt709,format=yuv420p",
         "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p",
         "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709",
-        "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart",
+        "-c:a", "aac", "-b:a", "192k", "-shortest", "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1",
+        "-movflags", "+faststart",
         out_mp4,
     ], check=True)
     el = time.time() - t0
@@ -153,6 +155,7 @@ def main():
     args = ap.parse_args()
 
     work = os.path.abspath(args.work_dir)
+    check_work(work)
     meta = json.load(open(os.path.join(work, "audio_meta.json"), encoding="utf-8"))
     dur = float(meta["total_duration"])
     fps = int(meta.get("fps", 30))
@@ -172,14 +175,15 @@ def main():
                 _capture_preview(port, work, dur, tag, w, h)
             return
 
+        candidates = []
         for tag, w, h, out_mp4 in targets:
-            _render_variant(port, work, audio_wav, dur, fps, tag, w, h, out_mp4, args.workers)
+            temp = os.path.join(work, f"candidate-{tag}.mp4")
+            _render_variant(port, work, audio_wav, dur, fps, tag, w, h, temp, args.workers)
+            check_video(temp, (w, h), dur, paper=True)
+            candidates.append((temp, out_mp4))
     finally:
         srv.shutdown()
-
-    if not args.preview_only and not args.keep_tmp and os.path.isdir(work):
-        shutil.rmtree(work, ignore_errors=True)
-        print(f"[CLEANUP] Deleted temporary folder: {work}", flush=True)
+    publish(candidates, work, args.keep_tmp)
 
 
 if __name__ == "__main__":

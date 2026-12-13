@@ -69,3 +69,26 @@ Skill sản xuất trọn gói video kể chuyện **thuần hoạt hình 2D Chi
    python .agents/skills/phim-ke-chuyen-2d-vector/scripts/render_2d.py --storyboard _work_tmp/<Ten-Phim>/storyboard.json --workers 4
    ```
    - Tự động xuất **DUY NHẤT** 1 file `.mp4` vào `output\<Ten-Phim>\<Ten-Phim>.mp4` (hoặc `output\<Ten-Phim>-9x16\<Ten-Phim>-9x16.mp4` khi `aspect: "9:16"`) và **xóa sạch 100% `_work_tmp\<Ten-Phim>\`** ngay sau khi ghép xong (tuân thủ nghiêm `AGENTS.md`).
+
+## Kiểm tra MP4 sau mã hóa
+
+Đặt mọi file làm việc trong một thư mục dự án riêng dưới _work_tmp/. Mỗi bản dọc thêm hậu tố -9x16 cho cả tên thư mục và tên MP4. Sau khi duyệt ảnh xem trước, dùng --keep-tmp khi cần nghe, xem và sửa tiếp. Chỉ dọn dữ liệu dự án sau khi đã duyệt đủ các bản xuất.
+
+Bộ kiểm tra scripts/video_qc.py ở gốc kho đọc cả luồng hình và âm thanh, đối chiếu thời lượng với timeline, kiểm tra H.264, yuv420p, 30 fps, BT.709, −14,0 ± 0,4 LUFS và đỉnh thực ≤ −1,5 dBTP. Chạy lại bằng lệnh sau, thay đường dẫn và số giây theo timeline. Bổ sung --portrait cho bản dọc và --paper cho phim giấy.
+
+    python scripts/video_qc.py <file.mp4> --duration <so-giay>
+
+### Diễn xuất và dàn cảnh theo lời kể
+
+- Mặc định dùng vui-ve. Khai báo tone trên mỗi dòng. Dùng --skip-voice chỉ để xem bố cục, sau đó xem lại với lời thật. Không tái sử dụng giọng cũ khi đổi tone, tốc độ hoặc giọng.
+- cue_keyword và line_offset áp dụng cho nhân vật, keyframes, camera_cue, events, props và sfx. Từ khóa thiếu sẽ dừng dựng. Mốc trong câu được ước lượng theo vị trí chữ giữa start và end. Nghe lại để kiểm tra các câu có khoảng nghỉ dài.
+- gaze từ −1 đến 1 hướng mắt sang trái hoặc phải màn hình. Các action nod, summon và flinch có nhịp lấy đà và hồi lại. Đặt enter thành false khi giữ nhân vật từ cảnh trước.
+- Dùng river_hamlet_ink cho làng ven sông. Với storm_flood_ink, điều khiển rain, flood và lift bằng events. Đặt dur tính bằng giây và height theo tọa độ SVG. Ví dụ:
+
+    {"events":[{"type":"lift","cue_keyword":"nâng","height":170,"dur":0.6}],"camera_cue":{"cue_keyword":"nâng"}}
+
+- Một medallion cho từng lễ vật, gắn icon rice, cake, elephant_9, rooster_9 hoặc horse_9 và mốc riêng. Có thể đặt portrait trên shot, nhân vật, keyframe hoặc prop để tinh chỉnh riêng khung dọc. Thẻ dùng hud để độc lập với camera.
+- Dùng playful_intro cho nhạc gảy mở bài. Nhạc tự sinh tự hạ xuống quanh câu punchline. Với nhạc ngoài, kiểm tra khoảng lặng bằng tai.
+- Sau khi render có --keep-tmp, kiểm tra từng frame bằng lệnh dưới đây. Kiểm tra này bổ sung cho việc xem ảnh và nghe phim.
+
+    python .agents/skills/phim-ke-chuyen-2d-vector/scripts/audit_2d.py _work_tmp/<Ten-Phim> _work_tmp/<Ten-Phim>-9x16

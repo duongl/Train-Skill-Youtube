@@ -98,6 +98,12 @@
     .poll-fill-green { height: 100%; background: #4ade80; }
     .poll-fill-red { height: 100%; background: #f87171; }
     .poll-pct { width: 56px; text-align: left; }
+    @media (orientation: portrait) {
+      #subtitle { left: 5.5%; right: 17%; bottom: 21%; transform: none; max-width: none;
+                  text-wrap: balance; overflow-wrap: anywhere; }
+      #choice-overlay, #poll-overlay { padding: 8vh 17vw 21vh 5.5vw; text-align: center; }
+      .choice-btn, .poll-row { max-width: 100%; }
+    }
   </style>
 </head>
 <body>

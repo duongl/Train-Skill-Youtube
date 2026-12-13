@@ -157,7 +157,7 @@ def main() -> int:
 
     # Base silence track of exact total_duration
     filter_parts.append(f"anullsrc=r=48000:cl=stereo:d={total_duration}[base]")
-    mix_labels.append("[base]")
+    mix_labels.insert(0, "[base]")  # duration=first must follow the full episode.
 
     if not args.no_ambience:
         filter_parts.append(
@@ -191,6 +191,8 @@ def main() -> int:
         out_wav,
     ]
     subprocess.run(cmd, check=True)
+    if abs(ffprobe_duration(out_wav) - total_duration) > 0.025:
+        raise RuntimeError("Premature end of POV mix")
     print(f"OK: Wrote {out_wav} ({total_duration:.2f}s, -14 LUFS) and {timeline_path}")
     return 0
 

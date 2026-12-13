@@ -28,6 +28,10 @@ export function fitSingleLine(txEl, maxW, startSize, minSize = 14) {
       txEl.setAttribute('font-size', String(fs));
     }
   } catch (_) {}
+  if (txEl.getComputedTextLength() > maxW) {
+    txEl.setAttribute('textLength',maxW);
+    txEl.setAttribute('lengthAdjust','spacingAndGlyphs');
+  }
   return fs;
 }
 
@@ -94,6 +98,15 @@ export function wrapCenteredSvgText(parent, rawText, cx, baseY, maxW, startSize 
   if (widest > maxW && widest > 0) {
     fs = Math.max(15, Math.floor(fs * (maxW / widest) * 0.95));
     widest = buildSpans(fs);
+    if (widest > maxW) {
+      for (const line of tx.children) {
+        if (line.getComputedTextLength() > maxW) {
+          line.setAttribute('textLength', maxW);
+          line.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+        }
+      }
+      widest = maxW;
+    }
   }
   return { node: tx, lines: lines.length, fontSize: fs, maxLineW: widest, totalH: lines.length * fs * 1.26 };
 }
@@ -129,7 +142,21 @@ function drawInkedBush(parent, cx, cy, rx, ry, fill = '#164e3f', flowers = false
 /** Draw hand-inked comic animal/relic icons inside Thought Bubbles or Standalone Cutaways! */
 export function drawComicIcon(parent, iconType, cx = 0, cy = 0, scale = 1.0) {
   const g = mk('g', { transform: `translate(${cx}, ${cy}) scale(${scale})` }, parent);
-  if (iconType === 'crown') {
+  if (iconType === 'fish') {
+    mk('path',{d:'M-32 0L-77 -37Q-64 0 -77 33ZM-38 0Q0 -75 77 -2Q12 65 -38 0Z',fill:'#42c2e9',stroke:INK,'stroke-width':6},g);
+    mk('path',{d:'M14 -32Q-7 -1 16 27 M-24 -14L-28 -44L7 -29',fill:'#fcb342',stroke:INK,'stroke-width':5},g);
+    mk('circle',{cx:43,cy:-6,r:6,fill:INK},g);
+    for(const x of [58,77,86]) mk('circle',{cx:x,cy:32-x*.9,r:5,fill:'#bae6fd',stroke:INK,'stroke-width':3},g);
+  } else if (iconType === 'rice' || iconType === 'cake') {
+    if(iconType==='rice'){
+      mk('path',{d:'M-62 -12 Q-48 -73 0 -62 Q49 -70 62 -12Z',fill:'#fff',stroke:INK,'stroke-width':5},g);
+      mk('path',{d:'M-70 -13H70Q62 57 0 57Q-62 57 -70 -13Z',fill:'#d76335',stroke:INK,'stroke-width':6},g);
+      for(let i=0;i<10;i++) mk('path',{d:'M'+(i*9-45)+' '+(-25-i%3*10)+'l5 -4',stroke:'#d7a664','stroke-width':3},g);
+    } else {
+      mk('rect',{x:-58,y:-58,width:116,height:116,rx:12,fill:'#508249',stroke:INK,'stroke-width':6},g);
+      for(const n of [-22,22])mk('path',{d:'M'+n+' -56v112M-56 '+n+'h112',stroke:'#fae699','stroke-width':8},g);
+    }
+  } else if (iconType === 'crown') {
     mk('path', { d: 'M -64,34 L -78,-26 L -34,6 L 0,-42 L 34,6 L 78,-26 L 64,34 Z', fill: '#fde047', stroke: INK, 'stroke-width': 5.5, 'stroke-linejoin': 'round' }, g);
     mk('rect', { x: -66, y: 26, width: 132, height: 18, rx: 6, fill: '#f59e0b', stroke: INK, 'stroke-width': 5 }, g);
     mk('circle', { cx: 0, cy: 2, r: 11, fill: '#fb7185', stroke: INK, 'stroke-width': 4 }, g);
@@ -142,8 +169,8 @@ export function drawComicIcon(parent, iconType, cx = 0, cy = 0, scale = 1.0) {
     mk('ellipse', { cx: 18, cy: -6, rx: 16, ry: 24, fill: '#e2e8f0', stroke: INK, 'stroke-width': 4.5 }, g);
     mk('path', { d: 'M 60,-2 Q 82,18 66,38', fill: 'none', stroke: '#f8fafc', 'stroke-width': 14, 'stroke-linecap': 'round' }, g);
     mk('path', { d: 'M 60,-2 Q 82,18 66,38', fill: 'none', stroke: INK, 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
-    for (let k = -2; k <= 2; k++) {
-      mk('path', { d: `M 48,8 Q ${72 + k * 4},${-4 + k * 8} ${88},${-10 + k * 10}`, fill: 'none', stroke: '#facc15', 'stroke-width': 5, 'stroke-linecap': 'round' }, g);
+    for (let k = -4; k <= 4; k++) {
+      mk('path',{d:`M48 ${7+k*3}Q70 ${12+k*7} ${88-Math.abs(k)*2} ${k*11-6}Q72 ${19+k*7} 48 ${11+k*3}Z`,fill:'#ffd84d',stroke:'#623809','stroke-width':1.35},g);
     }
     mk('circle', { cx: 44, cy: -14, r: 5, fill: INK }, g);
   } else if (iconType === 'rooster_9') {
@@ -153,7 +180,11 @@ export function drawComicIcon(parent, iconType, cx = 0, cy = 0, scale = 1.0) {
     mk('path', { d: 'M 18,-36 Q 30,-58 42,-38 Q 52,-48 48,-28 Z', fill: '#ef4444', stroke: INK, 'stroke-width': 4.5 }, g);
     mk('polygon', { points: '48,-22 68,-15 48,-8', fill: '#facc15', stroke: INK, 'stroke-width': 4 }, g);
     mk('circle', { cx: 36, cy: -22, r: 4.5, fill: INK }, g);
-    mk('path', { d: 'M -6,38 L -6,68 M 10,38 L 10,68 M -6,48 L -24,44 M -6,58 L -24,58 M 10,48 L 28,44 M 10,58 L 28,58', stroke: '#facc15', 'stroke-width': 5.5, 'stroke-linecap': 'round' }, g);
+    for (const sign of [-1,1]) {
+      const leg = mk('g',{transform:'scale('+sign+',1)'},g);
+      mk('path',{d:'M11 38V78h16',fill:'none',stroke:'#663916','stroke-width':5},leg);
+      for(let i=0;i<(sign<0?4:5);i++) mk('path',{d:'M11 '+(40+7*i)+'l19 -5 -19 11Z',stroke:'#673816','stroke-width':1.5,fill:'#ffcc37'},leg);
+    }
   } else if (iconType === 'horse_9') {
     // Adorable chibi brown horse with 9 fiery crimson mane tufts!
     mk('ellipse', { cx: -14, cy: 20, rx: 42, ry: 22, fill: '#92400e', stroke: INK, 'stroke-width': 5 }, g);
@@ -167,7 +198,10 @@ export function drawComicIcon(parent, iconType, cx = 0, cy = 0, scale = 1.0) {
     mk('path', { d: 'M 8,14 L 22,-32 Q 32,-46 56,-34 Q 68,-26 62,-12 Q 46,-8 34,-6 L 28,22 Z', fill: '#b45309', stroke: INK, 'stroke-width': 5, 'stroke-linejoin': 'round' }, g);
     mk('polygon', { points: '24,-34 18,-54 36,-42', fill: '#92400e', stroke: INK, 'stroke-width': 4, 'stroke-linejoin': 'round' }, g);
     // 9 Vibrant crimson mane spikes along neck!
-    mk('path', { d: 'M 22,-38 L 4,-44 L 16,-28 L -4,-30 L 12,-16 L -8,-14 L 10,-2 L -6,4 L 14,12', fill: 'none', stroke: '#ef4444', 'stroke-width': 10, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, g);
+    for (let j=0;j<9;j++){
+      const x=23-j*2,y=-41+j*6;
+      mk('path',{d:`M${x} ${y}q-18 -8 -29 -5l26 12Z`,fill:j%2?'#ff9053':'#ed432b',stroke:'#7d1c1b','stroke-width':1.6},g);
+    }
     mk('circle', { cx: 42, cy: -26, r: 4.5, fill: INK }, g);
   } else if (iconType === 'scroll') {
     mk('rect', { x: -56, y: -38, width: 112, height: 76, rx: 8, fill: '#fef3c7', stroke: INK, 'stroke-width': 5.5 }, g);
@@ -207,10 +241,116 @@ export function drawComicIcon(parent, iconType, cx = 0, cy = 0, scale = 1.0) {
  * Supports: 'white_desk', 'white_stage', 'vn_palace_ink', 'forest_river_ink',
  *           'mountain_peak_ink', 'storm_flood_ink', 'night_garden_ink', 'wood_interior_ink', 'mono_palace'
  */
+// A riverside hamlet. Each moving group is sampled at film time, independent of frame order.
+function riverHamlet(bg, fg) {
+  const motions = [];
+  const group = (parent,x,y,s=1) => mk('g',{transform:'translate('+x+','+y+') scale('+s+')'},parent);
+  const path = (parent,d,fill,stroke='#223337',w=4) => mk('path',{d,fill,stroke,'stroke-width':w,'stroke-linejoin':'round','stroke-linecap':'round'},parent);
+  const oval = (parent,cx,cy,rx,ry,fill,stroke='none') => mk('ellipse',{cx,cy,rx,ry,fill,stroke,'stroke-width':3},parent);
+  const move = (node,fn) => motions.push(t => node.setAttribute('transform',fn(t)));
+  mk('rect',{x:-340,y:-760,width:2600,height:2700,fill:'url(#vv-grad-golden)'},bg);
+  oval(bg,1060,176,130,130,'#fff2ba');
+  for (let j=0;j<3;j++) {
+    const ridge=group(bg,0,130+j*119);
+    let d='M-400 600';
+    for(let i=-2;i<13;i++) d+=' Q'+(i*213+101)+' '+(60+122*Math.sin(i*6.8+j*4))+' '+(i*213+212)+' '+(280+75*Math.sin(i*2.1+j));
+    path(ridge,d+' V970 H-400Z',['#889faf','#578788','#29675d'][j],'none');
+  }
+  for(let i=0;i<6;i++){
+    const cloud=group(bg,0,0);
+    path(cloud,'M-140 6 Q-92 -16 -73 -12 Q-60 -50 -12 -29 Q10 -85 67 -28 Q116 -35 152 5 Z','#fff8d9','none');
+    move(cloud,t=>'translate('+(((i*412+t*(11+i)+360)%2580)-360)+','+(i%3*92-20)+')');
+  }
+  path(bg,'M-400 535 Q420 416 1060 535 T2440 470 V1800 H-400Z','#cdd871');
+  for(let i=0;i<6;i++) path(bg,'M-350 '+(547+i*42)+' Q630 '+(448+i*57)+' 2300 '+(523+i*57),'none',i%2?'#f9d564':'#8caa4c',19);
+  for(let i=0;i<8;i++){
+    const h=group(bg,131+236*i,490+Math.sin(i*4)*39,.68+i%4*.082);
+    for(const x of [-87,-22,68]) path(h,'M'+x+' -12 v72','none','#4d342a',11);
+    path(h,'M-106 -88H98V8H-106Z','#c5814a');
+    for(let x=-96;x<96;x+=16)path(h,'M'+x+' -65v64','none','#976035',2);
+    path(h,'M-60 8V-52H-20V8 M12 -50H73V-14H12Z','#472e2c');
+    path(h,'M-144 -166 Q-6 -107 142 -165 L116 -64 Q10 -45 -126 -69Z',i%2?'#d9903e':'#e9b853');
+    path(h,'M-144 -166 Q-5 -107 142 -165 M-132 -83 Q-15 -52 117 -80','none','#754125',9);
+    for(let x=-103;x<108;x+=18)path(h,'M'+x+' -113l-5 31','none','#fff0b4',4);
+    path(h,'M-53 10l-32 65 M-30 10l-32 65 M-60 27h19 M-72 46h21','none','#633b2a',6);
+    const smoke=group(h,0,0);
+    smoke.setAttribute('opacity',.5);
+    for(let j=0;j<4;j++)oval(smoke,60+j*13,-154-j*22,12+j*5,16,'#fff9dd');
+    move(smoke,t=>'translate('+Math.sin(t*2+i)*10+','+(-8+7*Math.sin(t+i))+')');
+  }
+  path(bg,'M-320 730 Q730 620 1280 732 T2260 710 V1800H-320Z','#4fb7bc');
+  for(let i=0;i<34;i++){
+    const w=path(bg,'M0 0q48 -8 107 0','none',i%3?'#97e7d7':'#2d909e',4);
+    move(w,t=>'translate('+(-100+(i*383)%2120+23*Math.sin(i+t*2))+','+(758+(i*49)%777)+')');
+  }
+  for(let i=0;i<13;i++){
+    const boat=i>=10, x=boat?240+(i-10)*656:80+i*189, y=boat?800+95*(i%3):590+49*(i%3);
+    const worker=group(bg,0,0);
+    move(worker,t=>'translate('+(x+(boat?95:23)*Math.sin(t*(boat?.38:.93)+i))+','+(y+3*Math.cos(t*5+i))+') scale('+(boat?1:.83)+')');
+    const torso=group(worker,0,0);
+    move(torso,t=>'rotate('+Math.sin(t*3+i)*(i%2?7:12)+',0,0)');
+    path(torso,'M-12 -46 Q0 -52 12 -46 L23 0 H-21Z',['#b24432','#356171','#976134','#863f38'][i%4]);
+    oval(torso,0,-60,15,16,'#ffcca3','#372a20');
+    path(torso,'M-30 -66 Q-7 -92 0 -90L31 -66Z','#f3c45c');
+    if(boat){
+      path(worker,'M-105 -8 Q0 8 105 -14 Q80 32 -64 26Z','#914731');
+      const oar=path(worker,'M-17 -56L55 48','none','#4e352b',7);
+      move(oar,t=>'rotate('+Math.sin(4*t+i)*22+',0,-27)');
+    } else if(i%4===0){
+      path(torso,'M-29 -30L61 -4','none','#48332d',6);
+      oval(worker,84,-21,39,22,'#505763',INK);
+      oval(worker,124,-23,16,14,'#424551',INK);
+      path(worker,'M111 -34Q99 -34 97 -51 Q116 -35 127 -43L144 -54 Q143 -34 128 -29','#ddd3b7');
+      for(const dx of [61,100])path(worker,'M'+dx+' -12v24','none',INK,7);
+    } else if(i%4===1){
+      path(torso,'M-48 -54Q0 -42 48 -54 M-47 -52v33M47 -52v33','none','#6b3523',4);
+      for(const dx of [-47,47])oval(torso,dx,-15,18,11,'#ce7f37',INK);
+    } else if(i%4===2){
+      oval(worker,28,-4,23,12,'#875333',INK);
+      const pestle=path(worker,'M27 -80V-9','none','#533526',8);
+      move(pestle,t=>'translate(0,'+(-Math.abs(Math.sin(3.6*t+i))*31)+')');
+    } else {
+      const kite=group(worker,0,0);
+      path(kite,'M6 -31 Q126 -184 91 -342','none','#48362e',2);
+      path(kite,'M91 -394L136 -349L91 -304L47 -349Z','#ec5030');
+      path(kite,'M91 -394V-304L47 -349Z','#ffcc45');
+      move(kite,t=>'rotate('+9*Math.sin(i+t)+',0,-35)');
+    }
+  }
+  path(bg,'M-360 909Q480 775 1040 901T2320 878V1800H-360Z','#8cbf52');
+  path(bg,'M-380 960 Q760 761 2310 1024L2310 1460Q1530 938 -380 1220Z','#f7cc82');
+  for(let j=0;j<28;j++) {
+    const x=(347*j)%2230-110, y=1210+61*(j%6);
+    const stems=group(bg,x,y);
+    path(stems,'M-14 0l-8 -32 21 19 6 -37 7 38 19 -16 -11 28Z','#598844','#375944',3);
+    move(stems,t=>'translate('+x+','+y+') rotate('+(6*Math.sin(t*2+j))+')');
+  }
+  for(const x of [44,324,1602,1868]){
+    path(bg,'M'+x+' 922q46 -240 7 -574l28 -15q-10 360 65 607Z','#70432b');
+    path(bg,'M'+x+' 650q0 -155 -97 -249 M'+x+' 660q20 -180 117 -211','none','#4f3725',17);
+    drawInkedBush(bg,x+12,324,202,112,'#26654b',false);
+    for(let i=0;i<21;i++){
+      const dx=x+17+(i%7-3)*48, dy=235+Math.floor(i/7)*52+Math.sin(i*4)*21;
+      oval(bg,dx,dy,38,29,['#82ac51','#558d48','#30724a'][Math.floor(i/7)],'#264a36');
+      path(bg,'M'+(dx-18)+' '+dy+'q16 -15 35 -10','none','#abd457',3);
+    }
+    drawInkedBush(fg,x,1065,175,82,'#1a6754',true);
+  }
+  return {update(t){motions.forEach(fn=>fn(t));}};
+}
+
 export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
   clear(bgLayer);
   clear(fgLayer);
 
+  if (envName === 'river_hamlet_ink') return riverHamlet(bgLayer,fgLayer);
+  const event = key => (opts.events || []).find(e => e.type === key);
+  const progress = (key,t) => {
+    const e = event(key);
+    if (!e) return 0;
+    const u = Math.max(0,Math.min(1,(t-e.t)/(e.dur || .6)));
+    return 1-(1-u)**3;
+  };
   const animated = { clouds: [], waves: [], leaves: [], flames: [], lightning: null, photoBg: null };
 
   if (envName === 'photo_backdrop' || envName === 'photo_cutaway') {
@@ -230,7 +370,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       blurBg.setAttributeNS('http://www.w3.org/1999/xlink', 'xlink:href', photoUrl);
       mk('rect', { x: 340, y: -500, width: 1240, height: 2120, fill: '#0f172a', opacity: 0.42 }, bgLayer);
 
-      const cw = 920, ch = 530, cx = 960, cy = 310;
+      const cw = 770, ch = 525, cx = 900, cy = 310;
       const cardG = mk('g', { transform: `translate(${cx}, ${cy})` }, bgLayer);
       mk('rect', { x: -cw / 2 + 12, y: -ch / 2 + 14, width: cw + 24, height: ch + 24, rx: 22, fill: '#000000', opacity: 0.35, transform: 'translate(-12,-12)' }, cardG);
       mk('rect', { x: -cw / 2 - 14, y: -ch / 2 - 14, width: cw + 28, height: ch + 28, rx: 22, fill: '#ffffff', stroke: INK, 'stroke-width': 7.5 }, cardG);
@@ -295,10 +435,10 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       if (isPort) {
         // Portrait TikTok HUD Pill: centered, auto-wrapped to 1-2 lines inside max 880px!
         // Placed right below photo_cutaway card (y=695) or cleanly below character feet on photo_backdrop (y=855), ALWAYS above #vv-sub!
-        const hudY = envName === 'photo_cutaway' ? 638 : 858;
-        const cg = mk('g', { transform: `translate(960, ${hudY})` }, targetHud);
+        const hudY = envName === 'photo_cutaway' ? 690 : -185;
+        const cg = mk('g', { transform: `translate(900, ${hudY})` }, targetHud);
         const tmpG = mk('g', {}, cg);
-        const res = wrapCenteredSvgText(tmpG, capText, 0, 8, 820, 26, 2, { fill: '#f8fafc', 'font-weight': 700, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI' });
+        const res = wrapCenteredSvgText(tmpG, capText, 0, 8, 738, 26, 2, { fill: '#f8fafc', 'font-weight': 700, 'font-family': 'Be Vietnam Pro, Mali, Segoe UI' });
         const pw = Math.min(890, Math.max(340, Math.ceil(res.maxLineW + 64)));
         const ph = Math.max(62, Math.ceil(res.totalH + 28));
         const pillRect = mk('rect', { x: -pw / 2, y: -ph / 2, width: pw, height: ph, rx: 18, fill: 'rgba(18,17,20,0.90)', stroke: '#ffffff', 'stroke-width': 3.5 }, cg);
@@ -475,6 +615,13 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
     mk('path', { d: 'M 1450,-20 L 1360,210 L 1445,235 L 1280,540 M 1360,210 L 1230,335', fill: 'none', stroke: '#ffffff', 'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, bolt);
     animated.lightning = bolt;
 
+    const rain = mk('g', {stroke:'#b3edff','stroke-width':3,'stroke-linecap':'round'},bgLayer);
+    // Repeated, slanted strips match exactly across the periodic wrap.
+    for (let i=0;i<12;i++) for (let j=-6;j<15;j++) {
+      const y = (i*53)%160 + j*160, x = (i*437)%2400 - 230 - j*60;
+      mk('path',{d:'M'+x+' '+y+'l-23 61'},rain);
+    }
+    animated.rain=rain;
     // Left: Organic hand-inked layered Tản Viên Mountain Peaks with pine tree ridges!
     mk('path', { d: 'M -160,1200 Q -60,520 120,420 Q 260,340 420,460 Q 560,260 720,370 Q 860,460 1040,780 L 1040,1200 Z', fill: '#1b4332', stroke: INK, 'stroke-width': 7, 'stroke-linejoin': 'round' }, bgLayer);
     mk('path', { d: 'M -160,1200 Q 80,580 310,500 Q 520,420 760,640 Q 900,740 1020,860 L 1020,1200 Z', fill: '#2d6a4f', stroke: INK, 'stroke-width': 6, 'stroke-linejoin': 'round' }, bgLayer);
@@ -493,10 +640,20 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       for (let x = 876; x <= 1350; x += 48) mk('line', { x1: x, y1: 580, x2: x, y2: 830, stroke: '#94a3b8', 'stroke-width': 5 }, ng);
     }
 
+    const ledge=mk('g',{},bgLayer);
+    mk('path',{d:'M-110 836Q283 771 833 837L784 1590H-89Z',fill:'#4f695b',stroke:INK,'stroke-width':7},ledge);
+    mk('path',{d:'M-113 843Q353 732 835 834L833 877Q428 789 -131 891Z',fill:'#86bd47',stroke:INK,'stroke-width':6},ledge);
+    for (let i=0;i<8;i++) mk('path',{d:'M'+(84+96*i)+' 888l-25 66 31 47',fill:'none',stroke:'#374a45','stroke-width':6},ledge);
+    animated.ledge=ledge;
     // Right: Organic curling tsunami waves sweeping smoothly across (no hard chopped vertical box!)
     const w1 = mk('path', { d: 'M 720,920 Q 860,640 1120,660 Q 1340,540 1620,640 Q 1860,540 2180,680 L 2180,1750 L 680,1750 Z', fill: '#0369a1', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, bgLayer);
     const w2 = mk('path', { d: 'M 560,980 Q 860,760 1160,820 Q 1460,690 1760,800 Q 1980,730 2180,820 L 2180,1750 L 520,1750 Z', fill: '#0284c7', stroke: INK, 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
     const w3 = mk('path', { d: 'M 280,1080 Q 740,890 1240,960 Q 1620,860 2180,950 L 2180,1750 L 260,1750 Z', fill: '#0c4a6e', stroke: '#bae6fd', 'stroke-width': 6.5, 'stroke-linejoin': 'round' }, fgLayer);
+    for (let j=0; j<26; j++) {
+      const x = 665 + (j*227)%1400, y = 1030 + j%7*78;
+      const foam=mk('path',{d:`M${x} ${y}q23 9 44 0t43 0`,fill:'none',stroke:'#77d7e8','stroke-width':5,opacity:.63,'stroke-linecap':'round'},fgLayer);
+      animated.waves.push({node:foam,phase:j*.48});
+    }
     animated.waves.push({ node: w1, phase: 0 }, { node: w2, phase: 1.5 }, { node: w3, phase: 3.0 });
 
   } else if (envName === 'night_garden_ink') {
@@ -552,7 +709,7 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
       }
       for (const w of animated.waves) {
         const dx = Math.sin(t * 2.1 + w.phase) * 26;
-        const dy = Math.cos(t * 1.8 + w.phase) * 8;
+        const dy = Math.cos(t * 1.8 + w.phase) * 8 - (event('flood')?.height ?? 140)*progress('flood',t);
         w.node.setAttribute('transform', `translate(${dx.toFixed(1)}, ${dy.toFixed(1)})`);
       }
       for (const l of animated.leaves) {
@@ -566,7 +723,10 @@ export function mountVuiVeWorld(envName, bgLayer, fgLayer, opts = {}) {
         f.node.setAttribute('transform', `translate(${f.x}, ${f.y}) scale(${sc.toFixed(3)}, ${(1 / sc).toFixed(3)})`);
       }
       if (animated.lightning) {
-        const cyc = t % 4.4;
+        animated.ledge.setAttribute('transform','translate(0,'+(-(event('lift')?.height ?? 175)*progress('lift',t))+')');
+        animated.rain.setAttribute('transform','translate('+(-60*((t/.24)%1))+','+(160*((t/.24)%1))+')');
+        animated.rain.setAttribute('opacity',event('rain') ? .46*progress('rain',t) : .23);
+        const cyc = event('rain') ? t-event('rain').t+1.22 : 0;
         const on = (cyc > 1.2 && cyc < 1.34) || (cyc > 1.40 && cyc < 1.48);
         animated.lightning.setAttribute('opacity', on ? '1' : '0');
       }
@@ -593,7 +753,15 @@ export function mountVuiVeProp(parent, cfg) {
   const inner = mk('g', {}, g);
   let kbImg = null;
 
-  if (type === 'disclaimer_card') {
+  if (type === 'medallion') {
+    mk('circle',{r:113,fill:'#fffcdf',stroke:INK,'stroke-width':7},inner);
+    mk('circle',{r:101,fill:'none',stroke:'#f4b532','stroke-width':6},inner);
+    drawComicIcon(inner,cfg.icon,0,-4,1.08);
+    const label=mk('text',{x:0,y:150,'text-anchor':'middle',fill:'#fff5ae',stroke:INK,
+      'stroke-width':9,'paint-order':'stroke','font-weight':900},inner);
+    label.textContent=cfg.text;
+    fitSingleLine(label,268,34);
+  } else if (type === 'disclaimer_card') {
     // Clean Respectful Disclaimer & Warning Card (e.g., cultural heritage sourcing & legal/folk-religion notice!)
     const w = cfg.width || 920;
     const h = cfg.height || 440;

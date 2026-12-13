@@ -54,3 +54,11 @@ Skill chuyên dụng để dựng **video quảng cáo ưu đãi dịch vụ / b
      - `swoosh` (mềm mượt chuyển cảnh/thẻ), `pop` (nẩy mềm cho từng dòng bullet & thẻ Coupon), `counter_rise` (âm tăng dần vút lên theo số tiền chạy động), `cash_coin` (vừa đủ tinh tế ở đúng 3 mốc Tổng/Combo/Tiết kiệm — không spam), `bling` (lấp lánh nhẹ ở badge `TẶNG`, `Coupon` và nút `CTA`), `slash` (gạch giá).
    - Trộn giọng + SFX + nhạc nền khách (`20–30%` có sidechain ducking), master 2-pass EBU R128 **`-14.0 LUFS`**, **`Peak <= -1.5 dBFS`** (sạch 100%, không vỡ tiếng!).
    - Xuất **DUY NHẤT** 1 file `.mp4` vào `output\<Ten-Video>\<Ten-Video>.mp4` và **tự động xóa sạch 100% thư mục `_work_tmp\<Ten-Video>\`** ngay sau khi ghép xong (tuân thủ nghiêm `AGENTS.md`).
+
+## Kiểm tra MP4 sau mã hóa
+
+Đặt mọi file làm việc trong một thư mục dự án riêng dưới _work_tmp/. Mỗi bản dọc thêm hậu tố -9x16 cho cả tên thư mục và tên MP4. Sau khi duyệt ảnh xem trước, dùng --keep-tmp khi cần nghe, xem và sửa tiếp. Chỉ dọn dữ liệu dự án sau khi đã duyệt đủ các bản xuất.
+
+Bộ kiểm tra scripts/video_qc.py ở gốc kho đọc cả luồng hình và âm thanh, đối chiếu thời lượng với timeline, kiểm tra H.264, yuv420p, 30 fps, BT.709, −14,0 ± 0,4 LUFS và đỉnh thực ≤ −1,5 dBTP. Chạy lại bằng lệnh sau, thay đường dẫn và số giây theo timeline. Bổ sung --portrait cho bản dọc và --paper cho phim giấy.
+
+    python scripts/video_qc.py <file.mp4> --duration <so-giay>

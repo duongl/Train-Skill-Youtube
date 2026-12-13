@@ -17,7 +17,7 @@ import io
 import json
 import os
 import re
-import shutil
+from PIL import ImageStat, ImageOps
 import urllib.parse
 import urllib.request
 from PIL import Image
@@ -33,15 +33,20 @@ def _http_json(url: str, timeout: int = 18) -> dict:
         return json.loads(resp.read().decode("utf-8", errors="replace"))
 
 
+def _validate(im):
+    im.load()
+    if im.width < 320 or im.height < 220 or max(ImageStat.Stat(im.convert("RGB")).stddev) < 2:
+        raise ValueError("Photo too small or blank")
+
+
 def _download_and_save_jpg(img_url: str, out_path: str, max_w: int = 1600, timeout: int = 25) -> bool:
     try:
         req = urllib.request.Request(img_url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             raw = resp.read()
         im = Image.open(io.BytesIO(raw))
-        im.load()
-        if im.width < 320 or im.height < 220:
-            return False
+        _validate(im)
+        im = ImageOps.exif_transpose(im)
         if im.mode in ("RGBA", "LA", "P"):
             bg = Image.new("RGB", im.size, (255, 255, 255))
             if im.mode == "P":
@@ -156,28 +161,35 @@ def resolve_real_photo(
     lang = spec.get("lang", "vi")
     query = spec.get("query") or spec.get("photo_query")
 
-    sig_raw = json.dumps([src, wiki_title, lang, query, prefer_landscape], ensure_ascii=False)
+    local = os.path.join(root_dir, src) if src else None
+    stamp = os.stat(local).st_mtime_ns if local and not src.startswith(("http:", "https:")) and os.path.isfile(local) else None
+    sig_raw = json.dumps([stamp, src, wiki_title, lang, query, prefer_landscape], ensure_ascii=False)
     h = hashlib.md5(sig_raw.encode("utf-8")).hexdigest()[:10]
     slug = re.sub(r"[^a-zA-Z0-9_-]+", "_", str(wiki_title or query or os.path.basename(str(src or "img"))))[:28].strip("_")
     fname = f"{slug}_{h}.jpg" if slug else f"photo_{h}.jpg"
     out_path = os.path.join(media_dir, fname)
 
     if os.path.isfile(out_path) and os.path.getsize(out_path) > 4096:
-        return f"/media/{fname}"
+        try:
+            with Image.open(out_path) as cached:
+                _validate(cached)
+            return f"/media/{fname}"
+        except (OSError, ValueError):
+            os.remove(out_path)
 
     # 1. Local file path
     if src and not str(src).startswith(("http://", "https://", "/media/")):
         cand = src if os.path.isabs(src) else os.path.join(root_dir, src)
         if os.path.isfile(cand):
             try:
-                im = Image.open(cand).convert("RGB")
+                im = ImageOps.exif_transpose(Image.open(cand)).convert("RGB")
+                _validate(im)
                 if im.width > 1600:
                     im = im.resize((1600, max(1, int(im.height * 1600 / im.width))), Image.LANCZOS)
                 im.save(out_path, "JPEG", quality=92)
                 return f"/media/{fname}"
-            except Exception:
-                shutil.copy2(cand, out_path)
-                return f"/media/{fname}"
+            except (ValueError, OSError) as exc:
+                print(f"[MEDIA] {cand}: {exc}")
 
     # 2. Direct remote URL
     if src and str(src).startswith(("http://", "https://")):

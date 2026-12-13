@@ -37,7 +37,7 @@ Skill này dựng hoàn chỉnh video hoạt hình 3D POV tiếng Việt (`16:9`
    - **Kiểu 1 (Batch DGT)**: `1.mp3..N.mp3` đi kèm `02-VOICE-MAP-<slug>-tX.txt`.
    - **Kiểu 2 (Thủ công)**: `V001.mp3..V###.mp3` (tự nhận theo tên `V###`, không cần MAP).
 2. Xác định thư mục làm việc tạm `_work_tmp\<Ten-Phim>-tX\` (nơi chứa toàn bộ tài nguyên tạm để dễ xóa sạch ở Bước 6) và đường dẫn đích duy nhất:
-   `C:\Users\ASUS\Downloads\Train Skill Youtube\output\<Ten-Phim>\<Ten-Phim>-Phan-<X>.mp4`
+   `C:\Users\ASUS\Downloads\Train Skill Youtube\output\<Ten-Phim>-Phan-<X>\<Ten-Phim>-Phan-<X>.mp4`
 3. Nếu người dùng muốn **Ghép Trọn Bộ** (`t1..tN` đã xuất xong) → chuyển thẳng sang **Bước 7**.
 4. Dùng `ask_question` hỏi nhanh 3 cấu hình trước khi dựng:
    - **Chế độ render**: GPU máy cục bộ (nhanh) hay Headless Chromium/CPU.
@@ -78,14 +78,14 @@ Không bao giờ render thẳng bản 1080p khi chưa duyệt Contact Sheet:
 Đọc [audio-and-qc-spec.md](./references/audio-and-qc-spec.md):
 1. Render chuỗi khung hình 30fps (`1920x1080` hoặc `1080x1920`) vào `_work_tmp/<Ten-Phim>-tX/frames/` (hoặc pipe thẳng vào FFmpeg để tiết kiệm đĩa tối đa).
 2. Ghép hình + `_work_tmp/<Ten-Phim>-tX/master-audio.wav` (`-14 LUFS`) xuất thẳng file cuối cùng:
-   `C:\Users\ASUS\Downloads\Train Skill Youtube\output\<Ten-Phim>\<Ten-Phim>-Phan-<X>.mp4`
-   (`libx264`, `-crf 18`, `-pix_fmt yuv420p`, `aac 192k`, `-movflags +faststart`).
+   `C:\Users\ASUS\Downloads\Train Skill Youtube\output\<Ten-Phim>-Phan-<X>\<Ten-Phim>-Phan-<X>.mp4`
+   (`libx264`, `-crf 18`, `-pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709`, `aac 192k`, `-movflags +faststart`).
 3. **Không xuất thêm thumbnail hay bất kỳ file phụ nào khác** vào thư mục `output\<Ten-Phim>\`.
 
 ### Bước 6: Kiểm duyệt chất lượng (QC Gate) & XÓA SẠCH TÀI NGUYÊN TẠM
 1. Kiểm tra file `.mp4` đích:
    - Thời lượng video khớp âm thanh (`ffprobe`).
-   - Độ ồn đạt `-14.0 ± 0.5 LUFS` (`ffmpeg -af ebur128`).
+   - Độ ồn đạt `-14.0 ± 0.4 LUFS, True Peak ≤ −1.5 dBTP` (`ffmpeg -af ebur128`).
    - Trích 6 khung hình kiểm tra tạm vào `_work_tmp/<Ten-Phim>-tX/qc/` và soi bằng `read_file` để chắc chắn không lỗi render.
 2. **Dọn dẹp triệt để (BẮT BUỘC)**: Ngay khi QC đạt, xóa hoàn toàn toàn bộ tài nguyên edit tạm:
    ```powershell
@@ -95,11 +95,19 @@ Không bao giờ render thẳng bản 1080p khi chưa duyệt Contact Sheet:
    - Xác minh thư mục `C:\Users\ASUS\Downloads\Train Skill Youtube\output\<Ten-Phim>\` **chỉ chứa đúng file `.mp4`** và không còn bất kỳ file trung gian nào.
 
 ### Bước 7: Ghép Trọn Bộ (`ghép trọn bộ`)
-Khi đã có đủ các tập `.mp4` trong `output\<Ten-Phim>\`, chạy script ghép trọn bộ (không tạo thêm file `.txt` thừa trong thư mục output):
+Khi mỗi tập đã nằm trong thư mục riêng, chạy script ghép trọn bộ (không tạo thêm file `.txt` thừa trong thư mục output):
 ```powershell
 python ".agents/skills/lam-video-pov/scripts/merge_series.py" ^
-  --inputs "output/<Ten-Phim>/<Ten-Phim>-Phan-1.mp4" "output/<Ten-Phim>/<Ten-Phim>-Phan-2.mp4" ... ^
+  --inputs "output/<Ten-Phim>-Phan-1/<Ten-Phim>-Phan-1.mp4" "output/<Ten-Phim>-Phan-2/<Ten-Phim>-Phan-2.mp4" ... ^
   --trim-intro-after-first 6.0 ^
-  --out "output/<Ten-Phim>/<Ten-Phim>-Tron-Bo.mp4"
+  --out "output/<Ten-Phim>-Tron-Bo/<Ten-Phim>-Tron-Bo.mp4"
 ```
 - Script tự dùng thư mục tạm hệ thống (`tempfile.TemporaryDirectory`) và tự xóa sạch ngay khi ghép xong; mốc chương YouTube được in trực tiếp ra màn hình để bạn copy nếu cần, không sinh thêm file rác trong `output\<Ten-Phim>\`.
+
+## Kiểm tra MP4 sau mã hóa
+
+Đặt mọi file làm việc trong một thư mục dự án riêng dưới _work_tmp/. Mỗi bản dọc thêm hậu tố -9x16 cho cả tên thư mục và tên MP4. Sau khi duyệt ảnh xem trước, dùng --keep-tmp khi cần nghe, xem và sửa tiếp. Chỉ dọn dữ liệu dự án sau khi đã duyệt đủ các bản xuất.
+
+Bộ kiểm tra scripts/video_qc.py ở gốc kho đọc cả luồng hình và âm thanh, đối chiếu thời lượng với timeline, kiểm tra H.264, yuv420p, 30 fps, BT.709, −14,0 ± 0,4 LUFS và đỉnh thực ≤ −1,5 dBTP. Chạy lại bằng lệnh sau, thay đường dẫn và số giây theo timeline. Bổ sung --portrait cho bản dọc và --paper cho phim giấy.
+
+    python scripts/video_qc.py <file.mp4> --duration <so-giay>

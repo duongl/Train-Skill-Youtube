@@ -14,12 +14,13 @@ const lerp = (a, b, t) => a + (b - a) * t;
  * leadSec (~0.14s) starts the paper hinge slightly before the syllable lands so it snaps upright ON the word.
  */
 export function phraseTime(line, keyword, leadSec = 0.14) {
-  if (!line) return 0;
+  if (!line) throw new Error("Missing voice line");
   const dur = Math.max(0.2, line.end - line.start);
   if (!keyword) return Math.max(0.02, line.start - leadSec);
   const txt = String(line.text || '').toLowerCase();
   const idx = txt.indexOf(String(keyword).toLowerCase());
-  const frac = idx >= 0 ? idx / Math.max(1, txt.length) : 0;
+  if (idx < 0) throw new Error("Unknown phrase " + keyword + " in " + line.id);
+  const frac = idx / txt.length;
   return Math.max(0.02, line.start + dur * clamp01(frac) - leadSec);
 }
 
@@ -29,13 +30,14 @@ export function phraseTime(line, keyword, leadSec = 0.14) {
 export function findPhraseTime(lines, { scene = null, keyword = '', lineId = null, leadSec = 0.14 } = {}) {
   let ln = null;
   if (lineId) ln = lines.find((l) => l.id === lineId);
+  if (lineId && !ln) throw new Error("Unknown line " + lineId);
   if (!ln) {
     const pool = scene ? lines.filter((l) => l.scene === scene) : lines;
     ln = keyword
       ? pool.find((l) => String(l.text || '').toLowerCase().includes(keyword.toLowerCase())) || pool[0]
       : pool[0];
   }
-  return ln ? phraseTime(ln, keyword, leadSec) : 0;
+  return phraseTime(ln, keyword, leadSec);
 }
 
 /**
@@ -48,8 +50,9 @@ export function buildVoiceSyncedShots(lines, shotSpecs, totalDur) {
   const out = [];
   for (let i = 0; i < shotSpecs.length; i++) {
     const sp = shotSpecs[i];
-    const a = byId.get(sp.fromLine) || lines[0];
-    const b = byId.get(sp.toLine || sp.fromLine) || a;
+    const a = byId.get(sp.fromLine);
+    const b = byId.get(sp.toLine || sp.fromLine);
+    if (!a || !b || a._i > b._i) throw new Error("Invalid shot lines at " + i);
     const t0 = i === 0 ? 0.0 : a.start;
     const nextSpec = shotSpecs[i + 1];
     const nextLine = nextSpec ? byId.get(nextSpec.fromLine) : null;
@@ -201,7 +204,8 @@ export function buildContinuousTimeline(lines, specs, totalDur) {
         const ln = sp.lineId ? byId.get(sp.lineId) : (lines || []).find((l) =>
           sp.keyword && String(l.text || '').toLowerCase().includes(sp.keyword.toLowerCase())
         );
-        t = ln ? phraseTime(ln, sp.keyword || '', sp.leadSec ?? 0.08) : (i / Math.max(1, specs.length - 1)) * totalDur;
+        if (!ln) throw new Error("Unbound waypoint " + i + ": " + (sp.lineId || sp.keyword));
+        t = phraseTime(ln, sp.keyword || '', sp.leadSec ?? 0.08);
       }
       t = Math.max(0, Math.min(totalDur, t + (sp.offsetSec || 0)));
     }
@@ -217,9 +221,9 @@ export function buildContinuousTimeline(lines, specs, totalDur) {
     });
   }
   pts.sort((a, b) => a.t - b.t);
-  // Guarantee strictly monotonic timestamps (minimum 0.08s spacing)
+  // Never silently move a cue away from its spoken phrase.
   for (let i = 1; i < pts.length; i++) {
-    if (pts[i].t <= pts[i - 1].t + 0.05) pts[i].t = pts[i - 1].t + 0.08;
+    if (pts[i].t <= pts[i - 1].t) throw new Error("Duplicate camera cue at " + pts[i].t);
   }
   return pts;
 }
