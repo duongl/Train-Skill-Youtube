@@ -632,15 +632,21 @@ def main():
     prev_m = None
     tl_lines = timeline["lines"]
     for idx, ln in enumerate(proj["lines"]):
-        im = grade_photo(ln["media_path"])
-        m = ln.get("motion")
-        if not m or m == "auto":
-            pool = [x for x in motions if x != prev_m]
-            m = rng.choice(pool)
-        prev_m = m
+        paths = ln.get("media_paths") or [ln["media_path"]]
         s_start = 0.0 if idx == 0 else float(tl_lines[idx]["start"]) - 0.10
         s_end = total_dur if idx == len(tl_lines) - 1 else float(tl_lines[idx + 1]["start"]) - 0.10
-        scenes.append({"im": im, "motion": m, "start": s_start, "end": s_end})
+        span = max(0.4, s_end - s_start)
+        k_n = len(paths)
+        for pi, mp in enumerate(paths):
+            im = grade_photo(mp)
+            m = ln.get("motion") if k_n == 1 else None
+            if not m or m == "auto":
+                pool = [x for x in motions if x != prev_m]
+                m = rng.choice(pool)
+            prev_m = m
+            sub_a = s_start + (span * pi) / k_n
+            sub_b = s_start + (span * (pi + 1)) / k_n
+            scenes.append({"im": im, "motion": m, "start": sub_a, "end": sub_b})
 
     # 4. Pre-render base 3-tier frame & master audio
     base_canvas = build_base_canvas(proj.get("title_white", ""), proj.get("title_gold", ""), font_path)

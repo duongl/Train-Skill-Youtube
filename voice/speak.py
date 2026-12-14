@@ -130,6 +130,7 @@ def synth_omnivoice(lines, prof, tmp_dir):
             "ref_wav": os.path.join(folder, speaker.get("ref_audio", "ref_clean.wav")),
             "ref_text": speaker.get("ref_text", ""),
             "preserve_short_syllables": speaker.get("preserve_short_syllables", False),
+            "strip_leading_breath": speaker.get("strip_leading_breath", False),
             "num_step": int(params.get("num_step", 32)),
             "guidance_scale": float(params.get("guidance_scale", 2.0)),
         }
@@ -154,9 +155,11 @@ def clean_omnivoice_clip(wav_np, sr=24000):
     hop = int(0.01 * sr)  # 10ms frames
     n_fr = len(x) // hop
     rms = np.array([float(np.sqrt(np.mean(x[i*hop:(i+1)*hop]**2))) for i in range(n_fr)])
+    zcr = np.array([float(np.mean(np.abs(np.diff(np.signbit(x[i*hop:(i+1)*hop]))))) for i in range(n_fr)])
     peak = max(float(np.max(rms)), 1e-6)
     thr = max(0.012, peak * 0.055)
     preserve = cfg.get("preserve_short_syllables", False)
+    strip_breath = cfg.get("strip_leading_breath", False)
     active = rms > (max(.003, peak * .012) if preserve else thr)
     # Find speech runs (start_frame, end_frame)
     runs = []
@@ -173,17 +176,56 @@ def clean_omnivoice_clip(wav_np, sr=24000):
     start_fr = 0
     end_fr = n_fr
     if runs:
-        # Drop any tiny isolated leading artifact burst (<= 220ms) separated by >= 70ms quiet gap from real speech!
-        while not preserve and len(runs) >= 2 and runs[0][0] < 45 and (runs[0][1] - runs[0][0]) <= 22 and (runs[1][0] - runs[0][1]) >= 7:
-            runs.pop(0)
+        # Drop any isolated leading breath/inhale or artifact burst before real speech!
+        max_lead_len = 34 if strip_breath else 22
+        min_gap = 4 if strip_breath else 7
+        while not preserve and len(runs) >= 2 and runs[0][0] < 65 and (runs[0][1] - runs[0][0]) <= max_lead_len and (runs[1][0] - runs[0][1]) >= min_gap:
+            r0, r1 = runs[0]
+            seg_rms = float(np.mean(rms[r0:r1]))
+            seg_zcr = float(np.mean(zcr[r0:r1]))
+            # Drop if tiny artifact (<=220ms & >=70ms gap) OR breath-like (lower energy / higher hiss)
+            if ((r1 - r0) <= 22 and (runs[1][0] - r1) >= 7) or (strip_breath and (seg_rms < peak * 0.24 or seg_zcr > 0.11)):
+                runs.pop(0)
+            else:
+                break
         # Drop any tiny isolated trailing artifact pop (<= 160ms) separated by >= 80ms quiet gap after real speech!
         while not preserve and len(runs) >= 2 and (runs[-1][1] - runs[-1][0]) <= 16 and (runs[-1][0] - runs[-2][1]) >= 8:
             runs.pop()
-        start_fr = max(0, runs[0][0] - (5 if preserve else 2))
-        end_fr = min(n_fr, runs[-1][1] + 5)
+        s_fr = runs[0][0]
+        if strip_breath:
+            # Trim attached leading unvoiced breath/inhale frames right before first voiced syllable
+            limit = min(runs[0][1] - 4, s_fr + 38)
+            while s_fr < limit and rms[s_fr] < peak * 0.20 and zcr[s_fr] > 0.115:
+                s_fr += 1
+            start_fr = max(0, s_fr - 1)
+        else:
+            start_fr = max(0, s_fr - (5 if preserve else 2))
+        # Preserve soft Vietnamese stop-consonant endings (-c, -t, -p, -ch) with softer tail gate + 120ms margin
+        tail_active = rms > max(0.004, peak * 0.018)
+        last_tail = runs[-1][1]
+        for k in range(n_fr - 1, runs[-1][0], -1):
+            if tail_active[k]:
+                last_tail = max(last_tail, k + 1)
+                break
+        end_fr = min(n_fr, last_tail + 12)
     x = x[start_fr * hop : end_fr * hop].copy()
-    # 2. Apply silky micro fade-in (18ms) and fade-out (35ms) to eliminate hard splice clicks/chokes!
-    fi = min(len(x) // 4, int(0.018 * sr))
+    if strip_breath and len(x) > int(0.4 * sr):
+        # Gently attenuate soft high-ZCR mid-sentence inhale hiss inside quiet pauses (-20dB)
+        n2 = len(x) // hop
+        gain = np.ones(n2, dtype=np.float32)
+        for k in range(n2):
+            seg = x[k*hop:(k+1)*hop]
+            r_k = float(np.sqrt(np.mean(seg*seg)))
+            z_k = float(np.mean(np.abs(np.diff(np.signbit(seg)))))
+            if r_k < peak * 0.11 and z_k > 0.135:
+                gain[k] = 0.10
+        # Smooth gain curve across 30ms to prevent any gating click
+        kern = np.ones(3, dtype=np.float32) / 3.0
+        gain = np.convolve(gain, kern, mode="same")
+        g_samp = np.interp(np.arange(len(x)), np.arange(n2) * hop + hop * 0.5, gain).astype(np.float32)
+        x *= g_samp
+    # 2. Apply silky micro fade-in (22ms) and fade-out (35ms) to eliminate hard splice clicks/chokes!
+    fi = min(len(x) // 4, int((0.024 if strip_breath else 0.018) * sr))
     fo = min(len(x) // 3, int(0.035 * sr))
     if fi > 1:
         x[:fi] *= np.linspace(0.0, 1.0, fi, dtype=np.float32)

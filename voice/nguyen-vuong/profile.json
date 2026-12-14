@@ -19,7 +19,8 @@
   "ref_duration_sec": 8.10,
   "alt_ref_audio": "ref_alt.wav",
   "alt_ref_text": "Chờ đợi là hạnh phúc nghĩa là quá trình kiên nhẫn chờ đợi một điều tốt đẹp cũng chính là một niềm vui, chứ không chỉ lúc nhận được kết quả. Ý nghĩa này thường được hiểu theo ba khía cạnh chính.",
-  "preserve_short_syllables": true,
+  "preserve_short_syllables": false,
+  "strip_leading_breath": true,
   "omnivoice_params": {
     "language": "vi",
     "num_step": 32,
