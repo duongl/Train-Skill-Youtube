@@ -12,55 +12,55 @@
   "teaser_callout_caption": "Nghe trọn vẹn câu chuyện cây trúc và 3 bước đặt ranh giới tại YouTube và Facebook Tamyen360 — bấm link Bio ủng hộ đội ngũ nhé.",
   "lines": [
     {
-      "id": "S01", "tone": "chapter_title", "pause_before": 0.25, "pause_after": 0.65,
+      "id": "S01", "tone": "chapter_title", "pause_before": 0.16, "pause_after": 0.44,
       "text": "Tại sao người càng hiền lành, sống càng tử tế lại thường là người dễ chịu nhiều thiệt thòi nhất trong cuộc đời?"
     },
     {
-      "id": "S02", "tone": "serious", "pause_before": 0.12, "pause_after": 0.65,
+      "id": "S02", "tone": "serious", "pause_before": 0.10, "pause_after": 0.44,
       "text": "Có những buổi chiều mưa lặng lẽ, bạn ngồi một mình mà lòng nặng trĩu, tự hỏi mình luôn nhường nhịn hết lòng mà sao người chịu tổn thương vẫn cứ là mình."
     },
     {
-      "id": "S03", "tone": "normal", "pause_before": 0.15, "pause_after": 0.68,
+      "id": "S03", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
       "text": "Trong nhà Phật có một lời nhắc rất sâu sắc. Từ bi thật sự luôn phải đi cùng trí tuệ. Nếu chỉ có lòng tốt mà thiếu đi sự tỉnh thức, thì lòng tốt ấy rất dễ biến thành sự cả nể và tự làm đau chính mình."
     },
     {
-      "id": "S04", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "id": "S04", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
       "text": "Góc nhìn thứ nhất, người hiền thường sợ mất lòng người khác hơn là sợ chính mình kiệt sức. Dù đã rất mệt, bạn vẫn gượng cười gật đầu nhận thêm phần việc khó. Lâu dần, sự hy sinh của bạn bị người xung quanh xem như điều hiển nhiên."
     },
     {
-      "id": "S05", "tone": "serious", "pause_before": 0.15, "pause_after": 0.72,
+      "id": "S05", "tone": "serious", "pause_before": 0.12, "pause_after": 0.48,
       "text": "Đáng buồn là khi bạn giúp người ta chín lần, nhưng chỉ một lần duy nhất không thể giúp nổi, người ta lại dễ dàng quên đi chín lần trước đó. Đó là lúc bạn đang gánh trên vai những hòn đá vô hình không thuộc về mình."
     },
     {
-      "id": "S06", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "id": "S06", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
       "text": "Góc nhìn thứ hai, nhiều người nhầm lẫn giữa sự hiền lành với việc không có ranh giới. Đặt ra giới hạn rõ ràng không hề là ích kỷ, mà là cách bạn trân trọng nguồn năng lượng bình an bên trong."
     },
     {
-      "id": "S07", "tone": "normal", "pause_before": 0.14, "pause_after": 0.68,
+      "id": "S07", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
       "text": "Hãy nhìn đóa sen vươn lên từ bùn lầy. Sen mềm mại và tỏa hương thơm ngát, nhưng không bao giờ để bùn đất thấm vào cánh hoa. Người sống tử tế cũng vậy, dịu dàng ở tâm nhưng phải đủ vững vàng ở nguyên tắc."
     },
     {
-      "id": "S08", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "id": "S08", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
       "text": "Góc nhìn thứ ba, khi bạn quá dễ dãi với những hành vi thiếu tôn trọng, vô tình bạn đang dạy cho người khác cách đối xử tùy tiện với chính mình. Sự im lặng cam chịu đôi khi không tạo ra hòa khí, mà chỉ nuôi lớn sự lấn lướt."
     },
     {
-      "id": "S09", "tone": "serious", "pause_before": 0.18, "pause_after": 0.72,
+      "id": "S09", "tone": "serious", "pause_before": 0.12, "pause_after": 0.48,
       "text": "Ngày xưa có một người học trò hỏi vị thiền sư, thưa thầy, con sống hiền như cây cỏ mà sao gió cứ quật con ngã hoài? Vị thiền sư mỉm cười chỉ ra bụi trúc trước sân chùa."
     },
     {
-      "id": "S10", "tone": "normal", "pause_before": 0.12, "pause_after": 0.68,
+      "id": "S10", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
       "text": "Thầy bảo, con hãy nhìn thân trúc kia. Trúc mềm dẻo để cúi mình trước cơn bão lớn, nhưng bên trong thân trúc có từng đốt chắc chắn và bộ rễ cắm thật sâu vào đất. Nhờ vậy bão đi qua, trúc vẫn đứng thẳng chứ không bao giờ gãy gục."
     },
     {
-      "id": "S11", "tone": "normal", "pause_before": 0.16, "pause_after": 0.68,
+      "id": "S11", "tone": "normal", "pause_before": 0.12, "pause_after": 0.44,
       "text": "Từ hôm nay, bạn hãy tập thực hành ba ranh giới nhẹ nhàng này. Trước khi gật đầu giúp ai, hãy dừng lại ba giây tự hỏi, việc này có vượt quá sức mình không. Nếu không ổn, hãy từ chối thật điềm tĩnh mà không cần giải thích dài dòng."
     },
     {
-      "id": "S12", "tone": "serious", "pause_before": 0.16, "pause_after": 0.68,
+      "id": "S12", "tone": "serious", "pause_before": 0.12, "pause_after": 0.44,
       "text": "Thứ hai, hãy dành sự tử tế đúng chỗ cho người biết trân trọng. Thứ ba, đừng cố làm hài lòng tất cả, vì ngay cả mặt trời cũng chẳng thể chiếu sáng mọi góc khuất cùng lúc."
     },
     {
-      "id": "S13", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.70, "is_callout": true,
+      "id": "S13", "tone": "punchline", "pause_before": 0.16, "pause_after": 0.48, "is_callout": true,
       "text": "Lòng tốt chỉ thật sự đáng quý khi có ranh giới và sự tỉnh thức. Nếu muốn đọc sâu hơn về cách nuôi dưỡng nội tâm từ cuốn Hiểu Về Trái Tim, cũng như ủng hộ động lực cho đội ngũ Tâm Yên ba trăm sáu mươi, mình có để sẵn trong Góc An Yên ở phần Bio nhé.",
       "caption": "Lòng tốt đáng quý khi có ranh giới tỉnh thức. Sách Hiểu Về Trái Tim & ủng hộ đội ngũ có sẵn ở phần Bio nhé."
     }

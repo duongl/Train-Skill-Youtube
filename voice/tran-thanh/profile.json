@@ -25,15 +25,15 @@
     "language": "vi",
     "num_step": 32,
     "guidance_scale": 2.2,
-    "speed": 0.96
+    "speed": 1.05
   },
   "tone_presets": {
-    "normal":        { "speed": 0.96, "edge_rate": "-2%", "pause_before": 0.08, "pause_after": 0.55 },
-    "banter":        { "speed": 1.00, "edge_rate": "+2%", "pause_before": 0.05, "pause_after": 0.38 },
-    "joke":          { "speed": 0.99, "edge_rate": "+0%", "pause_before": 0.08, "pause_after": 0.42 },
-    "punchline":     { "speed": 0.92, "edge_rate": "-6%", "pause_before": 0.25, "pause_after": 0.85 },
-    "serious":       { "speed": 0.93, "edge_rate": "-5%", "pause_before": 0.20, "pause_after": 0.75 },
-    "suspense":      { "speed": 0.91, "edge_rate": "-7%", "pause_before": 0.28, "pause_after": 0.85 },
-    "chapter_title": { "speed": 0.94, "edge_rate": "-4%", "pause_before": 0.30, "pause_after": 0.60 }
+    "normal":        { "speed": 1.06, "edge_rate": "+4%", "pause_before": 0.06, "pause_after": 0.38 },
+    "banter":        { "speed": 1.09, "edge_rate": "+6%", "pause_before": 0.04, "pause_after": 0.28 },
+    "joke":          { "speed": 1.08, "edge_rate": "+5%", "pause_before": 0.06, "pause_after": 0.32 },
+    "punchline":     { "speed": 1.01, "edge_rate": "+0%", "pause_before": 0.16, "pause_after": 0.56 },
+    "serious":       { "speed": 1.02, "edge_rate": "+0%", "pause_before": 0.14, "pause_after": 0.48 },
+    "suspense":      { "speed": 1.00, "edge_rate": "-2%", "pause_before": 0.18, "pause_after": 0.56 },
+    "chapter_title": { "speed": 1.04, "edge_rate": "+2%", "pause_before": 0.18, "pause_after": 0.42 }
   }
 }

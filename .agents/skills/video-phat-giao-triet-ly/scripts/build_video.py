@@ -436,12 +436,7 @@ def collect_sorted_assets(asset_dir):
 
 
 def load_video_clip_frames(mp4_path, max_frames=300, gemini_safe_crop=False):
-    """Decode an animated outro MP4 clip (e.g. from Google Flow / Veo) into RGB PIL frames at 30fps."""
-    cmd = [
-        "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path),
-        "-vf", f"fps={FPS}", "-f", "image2pipe", "-vcodec", "png", "-",
-    ]
-    # Probe native size & extract frames via temp rawvideo pipe for speed
+    """Decode a muted animated outro MP4 clip into RGB PIL frames at 30fps (audio always ignored)."""
     pr = subprocess.run(
         ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
          "-of", "csv=p=0:s=x", str(mp4_path)],
@@ -562,25 +557,36 @@ def render_ken_burns(im, motion, u, box_w=W, box_h=MEDIA_H):
     return im.resize((box_w, box_h), Image.Resampling.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch))
 
 
-def chunk_words(tokens, min_w=3, max_w=5):
+def chunk_words(tokens, min_w=2, max_w=4, max_chars=22):
     n = len(tokens)
-    if n <= max_w:
-        return [tokens] if n else []
+    if n == 0:
+        return []
     chunks, i = [], 0
     while i < n:
         rem = n - i
-        if rem <= max_w:
+        # Find how many words fit comfortably within max_w and max_chars
+        cap = 1
+        ch_len = len(tokens[i]["word"])
+        for k in range(2, min(max_w, rem) + 1):
+            nxt_len = ch_len + 1 + len(tokens[i + k - 1]["word"])
+            if nxt_len > max_chars and k > min_w:
+                break
+            ch_len = nxt_len
+            cap = k
+        if rem <= cap:
             chunks.append(tokens[i:])
             break
         best = None
-        for k in range(min_w, min(max_w, rem) + 1):
+        for k in range(min(min_w, cap), cap + 1):
             if tokens[i + k - 1]["raw"].endswith((",", ";", ":", ".", "!", "?")):
                 left = rem - k
                 if left == 0 or left >= 2:
                     best = k
                     break
         if best is None:
-            best = rem // 2 if rem in (6, 7) else 4
+            best = cap
+            if rem - best == 1 and best > min_w:
+                best -= 1
         chunks.append(tokens[i : i + best])
         i += best
     return chunks
@@ -596,6 +602,7 @@ def build_word_subtitles(proj_lines, timeline, voice_wav):
     for idx, tl in enumerate(timeline["lines"]):
         src = proj_lines[idx]
         cap_text = re.sub(r"^[•\-\*]+\s*", "", (src.get("caption") or src["text"]).strip())
+        cap_text = re.sub(r"\s*/\s*", " ", cap_text)
         raw_words = [w for w in cap_text.split() if w.strip()]
         if not raw_words:
             continue
@@ -632,7 +639,7 @@ def build_word_subtitles(proj_lines, timeline, voice_wav):
             disp = re.sub(r"[•\*]", "", w).strip().upper().rstrip(",;:.") or w.upper()
             tokens.append({"raw": w, "word": disp, "start": ws, "end": we})
 
-        for ch in chunk_words(tokens, min_w=3, max_w=5):
+        for ch in chunk_words(tokens, min_w=2, max_w=4, max_chars=22):
             all_chunks.append({"start": ch[0]["start"], "end": ch[-1]["end"] + 0.08, "tokens": ch})
     return all_chunks
 
@@ -640,20 +647,21 @@ def build_word_subtitles(proj_lines, timeline, voice_wav):
 def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
     tokens = chunk["tokens"]
     dt = max(0.0, t - chunk["start"])
-    bounce = 1.0 + 0.13 * math.exp(-18.0 * dt) * math.sin(22.0 * dt)
+    bounce = 1.0 + 0.08 * math.exp(-18.0 * dt) * math.sin(22.0 * dt)
     if dt < 0.07:
-        bounce = 0.84 + (dt / 0.07) * 0.24
+        bounce = 0.90 + (dt / 0.07) * 0.16
 
-    max_w, chosen_sz = 800, 30
+    max_w, chosen_sz = 680, 26
+    stroke_w = 5
     dummy = ImageDraw.Draw(frame)
-    for sz in (54, 50, 46, 42, 38, 34, 30):
+    for sz in (42, 38, 35, 32, 29, 26):
         if sz not in font_cache:
             font_cache[sz] = ImageFont.truetype(font_path, sz)
         fnt = font_cache[sz]
         gap = int(sz * 0.34)
         total = sum(
-            (dummy.textbbox((0, 0), tk["word"], font=fnt, stroke_width=6)[2]
-             - dummy.textbbox((0, 0), tk["word"], font=fnt, stroke_width=6)[0])
+            (dummy.textbbox((0, 0), tk["word"], font=fnt, stroke_width=stroke_w)[2]
+             - dummy.textbbox((0, 0), tk["word"], font=fnt, stroke_width=stroke_w)[0])
             for tk in tokens
         ) + gap * (len(tokens) - 1)
         if total <= max_w:
@@ -662,7 +670,7 @@ def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
 
     fnt = font_cache[chosen_sz]
     gap = int(chosen_sz * 0.34)
-    overlay_w, overlay_h = 980, 170
+    overlay_w, overlay_h = 840, 140
     ov = Image.new("RGBA", (overlay_w, overlay_h), (0, 0, 0, 0))
     od = ImageDraw.Draw(ov)
 
@@ -670,7 +678,7 @@ def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
     text_top_y = (overlay_h - (ascent + descent)) // 2
     boxes = []
     for tk in tokens:
-        b = od.textbbox((0, text_top_y), tk["word"], font=fnt, stroke_width=6)
+        b = od.textbbox((0, text_top_y), tk["word"], font=fnt, stroke_width=stroke_w)
         boxes.append((b[2] - b[0], b[0], b[1], b[3]))
     total_w = sum(b[0] for b in boxes) + gap * (len(tokens) - 1)
 
@@ -685,13 +693,13 @@ def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
     for i, tk in enumerate(tokens):
         bw, bx0, by0, by1 = boxes[i]
         if i == active_idx:
-            rx0, ry0 = ax - 14, min(by0, text_top_y + 4) - 8
-            rx1, ry1 = ax + bw + 14, max(by1, text_top_y + ascent + 4) + 8
+            rx0, ry0 = ax - 11, min(by0, text_top_y + 4) - 6
+            rx1, ry1 = ax + bw + 11, max(by1, text_top_y + ascent + 4) + 6
             glow = Image.new("RGBA", (overlay_w, overlay_h), (0, 0, 0, 0))
-            ImageDraw.Draw(glow).rounded_rectangle([rx0 - 3, ry0 - 3, rx1 + 3, ry1 + 3], radius=16, fill=(215, 36, 30, 185))
-            ov = Image.alpha_composite(ov, glow.filter(ImageFilter.GaussianBlur(radius=7)))
+            ImageDraw.Draw(glow).rounded_rectangle([rx0 - 3, ry0 - 3, rx1 + 3, ry1 + 3], radius=14, fill=(215, 36, 30, 180))
+            ov = Image.alpha_composite(ov, glow.filter(ImageFilter.GaussianBlur(radius=6)))
             od = ImageDraw.Draw(ov)
-            od.rounded_rectangle([rx0, ry0, rx1, ry1], radius=13, fill=(208, 36, 32, 248))
+            od.rounded_rectangle([rx0, ry0, rx1, ry1], radius=11, fill=(208, 36, 32, 248))
             break
         ax += bw + gap
 
@@ -699,8 +707,8 @@ def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
     for i, tk in enumerate(tokens):
         bw, bx0, by0, by1 = boxes[i]
         wx = tx - bx0
-        od.text((wx, text_top_y + 5), tk["word"], font=fnt, fill=(10, 8, 8, 200), stroke_width=6, stroke_fill=(10, 8, 8, 200))
-        od.text((wx, text_top_y), tk["word"], font=fnt, fill=(255, 253, 246, 255), stroke_width=6, stroke_fill=(18, 15, 13, 255))
+        od.text((wx, text_top_y + 4), tk["word"], font=fnt, fill=(10, 8, 8, 200), stroke_width=stroke_w, stroke_fill=(10, 8, 8, 200))
+        od.text((wx, text_top_y), tk["word"], font=fnt, fill=(255, 253, 246, 255), stroke_width=stroke_w, stroke_fill=(18, 15, 13, 255))
         tx += bw + gap
 
     if abs(bounce - 1.0) > 0.004:
@@ -708,7 +716,7 @@ def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
         ov = ov.resize((sw, sh), Image.Resampling.BICUBIC)
     else:
         sw, sh = overlay_w, overlay_h
-    frame.paste(ov, (int(round(530 - sw / 2)), int(round(1450 - sh / 2))), ov)
+    frame.paste(ov, (int(round(520 - sw / 2)), int(round(1450 - sh / 2))), ov)
 
 
 def synthesize_zen_bgm(duration_sec, out_wav, sr=48000):

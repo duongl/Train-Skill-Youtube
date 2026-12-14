@@ -9,51 +9,51 @@
   "seed": 361,
   "lines": [
     {
-      "id": "S01", "tone": "chapter_title", "pause_before": 0.25, "pause_after": 0.65,
+      "id": "S01", "tone": "chapter_title", "pause_before": 0.16, "pause_after": 0.44,
       "text": "Trong một thế giới mà ai cũng vội vàng muốn có kết quả ngay lập tức, bạn có từng nghe câu nói, chờ đợi cũng chính là một dạng hạnh phúc chưa?"
     },
     {
-      "id": "S02", "tone": "serious", "pause_before": 0.14, "pause_after": 0.70,
+      "id": "S02", "tone": "serious", "pause_before": 0.10, "pause_after": 0.46,
       "text": "Chờ đợi là hạnh phúc, nghĩa là quá trình kiên nhẫn chờ đợi một điều tốt đẹp cũng chính là một niềm vui, chứ không chỉ ở khoảnh khắc nhận được kết quả cuối cùng. Ý nghĩa này thường được hiểu sâu sắc qua ba khía cạnh chính."
     },
     {
-      "id": "S03", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "id": "S03", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
       "text": "Khía cạnh thứ nhất, trong tình yêu. Dù ở xa nhau hay chưa thể đến được với nhau ngay lúc này, việc giữ trọn niềm tin và mong ngóng người kia từng ngày vẫn mang lại một cảm giác ngọt ngào và bình yên lạ thường."
     },
     {
-      "id": "S04", "tone": "normal", "pause_before": 0.14, "pause_after": 0.68,
+      "id": "S04", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
       "text": "Bởi vì khi trong lòng có một người để thương và để chờ, mỗi buổi sáng thức dậy đều trở nên ấm áp hơn. Khoảng cách lúc ấy không còn là sự xa rời, mà là khoảng lặng để hai trái tim học cách thấu hiểu và trân trọng nhau sâu sắc hơn."
     },
     {
-      "id": "S05", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "id": "S05", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
       "text": "Khía cạnh thứ hai, trong cuộc sống và sự nghiệp. Thành công thật sự luôn cần thời gian ươm mầm, và chính sự kiên trì tích lũy mỗi ngày mới là trải nghiệm đáng giá nhất của một đời người."
     },
     {
-      "id": "S06", "tone": "normal", "pause_before": 0.14, "pause_after": 0.68,
+      "id": "S06", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
       "text": "Có loài tre mất tới bốn năm đầu tiên chỉ nằm yên dưới lòng đất để bén rễ thật sâu, nhìn bề ngoài tưởng như chẳng có gì thay đổi. Nhưng chỉ cần bước sang năm thứ năm, cây tre ấy có thể vươn cao hàng chục mét chỉ trong vài tuần ngắn ngủi."
     },
     {
-      "id": "S07", "tone": "serious", "pause_before": 0.15, "pause_after": 0.70,
+      "id": "S07", "tone": "serious", "pause_before": 0.10, "pause_after": 0.46,
       "text": "Đời người cũng giống như vậy. Những tháng ngày bạn âm thầm học hỏi, miệt mài làm việc mà chưa thấy quả ngọt không hề uổng phí. Đó chính là lúc bộ rễ nội lực của bạn đang âm thầm lớn lên từng ngày."
     },
     {
-      "id": "S08", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "id": "S08", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
       "text": "Khía cạnh thứ ba, về mặt cảm xúc. Sự kiên nhẫn giúp người ta biết trân trọng hiện tại, và biến nỗi sốt ruột mệt mỏi thành một niềm hy vọng tích cực."
     },
     {
-      "id": "S09", "tone": "normal", "pause_before": 0.14, "pause_after": 0.68,
+      "id": "S09", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
       "text": "Trong nhà Phật, chữ Nhẫn không phải là cắn răng chịu đựng trong ấm ức, mà là năng lực giữ cho tâm mình rộng mở và tĩnh lặng trước dòng chảy tự nhiên của nhân duyên. Đủ nắng hoa sẽ nở, đủ gió chong chóng sẽ quay, và đủ duyên điều lành sẽ tự tìm đến."
     },
     {
-      "id": "S10", "tone": "serious", "pause_before": 0.16, "pause_after": 0.72,
+      "id": "S10", "tone": "serious", "pause_before": 0.12, "pause_after": 0.48,
       "text": "Khi bạn ngừng hối thúc cuộc đời phải chạy theo lịch trình của mình, bạn sẽ bất ngờ nhận ra vẻ đẹp của từng tách trà sáng, từng cơn gió mát và từng bước chân nhỏ bé mình đang đi hôm nay."
     },
     {
-      "id": "S11", "tone": "normal", "pause_before": 0.16, "pause_after": 0.68,
+      "id": "S11", "tone": "normal", "pause_before": 0.12, "pause_after": 0.44,
       "text": "Vì thế, nếu hiện tại điều bạn mong cầu vẫn chưa tới, đừng vội nản lòng hay nghi ngờ giá trị của chính mình. Hãy cứ mỉm cười tưới nước cho hạt mầm mỗi ngày, giữ tâm trong trẻo, làm tốt việc hôm nay và sống thật trọn vẹn từng khoảnh khắc hiện tại."
     },
     {
-      "id": "S12", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.70, "is_callout": true,
+      "id": "S12", "tone": "punchline", "pause_before": 0.16, "pause_after": 0.48, "is_callout": true,
       "text": "Hạnh phúc không chỉ ở đích đến, mà nằm ngay trên từng bước chân bình an. Những góc nhìn này cũng lấy cảm hứng từ cuốn Bước Chậm Lại Giữa Thế Gian Vội Vã — mình có để sẵn trong Góc An Yên ở phần Bio để bạn tham khảo và ủng hộ thêm động lực cho đội ngũ Tâm Yên ba trăm sáu mươi ra nhiều tập mới nhé.",
       "caption": "Hạnh phúc nằm trên từng bước chân bình an. Góc An Yên & ủng hộ đội ngũ Tamyen360 có sẵn ở phần Bio nhé."
     }
