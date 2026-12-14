@@ -11,7 +11,11 @@ description: Viết ý tưởng, kịch bản, dựng bảng phân cảnh hoặc
 
 Tên thư mục chỉ dùng quản lý nội bộ. Dự án chưa có tên kênh. Mọi video trong skill này đều không có tên kênh, logo, watermark, giới thiệu kênh, @handle hay lời xin đăng ký, kể cả biển quảng cáo và đạo cụ. Trang phục, mũ, phụ kiện không có chữ hoặc số. Gọi tên người trong đối thoại khi tự nhiên. Chỉ giữ tên trên đồ thất lạc nếu tình tiết đòi hỏi. Tài liệu nhận diện ở bước đọc chung không phải nguồn tạo hình cho phim này.
 
-Nếu yêu cầu quay bằng Roblox Studio, ưu tiên xuất --studio và kiểm tra Play, ghi hình thực tế. Ghi rõ công cụ đã tạo từng MP4. Khi Studio chưa đăng nhập, chỉ giao bản Three.js dưới tên xem trước cùng dự án Studio chưa chạy. Không coi một tệp XML hợp lệ là kiểm chứng Play.
+## Dựng 100% không cần Roblox Studio (Mặc định) & Tùy chọn Studio
+
+Skill dựng thẳng MP4 `1080×1920` 30fps hoàn chỉnh bằng **Three.js R15-Pro + Edge Headless GPU (`scripts/render.py`)** mà **KHÔNG cần cài đặt, đăng nhập hay mở Roblox Studio**. Dàn model nhân vật trong `assets/cast.js` dùng khung R15-Pro bo cạnh 3D mượt, đầu khối liền không đường nối, khuỷu tay & đầu gối gập tự nhiên, tóc UGC điêu khắc theo lọn cong, kính 3D gọng kim loại, giày sneaker 3D, khuôn mặt 1024×768 nhận sáng PBR (`ACESFilmic`) với khẩu hình nhiều dạng.
+
+Chỉ xuất thêm `--studio` (`.rbxlx`) khi người dùng chủ động yêu cầu mở dự án trong Roblox Studio; không coi tệp XML hợp lệ là kiểm chứng Play khi chưa quay thực tế từ Studio. Ghi rõ công cụ đã tạo từng MP4 (ví dụ: *Three.js R15-Pro GPU, không cần Roblox Studio*).
 
 ## Chọn thư viện trước khi viết
 

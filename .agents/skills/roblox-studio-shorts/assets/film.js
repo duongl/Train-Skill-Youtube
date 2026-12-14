@@ -6,8 +6,11 @@ import {buildSets,props} from './sets.js'
 const root=new T.Scene(),cam=new T.PerspectiveCamera(42,9/16,.12,110)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'})
 renderer.setSize(1080,1920)
+renderer.outputColorSpace=T.SRGBColorSpace
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.05
 renderer.shadowMap.enabled=true
-renderer.shadowMap.type=T.PCFShadowMap
+renderer.shadowMap.type=T.PCFSoftShadowMap
 const {lines,cast,signs}=await (await fetch('shots.json')).json()
 const stage=buildSets(root,signs),actors=makeCast(root,cast),items=props(root,signs)
 const ambient=at(root,new T.HemisphereLight(0xfff4ed,0xbfb2e1,1.7))
@@ -73,7 +76,7 @@ function compose(t,layouts=false){
  for(const role of [actors[actor],duo])if(role)role.g.scale.setScalar(role.kid?.69:1)
  if(line.mouth && t<end && line.mouth[Math.floor(dt/line.mouthStep)]){
   const speaking=actors[line.speaker]
-  if(speaking.g.visible)speaking.emote(speaking===actors[actor]?face:'grin',false,true)
+  if(speaking.g.visible)speaking.emote(speaking===actors[actor]?face:'grin',false,true,Math.floor(t*9))
  }
  const {all,sparks,lid,hand}=items
  lid.userData.address.visible=!!line.readAddress&&jump
@@ -94,15 +97,15 @@ function compose(t,layouts=false){
  }
  if(line.fx==='wait'&&jump){
  actors[actor].g.position.y=-.54
- actors[actor].legs.forEach(leg=>leg.rotation.x=-1.12)
+ actors[actor].legs.forEach((leg,n)=>{leg.rotation.x=-1.36;actors[actor].shins[n].rotation.x=1.28})
  all.seat.visible=true;all.seat.scale.x=1;all.seat.position.set(0,0,0)
  }
  if(line.fx==='give'&&duo){
  const transfer=Math.min(1,Math.max(0,1+e/.8))
  p.position.set(-.77+1.62*transfer,2.02+.24*sin(transfer*PI),1.36)
  p.scale.setScalar(.62)
- actors[actor].arms[1].rotation.x=-1.5
- duo.arms[0].rotation.x=-1.25
+ actors[actor].arms[1].rotation.x=-.95;actors[actor].forearms[1].rotation.x=-.62
+ duo.arms[0].rotation.x=-.82;duo.forearms[0].rotation.x=-.55
  if(jump){
  const climb=Math.min(1,e/Math.max(.1,end-hit))
  actors[actor].g.position.set(-1.46-.45*climb,.54*climb,-2.34*climb)
@@ -112,7 +115,7 @@ function compose(t,layouts=false){
  if(line.fx==='together'&&!jump&&duo){
  for(const who of [actors[actor],duo]){
  who.g.position.y=-.52
- who.legs.forEach((leg,n)=>leg.rotation.x=-1.11+.13*sin(4*t+n))
+ who.legs.forEach((leg,n)=>{leg.rotation.x=-1.34+.08*sin(4*t+n);who.shins[n].rotation.x=1.26-.06*sin(4*t+n)})
  }
  all.seat.visible=true;all.seat.scale.x=2.6;all.seat.position.set(0,0,0)
  }
@@ -216,11 +219,11 @@ function compose(t,layouts=false){
  if(set==='shop'&&action==='sit'&&kid)actors[actor].g.position.y=-.16
  if(prop==='box'&&line.fx!=='listen'&&line.fx!=='open'&&run){
   p.position.z=actors[actor].g.position.z+1.37;p.position.x=actors[actor].g.position.x
-  actors[actor].arms.forEach((arm,k)=>{arm.rotation.x=-1.24;arm.rotation.z=(1-2*k)*.24})
+  actors[actor].arms.forEach((arm,k)=>{arm.rotation.x=-.82;arm.rotation.z=(1-2*k)*.20;actors[actor].forearms[k].rotation.x=-.62})
  }
  if(!duo&&prop==='clock'&&action!=='sit'&&!run){
   p.scale.multiplyScalar(.89);p.position.y-=.06
-  actors[actor].arms.forEach((arm,k)=>{arm.rotation.x=-1.19;arm.rotation.z=(1-2*k)*.29})
+  actors[actor].arms.forEach((arm,k)=>{arm.rotation.x=-.78;arm.rotation.z=(1-2*k)*.24;actors[actor].forearms[k].rotation.x=-.64})
  }
  const cue=lens(cam,line,jump,t,dir,{radius,targetX,targetY,z,pitch,az,duo,extras,run,set,prop})
  if(layouts){root.updateMatrixWorld(true);cam.updateMatrixWorld(true);return line}

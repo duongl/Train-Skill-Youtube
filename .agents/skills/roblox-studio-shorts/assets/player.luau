@@ -93,12 +93,43 @@ local function build(row)
     p.Anchored = true
     p.CanCollide = false
     p.CanTouch = false
-    p.Shape = Enum.PartType[row[2]]
+    p.TopSurface = Enum.SurfaceType.Smooth
+    p.BottomSurface = Enum.SurfaceType.Smooth
+    local offset = CFrame.identity
+    if row[2]=="Ball" and row[8]~="Grass" then
+        -- PartType.Ball forces equal axes. Preserve the separate bread layers and hair silhouettes.
+        local m = Instance.new("SpecialMesh")
+        m.MeshType = Enum.MeshType.Sphere
+        m.Parent = p
+    else
+        p.Shape = Enum.PartType[row[2]]
+    end
+    if row[2]=="Wedge" then offset=CFrame.Angles(math.pi/2,0,0) end
     p.Color = Color3.fromHex(row[3])
     p.Material = Enum.Material[row[8]]
+    local surface = {
+        ["#9e4e29"]="WoodPlanks",["#b94829"]="Brick",["#73331e"]="Wood",
+        ["#371a20"]="WoodPlanks",["#163344"]="Metal",["#914329"]="Wood",
+        ["#b42b28"]="Fabric",["#a93730"]="Fabric",["#234566"]="Metal",
+        ["#ed411a"]="Metal",["#c8dae2"]="Metal",["#586580"]="Metal",
+        ["#24334c"]="Metal",["#342c31"]="Slate",["#f3ad20"]="Metal",
+        ["#374358"]="Asphalt",["#e3b063"]="Wood",["#e8b554"]="Brick",
+        ["#19334b"]="Fabric",["#6a392b"]="Wood",["#ffe7b4"]="Metal",
+        ["#7546ca"]="Fabric",["#524778"]="Brick",["#0d939a"]="Brick",
+        ["#253454"]="Slate",["#3481ad"]="Ice",["#155274"]="Ice",
+    }
+    if surface[row[3]] then p.Material=Enum.Material[surface[row[3]]] end
+    if row[3]=="#fff7bd" or row[3]=="#fff0ac" or row[3]=="#fff4ac" then
+        p.Material = Enum.Material.Neon
+        local lamp=Instance.new("PointLight",p)
+        lamp.Color=Color3.fromRGB(255,194,116)
+        lamp.Range=9
+        lamp.Brightness=.77
+        lamp.Shadows=true
+    end
     local draw
     if row[7] or row[6] ~= "" then draw = artwork(p,row) end
-    return {part=p,draw=draw}
+    return {part=p,draw=draw,offset=offset}
 end
 -- Build each unique part once. Predecode every take before starting the clock.
 local shots, pool = {}, {}
@@ -120,14 +151,23 @@ stage.Parent = workspace
 local opening = workspace:FindFirstChild("OpeningSet")
 if opening then opening:Destroy() end
 Lighting.GlobalShadows = true
-Lighting.Brightness = 2.85
+Lighting.Brightness = 2.27
+Lighting.ExposureCompensation = -.24
 Lighting.ShadowSoftness = .22
 Lighting.GeographicLatitude = 24
 Lighting.EnvironmentDiffuseScale = .45
 Lighting.EnvironmentSpecularScale = .55
 local grade = Instance.new("ColorCorrectionEffect",camera)
-grade.Contrast = .09
-grade.Saturation = .12
+grade.Contrast = .035
+grade.Saturation = .04
+local sky = Instance.new("Atmosphere",Lighting)
+sky.Density=.235
+sky.Color=Color3.fromRGB(187,212,255)
+sky.Haze=.9
+local bloom = Instance.new("BloomEffect",camera)
+bloom.Intensity = .15
+bloom.Threshold = 1.4
+bloom.Size = 14
 local blur = Instance.new("BlurEffect",camera)
 blur.Size = 0
 local function change(i)
@@ -136,11 +176,13 @@ local function change(i)
     Lighting.ClockTime = night and 19.6 or (shot.light=="memory" and 16 or 14.2)
     Lighting.Ambient = night and Color3.fromRGB(92,100,143) or Color3.fromRGB(112,117,143)
     Lighting.OutdoorAmbient = night and Color3.fromRGB(110,135,189) or Color3.fromRGB(168,184,210)
+    Lighting.ExposureCompensation = night and .08 or -.28
     local active = {}
     for _,row in ipairs(shot.parts) do
         local p = pool[row[1]].part
-        p.Size = Vector3.new(table.unpack(row[4]))
-        p.CFrame = cf(row[5])
+        local size = Vector3.new(table.unpack(row[4]))
+        p.Size = row[2]=="Wedge" and Vector3.new(size.X,size.Z,size.Y) or size
+        p.CFrame = cf(row[5])*pool[row[1]].offset
         p.Parent = stage
         active[row[1]] = true
     end
@@ -148,21 +190,77 @@ local function change(i)
         if not active[id] then slot.part.Parent = nil end
     end
 end
-local index,frame,word = 1,0,0
-change(1)
-camera.CameraType = Enum.CameraType.Scriptable
-camera.FieldOfViewMode = Enum.FieldOfViewMode.Vertical
-local zero
-local connection
-connection = RunService.RenderStepped:Connect(function()
-    zero = zero or os.clock()
-    local t = os.clock()-zero
-    if t>=timing.seconds then
-        connection:Disconnect()
-        sub.Text = ""
-        blur.Size = 0
-        return
+-- The slate stays outside the exposed image. J auditions shots, K rolls film,
+-- L replays normally. Capture sideways to use the wide dimension of the GPU viewport.
+local UIS = game:GetService("UserInputService")
+local starter = game:GetService("StarterGui")
+pcall(function() starter:SetCoreGuiEnabled(Enum.CoreGuiType.All,false) end)
+pcall(function() game:GetService("TextChatService").ChatWindowConfiguration.Enabled = false end)
+gui.ScreenInsets = Enum.ScreenInsets.None
+gui.DisplayOrder = 90
+local function tile(x,y,w,h,color)
+    local f = Instance.new("Frame")
+    f.Position = UDim2.fromOffset(x,y)
+    f.Size = UDim2.fromOffset(w,h)
+    f.BorderSizePixel = 0
+    f.BackgroundColor3 = color
+    f.Parent = gui
+    return f
+end
+local slate = tile(0,0,20,324,Color3.new(0,0,0))
+slate.Visible = false
+local markers = {}
+for i=0,17 do
+    local b = tile(2,i*18,16,16,Color3.new(1,1,1))
+    b.Parent = slate
+    markers[i] = b
+end
+markers[0].BackgroundColor3 = Color3.fromRGB(255,0,186)
+markers[17].BackgroundColor3 = Color3.fromRGB(0,255,199)
+local edge = tile(0,0,14,16,Color3.fromRGB(0,255,199))
+edge.Visible = false
+local function mark(n)
+    for i=1,16 do
+        local v = bit32.extract(n,i-1)
+        markers[i].BackgroundColor3 = Color3.new(v,v,v)
     end
+end
+local index,frame,word = 1,0,0
+local mode,zero = "view",os.clock()
+local function play(m)
+    index,frame,word = 1,0,0
+    mode = m
+    zero = os.clock()
+    change(1)
+    sub.Text = ""
+    slate.Visible = mode~="view"
+    edge.Visible = slate.Visible
+    sub.Visible = mode=="view"
+    camera.CameraType = Enum.CameraType.Scriptable
+    camera.FieldOfViewMode = Enum.FieldOfViewMode.Vertical
+end
+UIS.InputBegan:Connect(function(input,used)
+    if used then return end
+    if input.KeyCode == Enum.KeyCode.J then play("proof") end
+    if input.KeyCode == Enum.KeyCode.K then play("film") end
+    if input.KeyCode == Enum.KeyCode.L then play("view") end
+end)
+play("view")
+RunService.RenderStepped:Connect(function()
+    local elapsed = os.clock()-zero
+    local t = elapsed
+    local count = math.floor(timing.seconds*30+.5)
+    if mode=="proof" then
+        local k = math.floor(elapsed/.32)+1
+        mark(k>#shots and 65535 or k)
+        k = math.min(k,#shots)
+        t = (timing.starts[k]+(timing.starts[k+1] or timing.seconds))*.5
+    elseif mode=="film" then
+        local k = math.floor(elapsed*30)
+        mark(k>=count and 65535 or k+1)
+        t = math.min(count-1,k)/30
+    end
+    t = math.min(t,timing.seconds-.001)
     while index<#shots and t>=timing.starts[index+1] do
         index = index+1
         frame = 0
@@ -175,7 +273,8 @@ connection = RunService.RenderStepped:Connect(function()
         frame = frame+1
         local key = keys[frame]
         for _,delta in ipairs(key[4]) do
-            pool[shot.parts[delta[1]][1]].part.CFrame = cf(delta[2])
+            local slot = pool[shot.parts[delta[1]][1]]
+            slot.part.CFrame = cf(delta[2])*slot.offset
         end
         for _,face in ipairs(key[5]) do
             pool[shot.parts[face[1]][1]].draw(face[2],face[3],face[4])
@@ -184,11 +283,21 @@ connection = RunService.RenderStepped:Connect(function()
     local a,b = keys[frame],keys[math.min(frame+1,#keys)]
     local u = math.clamp((dt-a[1])/math.max(.0001,b[1]-a[1]),0,1)
     local view,nextView = cf(a[2]),cf(b[2])
-    camera.CFrame = view:Lerp(nextView,u)
-    camera.Focus = camera.CFrame*CFrame.new(0,0,-10)
-    camera.FieldOfView = a[3]+u*(b[3]-a[3])
-    -- Preview only. Studio's blur is isotropic, not a temporal shutter.
-    blur.Size = math.clamp((view.LookVector-nextView.LookVector).Magnitude*215+math.abs(b[3]-a[3])*2-3,0,10)
+    local pivot = view:Lerp(nextView,u)
+    local fov = a[3]+u*(b[3]-a[3])
+    local res = camera.ViewportSize
+    if mode~="view" then
+        local w = 32*math.floor(math.min((res.X-72)/32,(res.Y-32)/18))
+        local x,y = math.floor((res.X-w)/2),math.floor((res.Y-w*9/16)/2)
+        slate.Position = UDim2.fromOffset(x-28,y)
+        edge.Position = UDim2.fromOffset(x+w+8,y)
+        pivot *= CFrame.Angles(0,0,math.pi/2)
+        fov = math.deg(2*math.atan(math.tan(math.rad(fov/2))*res.Y/w))
+    end
+    camera.CFrame = pivot
+    camera.Focus = pivot*CFrame.new(0,0,-10)
+    camera.FieldOfView = fov
+    blur.Size = mode=="proof" and 0 or math.clamp((view.LookVector-nextView.LookVector).Magnitude*130+math.abs(b[3]-a[3])*1.5-2.5,0,6)
     while word<#timing.subs and timing.subs[word+1][1]<=t do
         word = word+1
         local line = timing.subs[word]

@@ -5,10 +5,13 @@ const scene=new T.Scene(),people=makeCast(scene,cast)
 const cam=new T.OrthographicCamera(-3.5,3.5,3.5,-3.5,.1,45)
 const renderer=new T.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true})
 renderer.setSize(840,840)
-at(scene,new T.HemisphereLight(0xfff9f1,0xabc4ff,1.65))
-at(scene,new T.DirectionalLight(0xfff0df,2.28),4,7,6)
-at(scene,new T.DirectionalLight(0x8ceeff,2.65),-5,4,-6)
-at(scene,new T.DirectionalLight(0xffffff,.48),-2,1,5)
+renderer.outputColorSpace=T.SRGBColorSpace
+renderer.toneMapping=T.ACESFilmicToneMapping
+renderer.toneMappingExposure=1.06
+at(scene,new T.HemisphereLight(0xfff9f1,0xb0c8ff,1.55))
+at(scene,new T.DirectionalLight(0xfff2e2,2.15),4,7,6)
+at(scene,new T.DirectionalLight(0x88e8ff,2.35),-5,4,-6)
+at(scene,new T.DirectionalLight(0xffffff,.58),-2,1.5,5.5)
 window.portrait=([id,index])=>{
  for(const r of Object.values(people))r.g.visible=false
  const r=people[id]
