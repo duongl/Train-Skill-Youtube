@@ -1,6 +1,7 @@
 # Chiến Lược Xây Kênh 30 Ngày & Gắn Giỏ Hàng Affiliate — Kênh `Tamyen360`
 
 > **Định vị kênh:** **`Tamyen360`** — *"Phật Học Giải Mã Tâm Lý Đời Thường (25–48 tuổi)"*
+> **Thời lượng chuẩn mỗi video:** **`~2 phút 37 giây` (`155s – 164s`, `500–535` chữ, `14–15` cảnh Cartoon `scene 1..15`)** — chuẩn TikTok (>1p), Facebook Reels & YouTube Shorts (<3p).
 > **Giọng đọc chủ đạo:** OmniVoice GPU **`tran-thanh`** (trầm ấm, giàu nội lực, không tiếng lấy hơi)
 > **Bố cục chuẩn:** 2 Pha thương hiệu `Tamyen360` (7 giây đầu Hook Card giấy xé lá vàng Nano Banana + từ giây thứ 7 chuyển mượt sang nền Ngọc Lục Bảo – Đồng Trầm, logo trắng mờ, font tiếng Việt kết hợp Đậm + Nghiêng Serif + Thư pháp + Highlight đỏ son, phụ đề bouncing 3–5 chữ)
 > **Hình ảnh:** **100% ảnh minh họa Cartoon / Storybook ấm áp đồng nhất theo từng `scene_1, scene_2, ...`** do người dùng tạo theo 1 Master Prompt duy nhất (tự động cắt an toàn góc phải-dưới loại bỏ 100% logo Gemini).

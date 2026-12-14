@@ -21,8 +21,12 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
    - **Tầng Dưới (`y = 1340 .. 1920px`)**: Thanh dọc vàng cổ đối xứng bên phải + phụ đề **bouncing 3–5 chữ** căn thẳng chân chữ với ô highlight đỏ son nhảy đúng nhịp giọng đọc.
    - *(Vẫn giữ chế độ `"brand": "classic"` nền xám than tối giản khi cần dựng cho khách riêng).*
 
-## 2. Giọng Đọc Clone OmniVoice Chủ Đạo & Cú Pháp Chữ Cách Điệu
+## 2. Thời Lượng Chuẩn (~2p37s), Giọng Đọc Chủ Đạo & Cú Pháp Chữ Cách Điệu
 
+- **Thời lượng chuẩn mặc định cho kênh `Tamyen360`**: **`~2 phút 37 giây` (`155s – 164s`)** — tối ưu thời gian xem (Watch Time), đủ chiều sâu chiêm nghiệm và đạt chuẩn đăng đồng thời TikTok (>1 phút có RPM cao), Facebook Reels & YouTube Shorts (<3 phút).
+  - **Độ dài kịch bản chuẩn**: **`500 – 535` chữ tiếng Việt** (chia thành `12 – 15` đoạn đọc tự nhiên trọn ý, khớp nhịp `~3.35 chữ/giây` của giọng `tran-thanh` + khoảng nghỉ sâu lắng + `1.6s` outro).
+  - **Số lượng ảnh Cartoon chuẩn**: **`14 – 15` cảnh (`scene 1 → scene 15`)**, mỗi cảnh hiển thị mượt ~`10s` với Ken Burns ngẫu nhiên + crossfade `0.45s`.
+  - **Cấu trúc giữ chân trọn `2:37`**: `0:00–0:07` Hook Card tò mò → `0:07–0:35` Chạm nỗi đau đời thường → `0:35–1:45` Giải mã sâu 3 tầng (Phật học × Tâm lý) → `1:45–2:20` Chuyện Thiền ngắn / Thực hành tỉnh thức ngay lập tức → `2:20–2:37` Đúc kết chạm tim + Soft CTA / Câu hỏi bình luận.
 - Giọng chủ đạo của kênh **`Tamyen360`**: **`tran-thanh`** (`voice/tran-thanh/`, trầm ấm, nội lực, khẩu âm Nam Bộ tự nhiên, `strip_leading_breath: true`). Giọng phụ dự phòng/khách riêng: **`nguyen-vuong`**.
 - Cú pháp nhấn kiểu chữ trực tiếp trong `hook_card_text` và `title_rich`:
   - Chữ thường: In đậm `BeVietnamPro`
@@ -47,7 +51,7 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 
 > **QUY TẮC CỐ ĐỊNH (Không tự tìm ảnh stock rời rạc nữa trừ khi người dùng yêu cầu riêng):**
 1. **Bước 1 — Luôn gửi 1 Prompt Duy Nhất trước khi dựng video**:
-   - Khi người dùng chọn chủ đề (hoặc lấy tiếp theo lộ trình 30 ngày tại `channel-assets/tamyen360/ke-hoach-30-ngay-tamyen360.md`), viết kịch bản ngắn 5–7 ý (`35–55s`) và xuất ra **đúng 1 khối Prompt tổng hợp duy nhất** để người dùng copy thẳng vào Gemini / AI tạo ảnh.
+   - Khi người dùng chọn chủ đề (hoặc lấy tiếp theo lộ trình 30 ngày tại `channel-assets/tamyen360/ke-hoach-30-ngay-tamyen360.md`), viết kịch bản sâu lắng chuẩn **`~2p37s` (`500 – 535` chữ)** và xuất ra **đúng 1 khối Prompt tổng hợp duy nhất** cho **`14 – 15` cảnh (`scene 1 → scene 15`)** để người dùng copy thẳng vào Gemini / AI tạo ảnh.
    - Yêu cầu phong cách **2D/3D Cartoon minh họa ấm áp đồng nhất (Ghibli / Zen Storybook Illustration)**, khung ngang `4:3` hoặc `3:2`, **chừa trống nhẹ góc dưới bên phải** và **yêu cầu rõ AI đặt tên/nhãn từng ảnh theo đúng thứ tự `scene 1`, `scene 2`, `scene 3`... (`scene_1.png`, `scene_2.png`...)** để hệ thống tự sắp xếp chính xác.
    - **DỪNG LẠI CHỜ** người dùng tạo ảnh xong và gửi đường dẫn thư mục chứa ảnh (`--asset-dir`), rồi mới bắt đầu render video!
 2. **Bước 2 — Tự Động Sắp Xếp & Cắt Logo Gemini Góc Dưới Phải (`gemini_safe_crop: true` mặc định)**:
