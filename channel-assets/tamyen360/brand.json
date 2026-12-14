@@ -1,0 +1,55 @@
+{
+  "channel_name": "Tamyen360",
+  "default_voice": "tran-thanh",
+  "hook_duration_sec": 7.0,
+  "hook_card_png": "channel-assets/tamyen360/tamyen360_hook_card.png",
+  "logo_white_png": "channel-assets/tamyen360/tamyen360_logo_white.png",
+  "hook_card_bounds": [
+    4,
+    901,
+    1076,
+    1663
+  ],
+  "colors": {
+    "bg_top_left": [
+      18,
+      41,
+      35
+    ],
+    "bg_top_right": [
+      42,
+      31,
+      22
+    ],
+    "bg_bot_left": [
+      15,
+      34,
+      29
+    ],
+    "bg_bot_right": [
+      48,
+      30,
+      20
+    ],
+    "gold": [
+      242,
+      198,
+      92
+    ],
+    "ivory": [
+      253,
+      246,
+      231
+    ],
+    "cinnabar": [
+      196,
+      44,
+      34
+    ],
+    "ink": [
+      44,
+      24,
+      18
+    ]
+  }
+}

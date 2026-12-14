@@ -9,32 +9,26 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 
 ---
 
-## 1. Bố Cục Chuẩn 3 Tầng (`1080×1920`)
+## 1. Bố Cục Chuẩn 2 Pha Thương Hiệu `Tamyen360` (`1080×1920`, Mặc định)
 
-1. **Tầng Trên (`y = 0 .. 580px`) — Tiêu Đề Chủ Đề Nổi Bật**:
-   - Nền xám than trầm (`#3A3835` chuyển nhẹ `#33312E`), tạo cảm giác tĩnh lặng, sang trọng, chuẩn nội dung triết lý/Phật giáo.
-   - **Thanh dọc trắng nhấn bố cục** bên trái (`x = 88px`, rộng `14px`), căn tự động theo chiều cao khối tiêu đề và nằm trọn trong safe-zone trên (`y >= 150px`).
-   - **Tiêu đề 2 sắc độ (In hoa, `BeVietnamPro-Black`)**:
-     - `title_white` (1–2 dòng đầu): **Trắng sáng (`#FFFFFF`)** — nêu chủ đề chính / câu hỏi dẫn dắt.
-     - `title_gold` (1–2 dòng sau): **Vàng ấm (`#F4C829`)** — nhấn thông điệp / cú chốt gây tò mò.
-2. **Tầng Giữa (`y = 580 .. 1340px`, kích thước `1080×760px`) — Khung Footage Toàn Màn Không Hở Viền**:
-   - Hiển thị video khách gửi **HOẶC** chuỗi ảnh nghệ thuật chất lượng cao không logo do skill tự tìm theo từng ý lời đọc.
-   - **Random Keyframe Ken Burns phủ kín 100% (ZERO khoảng trống, ZERO viền đen)**:
-     - Tự động xoay vòng ngẫu nhiên 4 chuyển động mượt `easeInOutSine`: `zoom_in`, `zoom_out`, `pan_left`, `pan_right` (không lặp 2 ảnh liền nhau).
-     - Luôn chọn ảnh ngang/cận chuẩn (`tỷ lệ 1.15 .. 1.95`, rộng `>= 1200px`) khớp sát khung `1080×760` (`1.42:1`) và kẹp tọa độ trong biên ảnh gốc để **toàn bộ bức ảnh đầy khung, không bị cắt mất chủ thể và tuyệt đối không hở khoảng trống**.
-   - **Chuyển cảnh mượt**: Crossfade hòa tan `0.45s` êm dịu đúng theo nhịp đổi ý của giọng đọc.
-3. **Tầng Dưới (`y = 1340 .. 1920px`) — Subtitle Bouncing Highlight Đỏ Theo Nhịp (3–5 Chữ)**:
-   - Nền xám than đồng bộ + **thanh dọc trắng đối xứng** bên phải (`x = 978px`).
-   - **Phụ đề động nằm gọn trên safe-zone đáy TikTok (`y ≈ 1445px`)**:
-     - Chia cụm **3–5 chữ mỗi lượt**, in hoa đậm màu trắng viền đen sắc nét.
-     - Hiệu ứng **bouncing đàn hồi** mỗi lần nhảy cụm chữ mới.
-     - Từ đang đọc được bật **ô highlight đỏ bo tròn (`#D92323`) phát sáng nhẹ** khớp trực tiếp với nhịp năng lượng giọng đọc từng từ.
+1. **Pha 1 — 7 Giây Đầu Khóa Mắt (`0.0s .. 7.0s`, Nano Banana Hook Card)**:
+   - Nửa trên (`y = 0 .. 1140px`): Ảnh/video toàn màn chuyển động Ken Burns mượt + **logo trắng mờ `Tamyen360`** (`channel-assets/tamyen360/tamyen360_logo_white.png`, opacity ~68%) ở góc trên trái safe-zone.
+   - Nửa dưới: Khung giấy xé viền lá vàng sang trọng do Nano Banana tạo (`channel-assets/tamyen360/tamyen360_hook_card.png`) nền ngọc lục bảo pha đồng trầm, kèm badge `Tamyen360` (trên-trái), thẻ trụ cột nội dung (`TÂM LÝ ĐỜI THƯỜNG` / `CHUYỆN THIỀN 40S` trên-phải), và văn bản Hook căn giữa kết hợp **In đậm (`BeVietnamPro-Bold`) + In nghiêng Serif (`SVN-Times New Roman Bold Italic`) + Chữ cách điệu (`UTM ThuPhap Thien An`) + Ô Highlight đỏ son (`[từ khóa]`)**.
+2. **Pha 2 — Từ Giây Thứ 7 Về Sau (`7.0s .. hết`, Chuyển Cảnh Mượt `0.55s`)**:
+   - **Nền thương hiệu cao cấp** chuyển sắc Ngọc Lục Bảo trầm → Nâu Gỗ Đàn Hương (`#112822 → #362014`) phủ họa tiết mây sen vàng siêu nhẹ (không dùng xám đơn điệu).
+   - **Tầng Trên (`y = 0 .. 580px`)**: Logo trắng mờ `Tamyen360` + thanh dọc vàng cổ điển bên trái + Tiêu đề kết hợp **In đậm + *In nghiêng vàng cổ* + [Ô highlight đỏ]** (`title_rich`).
+   - **Tầng Giữa (`y = 580 .. 1340px`, `1080×760px`)**: Khung ảnh toàn màn viền chỉ vàng 3px, xoay vòng ngẫu nhiên Ken Burns (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`) phủ kín 100% không hở viền + crossfade `0.45s`.
+   - **Tầng Dưới (`y = 1340 .. 1920px`)**: Thanh dọc vàng cổ đối xứng bên phải + phụ đề **bouncing 3–5 chữ** căn thẳng chân chữ với ô highlight đỏ son nhảy đúng nhịp giọng đọc.
+   - *(Vẫn giữ chế độ `"brand": "classic"` nền xám than tối giản khi cần dựng cho khách riêng).*
 
----
+## 2. Giọng Đọc Clone OmniVoice Chủ Đạo & Cú Pháp Chữ Cách Điệu
 
-## 2. Giọng Đọc Clone OmniVoice Cảm Xúc & Có Khoảng Nghỉ
-
-- Giọng mặc định cho mảng Phật giáo & Triết lý cuộc sống: **`nguyen-vuong`** (`voice/nguyen-vuong/`).
+- Giọng chủ đạo của kênh **`Tamyen360`**: **`tran-thanh`** (`voice/tran-thanh/`, trầm ấm, nội lực, khẩu âm Nam Bộ tự nhiên, `strip_leading_breath: true`). Giọng phụ dự phòng/khách riêng: **`nguyen-vuong`**.
+- Cú pháp nhấn kiểu chữ trực tiếp trong `hook_card_text` và `title_rich`:
+  - Chữ thường: In đậm `BeVietnamPro`
+  - `*cụm từ*`: In nghiêng sang trọng `SVN-Times New Roman Bold Italic`
+  - `[từ khóa]`: Highlight nổi bật trong ô đỏ son bo tròn
+  - `~từ cách điệu~`: Chữ thư pháp `UTM ThuPhap Thien An`
 - **BẮT BUỘC đọc `voice/nguyen-vuong/persona.md` trước khi chia câu `script.json`**.
 - Nguyên tắc để OmniVoice đọc **có nhấn nhá, khoảng nghỉ và cảm xúc sâu lắng**:
   1. Tách đoạn văn thành từng câu/ý ngắn `10–24 chữ` (mỗi gạch đầu dòng / mỗi vế ý là 1 dòng JSON riêng).
