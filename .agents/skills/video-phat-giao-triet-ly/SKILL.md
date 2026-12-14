@@ -53,9 +53,8 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 > **QUY TẮC CỐ ĐỊNH (Không làm TikTok Shop giỏ vàng trực tiếp nữa — 0% dính gậy chính sách!):**
 1. **Bước 1 — Luôn gửi 1 Prompt Duy Nhất trước khi dựng video**:
    - Khi người dùng chọn chủ đề (theo lộ trình 30 ngày tại `channel-assets/tamyen360/ke-hoach-30-ngay-tamyen360.md`), viết kịch bản sâu lắng chuẩn **`~2p37s` (`505 – 525` chữ)** kèm đoạn kết **Cách A (~15 giây cuối)**: giới thiệu nhẹ 1 sản phẩm đồng điệu (sách/trà/trầm) hoặc mời khán giả ghé **Bio ủng hộ/Donate động lực cho đội ngũ** + theo dõi YouTube/Facebook `Tamyen360`.
-   - Xuất **đúng 1 khối Prompt tổng hợp duy nhất** gồm:
-     - **`d<ngày>_scene1` → `d<ngày>_scene15`** (15 cảnh truyện Cartoon Ghibli/Storybook ấm áp, khung `4:3`, chừa thoáng góc phải-dưới)
-     - **`d<ngày>_callout`** (1 cảnh kết riêng — nhân vật `Tamyen360` mỉm cười chào ấm áp để kéo khán giả sang **YouTube / Facebook Reels `Tamyen360`** nghe full & ghé **Bio ủng hộ/Góc An Yên**).
+   - Xuất **đúng 1 khối Prompt tổng hợp duy nhất** gồm **`d<ngày>_scene1` → `d<ngày>_scene15`** (15 cảnh truyện Cartoon Ghibli/Storybook ấm áp, khung `4:3`, chừa thoáng góc phải-dưới).
+   - **Cảnh Outro dùng chung vĩnh viễn cho mọi tập (`channel-assets/tamyen360/tamyen360_outro.mp4` hoặc `tamyen360_outro.png`)**: Không cần tạo lại ảnh callout mỗi ngày! `build_video.py` tự động nối cảnh Outro chuyển động chung (ping-pong mượt không giật hình, hoặc Ken Burns + đom đóm vàng nhẹ nếu là ảnh `.png`) vào phân đoạn cuối kêu gọi vào **Bio `beacons.ai/tamyen360` / YouTube & Facebook `@tamyen360`**.
    - **DỪNG LẠI CHỜ** người dùng tạo ảnh xong và gửi đường dẫn thư mục chứa ảnh (`--asset-dir`), rồi mới bắt đầu render!
 2. **Bước 2 — Nhịp Xuất Đa Nền Tảng "1 Full – 2 Teaser Cắt Đoạn" Trên TikTok**:
    - **Ngày Full TikTok (`Ngày 1, 4, 7, 10, 13, 16, 19, 22, 25, 28`)**: Xuất **1 bản Full `~2:37`** đăng trọn vẹn trên cả **TikTok, YouTube Shorts và Facebook Reels** (15s cuối có cảnh `d<ngày>_callout` mời ghé Bio ủng hộ/Góc An Yên).

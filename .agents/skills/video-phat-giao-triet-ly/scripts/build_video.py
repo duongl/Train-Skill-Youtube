@@ -435,6 +435,65 @@ def collect_sorted_assets(asset_dir):
     return ordered
 
 
+def load_video_clip_frames(mp4_path, max_frames=300, gemini_safe_crop=False):
+    """Decode an animated outro MP4 clip (e.g. from Google Flow / Veo) into RGB PIL frames at 30fps."""
+    cmd = [
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path),
+        "-vf", f"fps={FPS}", "-f", "image2pipe", "-vcodec", "png", "-",
+    ]
+    # Probe native size & extract frames via temp rawvideo pipe for speed
+    pr = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+         "-of", "csv=p=0:s=x", str(mp4_path)],
+        capture_output=True, text=True, check=True,
+    )
+    vw, vh = map(int, pr.stdout.strip().split("x"))
+    raw_cmd = [
+        "ffmpeg", "-hide_banner", "-loglevel", "error", "-i", str(mp4_path),
+        "-vf", f"fps={FPS}", "-f", "rawvideo", "-pix_fmt", "rgb24", "-",
+    ]
+    proc = subprocess.Popen(raw_cmd, stdout=subprocess.PIPE)
+    frames = []
+    fbytes = vw * vh * 3
+    try:
+        while len(frames) < max_frames:
+            buf = proc.stdout.read(fbytes)
+            if len(buf) < fbytes:
+                break
+            im = Image.frombytes("RGB", (vw, vh), buf)
+            if gemini_safe_crop:
+                im = im.crop((0, 0, int(round(vw * 0.90)), int(round(vh * 0.90))))
+            # Cover-fit cleanly to (W, MEDIA_H) with zero gaps
+            cw, ch = im.size
+            sc = max(W / cw, MEDIA_H / ch)
+            nw, nh = int(round(cw * sc)), int(round(ch * sc))
+            im = im.resize((nw, nh), Image.Resampling.BICUBIC)
+            x0, y0 = (nw - W) // 2, (nh - MEDIA_H) // 2
+            frames.append(im.crop((x0, y0, x0 + W, y0 + MEDIA_H)))
+    finally:
+        proc.stdout.close()
+        proc.wait()
+    return frames
+
+
+def add_zen_fireflies(im, t):
+    """Overlay gentle drifting warm-gold Zen firefly sparkles onto a static outro image for subtle motion."""
+    ov = im.convert("RGBA")
+    draw = ImageDraw.Draw(ov)
+    for k in range(18):
+        seed = k * 1.73 + 0.5
+        px = int(((0.08 + 0.84 * ((math.sin(seed * 3.1) * 0.5 + 0.5))) * W + math.sin(t * 0.7 + seed) * 34) % W)
+        py = int((MEDIA_H - ((t * (22 + (k % 5) * 7) + k * 95) % (MEDIA_H + 60))) + 20)
+        if 10 < py < MEDIA_H - 10:
+            pulse = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(t * 2.6 + seed * 2.0))
+            rad = 3 + (k % 3) * 2
+            a_outer = int(70 * pulse)
+            a_core = int(190 * pulse)
+            draw.ellipse([px - rad * 2, py - rad * 2, px + rad * 2, py + rad * 2], fill=(248, 212, 114, a_outer))
+            draw.ellipse([px - rad, py - rad, px + rad, py + rad], fill=(255, 244, 196, a_core))
+    return ov.convert("RGB")
+
+
 def draw_callout_badge(frame, lines_text, font_pack):
     """Draw a sleek antique-gold & jade cross-platform/Bio callout card cleanly fitted in the bottom band."""
     if not lines_text:
@@ -823,10 +882,20 @@ def main():
         })
         proj["lines"] = teaser_lines
 
-    # Optional: auto-map sorted d<day>_scene1..N + optional d<day>_callout from --asset-dir
+    # Optional: auto-map sorted d<day>_scene1..N + shared Tamyen360 animated outro (.mp4 or .png)!
     asset_dir = args.asset_dir or (Path(proj["asset_dir"]) if proj.get("asset_dir") else None)
     sorted_assets = collect_sorted_assets(asset_dir) if asset_dir and asset_dir.is_dir() else []
     has_callout_img = bool(sorted_assets and "callout" in Path(sorted_assets[-1]).stem.lower())
+    bdir_shared = WORKSPACE / "channel-assets" / "tamyen360"
+    shared_outro_mp4 = bdir_shared / "tamyen360_outro.mp4"
+    shared_outro_png = bdir_shared / "tamyen360_outro.png"
+    shared_outro_frames = None
+    if not has_callout_img and proj.get("brand", "tamyen360") == "tamyen360":
+        if shared_outro_mp4.is_file():
+            shared_outro_frames = load_video_clip_frames(shared_outro_mp4, max_frames=450, gemini_safe_crop=False)
+        elif shared_outro_png.is_file():
+            sorted_assets.append(str(shared_outro_png.resolve()))
+            has_callout_img = True
 
     # 1. Synthesize expressive OmniVoice narration
     tl_p, wav_p = work_dir / "voice_timeline.json", work_dir / "voice_only.wav"
@@ -855,7 +924,7 @@ def main():
             # Use first half of story scenes matching the teaser lines!
             use_n = max(4, min(len(story_imgs), int(round(len(story_imgs) * 0.52))))
             story_imgs = story_imgs[:use_n]
-        if callout_img and (last_is_callout or len(tl_lines) >= 2):
+        if (callout_img or shared_outro_frames) and (last_is_callout or len(tl_lines) >= 2):
             callout_start_t = float(tl_lines[-1]["start"]) - 0.15
             story_end = max(1.0, callout_start_t)
         elif last_is_callout and len(tl_lines) >= 2:
@@ -873,10 +942,18 @@ def main():
                 "start": (story_end * si) / n_sc,
                 "end": (story_end * (si + 1)) / n_sc,
             })
-        if callout_img and callout_start_t is not None:
+        if shared_outro_frames and callout_start_t is not None:
+            scenes.append({
+                "video_frames": shared_outro_frames,
+                "motion": "video",
+                "start": callout_start_t,
+                "end": total_dur,
+            })
+        elif callout_img and callout_start_t is not None:
             scenes.append({
                 "im": grade_photo(callout_img, gemini_safe_crop=gemini_crop),
                 "motion": "zoom_in",
+                "fireflies": True,
                 "start": callout_start_t,
                 "end": total_dur,
             })
@@ -935,6 +1012,26 @@ def main():
     sub_ptr = 0
     trans_sec = 0.55
 
+    def eval_scene(sc, t_cur, box_h):
+        if sc.get("video_frames"):
+            vfs = sc["video_frames"]
+            # Ping-pong smooth loop if clip is shorter than outro duration -> zero jump cut!
+            rel_f = max(0, int(round((t_cur - sc["start"]) * FPS)))
+            n_v = len(vfs)
+            if n_v > 1:
+                cycle = (n_v - 1) * 2
+                pos = rel_f % cycle
+                idx_f = pos if pos < n_v else cycle - pos
+            else:
+                idx_f = 0
+            im = vfs[idx_f]
+            return im if box_h == MEDIA_H else im.resize((W, box_h), Image.Resampling.BICUBIC)
+        u = (t_cur - sc["start"]) / max(0.2, sc["end"] - sc["start"])
+        im = render_ken_burns(sc["im"], sc["motion"], u, W, box_h)
+        if sc.get("fireflies") and box_h == MEDIA_H:
+            im = add_zen_fireflies(im, t_cur)
+        return im
+
     def get_scene_im(t_cur, box_h):
         si = len(scenes) - 1
         for k, sc in enumerate(scenes):
@@ -942,13 +1039,10 @@ def main():
                 si = k
                 break
         sc = scenes[si]
-        u = (t_cur - sc["start"]) / max(0.2, sc["end"] - sc["start"])
-        cur_im = render_ken_burns(sc["im"], sc["motion"], u, W, box_h)
+        cur_im = eval_scene(sc, t_cur, box_h)
         if si > 0 and (t_cur - sc["start"]) < CROSSFADE_SEC:
             alpha = ease_in_out_sine((t_cur - sc["start"]) / CROSSFADE_SEC)
-            prev_sc = scenes[si - 1]
-            prev_u = min(1.0, (t_cur - prev_sc["start"]) / max(0.2, prev_sc["end"] - prev_sc["start"]))
-            prev_im = render_ken_burns(prev_sc["im"], prev_sc["motion"], prev_u, W, box_h)
+            prev_im = eval_scene(scenes[si - 1], t_cur, box_h)
             cur_im = Image.blend(prev_im, cur_im, alpha)
         return cur_im
 
