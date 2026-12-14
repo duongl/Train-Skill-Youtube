@@ -13,6 +13,7 @@ Supports:
   2. `brand: "classic"` (Charcoal 3-tier minimalist mode).
 """
 import argparse
+import difflib
 import json
 import math
 import os
@@ -21,6 +22,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 import numpy as np
@@ -592,42 +594,97 @@ def chunk_words(tokens, min_w=2, max_w=4, max_chars=22):
     return chunks
 
 
+def _norm_vi_token(w):
+    """Strip Vietnamese diacritics & punctuation solely for monotonic ASR word matching."""
+    s = unicodedata.normalize("NFD", str(w or "").lower().replace("đ", "d"))
+    s = "".join(ch for ch in s if unicodedata.category(ch) != "Mn")
+    return re.sub(r"[^a-z0-9]", "", s)
+
+
+def _whisper_word_timestamps(voice_wav):
+    """Run local faster-whisper (small, int8 CPU) once on voice_only.wav for exact word timestamps."""
+    try:
+        from faster_whisper import WhisperModel
+        model = WhisperModel("small", device="cpu", compute_type="int8", cpu_threads=8)
+        segs, _ = model.transcribe(str(voice_wav), language="vi", word_timestamps=True, vad_filter=False)
+        out = []
+        for s in segs:
+            if s.words:
+                for w in s.words:
+                    wt = w.word.strip()
+                    if wt:
+                        out.append({"start": float(w.start), "end": float(w.end), "norm": _norm_vi_token(wt)})
+        return out
+    except Exception as e:
+        print(f"[WARN] faster-whisper unavailable ({e}); falling back to syllable onset timing.", file=sys.stderr)
+        return []
+
+
+def _merge_brand_phrase_tokens(tokens):
+    """Merge spoken 'Tâm Yên ba trăm sáu mươi' into a single timed 'TAMYEN360' subtitle token."""
+    target = ["tam", "yen", "ba", "tram", "sau", "muoi"]
+    out, i, n = [], 0, len(tokens)
+    while i < n:
+        if i + 6 <= n and [_norm_vi_token(tokens[i + k]["word"]) for k in range(6)] == target:
+            last_raw = tokens[i + 5]["raw"]
+            punct = last_raw[-1] if last_raw and last_raw[-1] in ",;:.!?" else ""
+            out.append({
+                "raw": "Tamyen360" + punct,
+                "word": "TAMYEN360",
+                "start": tokens[i]["start"],
+                "end": tokens[i + 5]["end"],
+            })
+            i += 6
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
+
+
 def build_word_subtitles(proj_lines, timeline, voice_wav):
     wav, sr = sf.read(str(voice_wav), dtype="float32")
     if wav.ndim > 1:
         wav = wav.mean(axis=1)
     hop = max(1, int(sr * 0.01))
+    asr_words = _whisper_word_timestamps(voice_wav)
+    lead_sec = 0.035  # Slight anticipation lead so highlight snaps right ON voice onset, never behind
     all_chunks = []
 
     for idx, tl in enumerate(timeline["lines"]):
         src = proj_lines[idx]
-        cap_text = re.sub(r"^[•\-\*]+\s*", "", (src.get("caption") or src["text"]).strip())
+        raw_src = src.get("caption") if src.get("caption") and abs(len(src["caption"].split()) - len(src["text"].split())) <= 4 else src["text"]
+        cap_text = re.sub(r"^[•\-\*]+\s*", "", raw_src.strip())
+        cap_text = re.sub(r"\s*&\s*", " và ", cap_text)
         cap_text = re.sub(r"\s*/\s*", " ", cap_text)
+        cap_text = re.sub(r"\s*[—–]\s*", ", ", cap_text)
         raw_words = [w for w in cap_text.split() if w.strip()]
         if not raw_words:
             continue
         t0, t1 = float(tl["start"]), float(tl["end"])
         dur = max(0.15, t1 - t0)
+
+        # Energy-onset fallback baseline (Vietnamese monosyllable-calibrated weights, zero silence bias)
         seg = wav[max(0, int(t0 * sr)) : min(len(wav), int(t1 * sr))]
         n_fr = max(1, len(seg) // hop)
         rms = np.array([float(np.sqrt(np.mean(seg[j * hop : (j + 1) * hop] ** 2))) for j in range(n_fr)], dtype=np.float32)
         pk = max(float(np.max(rms)), 1e-6)
-        act = np.clip((rms / pk - 0.04) / 0.35, 0.06, 1.0)
+        act = np.clip((rms / pk - 0.07) / 0.30, 0.01, 1.0)
         cdf = np.cumsum(act)
         cdf /= max(float(cdf[-1]), 1e-6)
 
         weights = []
         for w in raw_words:
             clean = re.sub(r"[^\wÀ-ỹ]", "", w, flags=re.UNICODE)
-            wt = max(1.6, len(clean) * 0.85 + 1.0)
+            # Vietnamese syllables have nearly uniform spoken duration; add mild bonus only for long foreign words/pauses
+            wt = 1.0 + max(0, len(clean) - 4) * 0.12
             if w.endswith((",", ";", ":")):
-                wt += 1.4
+                wt += 0.55
             elif w.endswith((".", "!", "?")):
-                wt += 1.8
+                wt += 0.75
             weights.append(wt)
         total_wt = sum(weights)
 
-        cum_w, tokens = 0.0, []
+        cum_w, fallback_times = 0.0, []
         for wi, w in enumerate(raw_words):
             fs = cum_w / total_wt
             cum_w += weights[wi]
@@ -635,12 +692,70 @@ def build_word_subtitles(proj_lines, timeline, voice_wav):
             i_s = int(np.searchsorted(cdf, fs))
             i_e = int(np.searchsorted(cdf, fe))
             ws = t0 + (i_s / n_fr) * dur
-            we = min(t1, max(ws + 0.06, t0 + (max(i_e, i_s + 1) / n_fr) * dur))
+            we = min(t1, max(ws + 0.05, t0 + (max(i_e, i_s + 1) / n_fr) * dur))
+            fallback_times.append((ws, we))
+
+        # Monotonic forced alignment with Whisper word timestamps inside this line's time window
+        line_asr = [aw for aw in asr_words if (aw["start"] + aw["end"]) * 0.5 >= t0 - 0.12 and (aw["start"] + aw["end"]) * 0.5 <= t1 + 0.12]
+        aligned = [None] * len(raw_words)
+        if line_asr:
+            src_norms = [_norm_vi_token(w) for w in raw_words]
+            asr_norms = [aw["norm"] for aw in line_asr]
+            sm = difflib.SequenceMatcher(None, src_norms, asr_norms, autojunk=False)
+            for tag, i1, i2, j1, j2 in sm.get_opcodes():
+                if tag == "equal":
+                    for k in range(i2 - i1):
+                        aw = line_asr[j1 + k]
+                        aligned[i1 + k] = (max(t0, aw["start"]), min(t1, aw["end"]))
+                elif tag == "replace" and (i2 - i1) == (j2 - j1):
+                    for k in range(i2 - i1):
+                        aw = line_asr[j1 + k]
+                        aligned[i1 + k] = (max(t0, aw["start"]), min(t1, aw["end"]))
+
+            # Interpolate any unmatched words smoothly between matched anchors
+            n_w = len(raw_words)
+            i = 0
+            while i < n_w:
+                if aligned[i] is not None:
+                    i += 1
+                    continue
+                j = i
+                while j < n_w and aligned[j] is None:
+                    j += 1
+                left_t = aligned[i - 1][1] if i > 0 else t0
+                right_t = aligned[j][0] if j < n_w else t1
+                if right_t <= left_t + 0.04:
+                    for k in range(i, j):
+                        aligned[k] = fallback_times[k]
+                else:
+                    span_w = sum(weights[i:j])
+                    cw = 0.0
+                    for k in range(i, j):
+                        s_k = left_t + (cw / span_w) * (right_t - left_t)
+                        cw += weights[k]
+                        e_k = left_t + (cw / span_w) * (right_t - left_t)
+                        aligned[k] = (s_k, max(s_k + 0.04, e_k))
+                i = j
+        else:
+            aligned = fallback_times
+
+        tokens = []
+        for wi, w in enumerate(raw_words):
+            ws, we = aligned[wi]
+            ws = max(0.0, ws - lead_sec)
+            we = max(ws + 0.05, we - lead_sec)
             disp = re.sub(r"[•\*]", "", w).strip().upper().rstrip(",;:.") or w.upper()
             tokens.append({"raw": w, "word": disp, "start": ws, "end": we})
 
+        tokens = _merge_brand_phrase_tokens(tokens)
         for ch in chunk_words(tokens, min_w=2, max_w=4, max_chars=22):
-            all_chunks.append({"start": ch[0]["start"], "end": ch[-1]["end"] + 0.08, "tokens": ch})
+            all_chunks.append({"start": ch[0]["start"], "end": ch[-1]["end"] + 0.04, "tokens": ch})
+
+    # Clamp each chunk's end strictly before the next chunk's start -> ZERO transition lag!
+    for ci in range(len(all_chunks) - 1):
+        nxt_start = all_chunks[ci + 1]["start"]
+        if all_chunks[ci]["end"] > nxt_start - 0.005:
+            all_chunks[ci]["end"] = max(all_chunks[ci]["start"] + 0.05, nxt_start - 0.005)
     return all_chunks
 
 
@@ -682,11 +797,10 @@ def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
         boxes.append((b[2] - b[0], b[0], b[1], b[3]))
     total_w = sum(b[0] for b in boxes) + gap * (len(tokens) - 1)
 
-    active_idx = len(tokens) - 1
+    active_idx = 0
     for i, tk in enumerate(tokens):
-        if t < tk["end"] or i == len(tokens) - 1:
+        if t >= tk["start"]:
             active_idx = i
-            break
 
     cur_x = (overlay_w - total_w) // 2
     ax = cur_x
@@ -876,17 +990,12 @@ def main():
             "Phần giải mã trọn vẹn và bài tập thực hành chi tiết còn lại, mình đã đăng bản đầy đủ trên kênh YouTube Tâm Yên ba trăm sáu mươi. "
             "Bạn bấm đường link ở phần Bio trang cá nhân để nghe trọn vẹn và ủng hộ động lực cho đội ngũ ra thêm nhiều tập mới nhé."
         )
-        callout_cap = proj.get("teaser_callout_caption") or (
-            "Phần giải mã trọn vẹn đã có bản đầy đủ trên YouTube Tamyen360. "
-            "Bấm link Bio để nghe full và ủng hộ động lực cho đội ngũ nhé."
-        )
         teaser_lines.append({
             "id": "CALLOUT",
             "tone": "punchline",
-            "pause_before": 0.25,
-            "pause_after": 0.70,
+            "pause_before": 0.16,
+            "pause_after": 0.48,
             "text": callout_voice,
-            "caption": callout_cap,
             "is_callout": True,
         })
         proj["lines"] = teaser_lines
@@ -984,9 +1093,9 @@ def main():
     callout_banner_lines = proj.get("callout_banner")
     if callout_banner_lines is None and (args.tiktok_teaser or (proj["lines"] and proj["lines"][-1].get("is_callout"))):
         callout_banner_lines = (
-            ["NGHE FULL TRÊN YOUTUBE & FB: @TAMYEN360", "GÓC AN YÊN & ỦNG HỘ: BEACONS.AI/TAMYEN360"]
+            ["NGHE FULL TRÊN YOUTUBE VÀ FB: @TAMYEN360", "GÓC AN YÊN VÀ ỦNG HỘ: BEACONS.AI/TAMYEN360"]
             if args.tiktok_teaser
-            else ["GÓC AN YÊN & ỦNG HỘ: BEACONS.AI/TAMYEN360", "YOUTUBE • FACEBOOK • TIKTOK: @TAMYEN360"]
+            else ["GÓC AN YÊN VÀ ỦNG HỘ: BEACONS.AI/TAMYEN360", "YOUTUBE • FACEBOOK • TIKTOK: @TAMYEN360"]
         )
 
     # 4. Build Brand Assets (Tamyen360 dual-phase OR classic)

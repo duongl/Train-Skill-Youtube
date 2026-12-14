@@ -13,9 +13,21 @@ import argparse
 import asyncio
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+
+
+def normalize_spoken_vi(text):
+    """Normalize symbols so Vietnamese TTS always pronounces '&' as 'và', '%' as 'phần trăm', etc."""
+    s = str(text or "")
+    s = re.sub(r"\s*&\s*", " và ", s)
+    s = re.sub(r"(\d+)\s*%", r"\1 phần trăm", s)
+    s = re.sub(r"\s*/\s*", " ", s)
+    s = re.sub(r"\s*\+\s*", " cộng ", s)
+    s = re.sub(r"\s+", " ", s).strip()
+    return s
 
 WORKSPACE_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 VOICE_ROOT = os.path.join(WORKSPACE_ROOT, "voice")
@@ -96,7 +108,7 @@ def synth_edge(lines, prof, tmp_dir):
                 rate = ln.get("edge_rate") or tcfg.get("edge_rate", base_rate)
                 mp3 = os.path.join(tmp_dir, f"line_{idx:03d}.mp3")
                 wav = os.path.join(tmp_dir, f"line_{idx:03d}.wav")
-                await _edge_synth_one(ln["text"], edge_voice, rate, mp3)
+                await _edge_synth_one(normalize_spoken_vi(ln["text"]), edge_voice, rate, mp3)
                 await asyncio.sleep(0.22)
                 subprocess.run(
                     ["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", mp3,
@@ -136,7 +148,7 @@ def synth_omnivoice(lines, prof, tmp_dir):
         }
         cfg = tone_cfg(speaker, ln.get("tone", "normal"))
         speed = ln.get("speed", cfg.get("speed", params.get("speed", 1.0)))
-        enriched.append(dict(text=ln["text"], speed=float(speed), voice_id=vid))
+        enriched.append(dict(text=normalize_spoken_vi(ln["text"]), speed=float(speed), voice_id=vid))
     job_json = os.path.join(tmp_dir, "omni_job.json")
     with open(job_json, "w", encoding="utf-8") as f:
         json.dump(dict(profiles=profiles, lines=enriched, tmp_dir=tmp_dir), f, ensure_ascii=False)

@@ -9,7 +9,6 @@
   "seed": 362,
   "teaser_cut_lines": 5,
   "teaser_callout_text": "Vậy làm sao để sống hiền lành như cây trúc mà không bao giờ bị lợi dụng? Phần giải mã trọn vẹn cùng ba bước đặt ranh giới tỉnh thức đã có bản đầy đủ trên YouTube và Facebook Tâm Yên ba trăm sáu mươi. Bạn bấm link ở phần Bio để nghe full và ủng hộ động lực cho đội ngũ nhé.",
-  "teaser_callout_caption": "Nghe trọn vẹn câu chuyện cây trúc và 3 bước đặt ranh giới tại YouTube và Facebook Tamyen360 — bấm link Bio ủng hộ đội ngũ nhé.",
   "lines": [
     {
       "id": "S01", "tone": "chapter_title", "pause_before": 0.16, "pause_after": 0.44,
@@ -61,8 +60,7 @@
     },
     {
       "id": "S13", "tone": "punchline", "pause_before": 0.16, "pause_after": 0.48, "is_callout": true,
-      "text": "Lòng tốt chỉ thật sự đáng quý khi có ranh giới và sự tỉnh thức. Nếu muốn đọc sâu hơn về cách nuôi dưỡng nội tâm từ cuốn Hiểu Về Trái Tim, cũng như ủng hộ động lực cho đội ngũ Tâm Yên ba trăm sáu mươi, mình có để sẵn trong Góc An Yên ở phần Bio nhé.",
-      "caption": "Lòng tốt đáng quý khi có ranh giới tỉnh thức. Sách Hiểu Về Trái Tim & ủng hộ đội ngũ có sẵn ở phần Bio nhé."
+      "text": "Lòng tốt chỉ thật sự đáng quý khi có ranh giới và sự tỉnh thức. Nếu muốn đọc sâu hơn về cách nuôi dưỡng nội tâm từ cuốn Hiểu Về Trái Tim, cũng như ủng hộ động lực cho đội ngũ Tâm Yên ba trăm sáu mươi, mình có để sẵn trong Góc An Yên ở phần Bio nhé."
     }
   ]
 }

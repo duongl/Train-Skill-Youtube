@@ -9,7 +9,6 @@
   "seed": 363,
   "teaser_cut_lines": 5,
   "teaser_callout_text": "Đó mới là hai lý do đầu tiên. Còn kẻ thù lớn nhất phá hỏng giấc ngủ và bài tập thở ba bước giúp bạn ngủ sâu lại chỉ sau một phút, mình đã đăng bản đầy đủ trên YouTube và Facebook Tâm Yên ba trăm sáu mươi. Bấm link ở phần Bio để nghe trọn vẹn và ủng hộ đội ngũ nhé.",
-  "teaser_callout_caption": "Xem lý do thứ 3 và bài tập thở ngủ sâu bản đầy đủ tại YouTube và Facebook Tamyen360 — bấm link Bio ủng hộ đội ngũ nhé.",
   "lines": [
     {
       "id": "S01", "tone": "chapter_title", "pause_before": 0.16, "pause_after": 0.44,
@@ -57,8 +56,7 @@
     },
     {
       "id": "S12", "tone": "punchline", "pause_before": 0.16, "pause_after": 0.48, "is_callout": true,
-      "text": "Đêm khuya là để chữa lành, không phải để tự dằn vặt bản thân. Trước khi nghỉ, một tách trà hoa cúc ấm cũng giúp tâm dịu xuống rất nhẹ — mình có để gợi ý trong Góc An Yên ở phần Bio để bạn tham khảo và ủng hộ thêm động lực cho đội ngũ Tâm Yên ba trăm sáu mươi nhé.",
-      "caption": "Đêm khuya là để chữa lành. Gợi ý trà thảo mộc ấm & ủng hộ đội ngũ Tamyen360 có sẵn ở phần Bio nhé."
+      "text": "Đêm khuya là để chữa lành, không phải để tự dằn vặt bản thân. Trước khi nghỉ, một tách trà hoa cúc ấm cũng giúp tâm dịu xuống rất nhẹ, mình có để gợi ý trong Góc An Yên ở phần Bio để bạn tham khảo và ủng hộ thêm động lực cho đội ngũ Tâm Yên ba trăm sáu mươi nhé."
     }
   ]
 }
