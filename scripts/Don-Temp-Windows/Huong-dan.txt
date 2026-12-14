@@ -1,0 +1,28 @@
+﻿DỌN TỆP TẠM  |  Windows 10 và 11, Windows PowerShell 5.1
+
+Giải nén trước khi mở. Đặt Don-Temp.cmd và Don-Temp.ps1 cùng thư mục.
+Mở bằng tài khoản thường. Không cần quyền quản trị.
+
+CỬA SỔ CÓ NÚT BẤM
+1. Nhấp đúp Don-Temp.cmd.
+2. Bấm Quét tệp tạm. Xem danh sách, chọn từng dòng hoặc Chọn tất cả.
+   Giữ Ctrl để chọn nhiều dòng. Giữ Shift để chọn một dãy.
+3. Bấm Xóa tệp đã chọn. Kiểm tra số tệp và dung lượng rồi xác nhận.
+   Bấm Hủy hoặc Esc nếu đổi ý. Tệp bị xóa vĩnh viễn, không qua Thùng rác.
+
+MENU TRONG CMD
+Mở CMD tại thư mục đã giải nén và chạy Don-Temp.cmd /menu
+Nhấn 1 để quét, 2 để xem danh sách, 3 để dọn cả danh sách và 0 để thoát.
+Gõ XOA rồi Enter để xác nhận. Chỉ nhấn Enter để hủy.
+
+PHẠM VI
+Chỉ quét tệp .tmp nằm trực tiếp trong thư mục Temp ở LocalAppData của
+tài khoản hiện tại. Cả thời điểm tạo và lần sửa cuối phải trên 7 ngày.
+Không đi vào thư mục con. Bỏ qua tệp ẩn, chỉ đọc, hệ thống, liên kết,
+ngoại tuyến, đang bị khóa hoặc thay đổi sau khi quét. Nên lưu công việc
+và đóng các ứng dụng trước khi dọn. Hãy kiểm tra danh sách trước khi xóa.
+Dung lượng báo cáo là tổng kích thước tệp, có thể khác mức tăng ổ trống.
+
+Nếu máy chặn tập lệnh tải từ Internet, hãy kiểm tra nguồn và mã trước
+khi sử dụng. Trên máy do tổ chức quản lý, liên hệ quản trị viên.
+Trình mở không thay đổi chính sách PowerShell lâu dài của máy.
