@@ -119,5 +119,9 @@ def main():
         if Path(args.name).name!=args.name: raise ValueError('Expected a simple title slug')
         name=args.name+'-9x16'
         publish([(out,ROOT/'output'/name/(name+'.mp4'))],work,True)
+        if data.get('channel'):
+            ch_dir=ROOT/'channel-assets'/data['channel']
+            for wav in ch_dir.rglob('loi-thoai/*.wav'):
+                wav.unlink(missing_ok=True)
 
 if __name__=='__main__':main()

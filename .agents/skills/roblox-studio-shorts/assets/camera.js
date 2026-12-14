@@ -11,30 +11,30 @@ export function lens(cam,line,jump,t,dir,subject){
    extras.length?'crane':duo?'arc':jump?'push':'pull')
  let r=radius,h=pitch,angle=az,tx=x,ty=y,roll=0,fov=42
  const safe=set==='inside'?.28:1
- const pan=ease(clamp((t-a)/Math.min(.37,Math.max(.18,(b-a)*.42))))
+ const pan=ease(clamp((t-a)/Math.min(.24,Math.max(.12,(b-a)*.36))))
  if(mode==='pan'){
-  tx+=dir*r*.255*(1-pan)
-  angle+=dir*(.27-.39*pan)*safe
-  r*=1.24-.21*pan
-  roll=.058*dir*sin(pan*PI)
+  tx+=dir*r*.24*(1-pan)
+  angle+=dir*(.28-.40*pan)*safe
+  r*=1.22-.20*pan
+  roll=.062*dir*sin(pan*PI)
  }else if(mode==='punch'){
-  fov+=12*(1-pan)-.8*q
-  angle+=dir*.075*(1-q)
+  fov+=13*(1-pan)-1.0*q
+  angle+=dir*.08*(1-q)
  }else if(mode==='track'){
-  angle+=dir*safe*(.51-.68*q);h+=-.26+.4*q
-  r*=1.12-.13*q;ty+=.37*(1-q)
+  angle+=dir*safe*(.48-.68*q);h+=-.22+.36*q
+  r*=1.10-.14*q;ty+=.32*(1-q)
  }else if(mode==='crane'){
-  h+=.62-.61*q;angle+=dir*safe*(.31-.37*q)
-  r*=1.03-.19*q
+  h+=.58-.56*q;angle+=dir*safe*(.30-.38*q)
+  r*=1.04-.18*q
  }else if(mode==='arc'){
-  angle+=dir*safe*(.44-.74*q)
-  h+=.15-.23*q;r*=1.07-.12*q
+  angle+=dir*safe*(.44-.76*q)
+  h+=.14-.22*q;r*=1.06-.12*q
  }else if(mode==='pull'){
   fov-=6*(1-q);r*=1+.24*q
-  h+=safe*(-.14+.23*q)
+  h+=safe*(-.14+.22*q)
  }else if(mode==='push'){
-  fov+=7*(1-q);r*=1.08-.1*q
-  angle+=dir*.17*safe*(1-q)
+  fov+=8*(1-q);r*=1.08-.12*q
+  angle+=dir*.18*safe*(1-q)
  }
  if(duo&&duo.g.position.z>2){
   tx=x+.44*(1-pan);angle=.45+.09*(1-pan)

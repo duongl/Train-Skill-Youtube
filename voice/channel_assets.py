@@ -55,7 +55,11 @@ def resolve(spec):
         foreground = {actor, line.get("afterActor", actor)}
         if action in cast:
             foreground.add(action)
-        elif action not in ("look", "point", "wave", "reach", "run", "shake", "sit", "hide"):
+        elif action not in (
+            "look", "point", "wave", "reach", "run", "shake", "sit", "hide",
+            "walk", "sprint", "inspect", "pickup", "knock", "shock", "think",
+            "explain", "sneak", "cheer", "chase",
+        ):
             raise ValueError("Unknown action " + action)
         for who in [speaker, *foreground, *crowd]:
             if who not in cast:

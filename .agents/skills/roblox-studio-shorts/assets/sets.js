@@ -152,5 +152,23 @@ export function props(root,signs={}){
  for(let j of [-1,1])box(seat,wood,1.1*j,.49,0,.21,.96,1.65)
  const cases=all.cases=group(root),tops=[]
  for(let x=-2;x<=2;x++)tops.push(parcel(cases,x*2.09,0,0,false))
+
+ // New Interactive Rule-Story Props: Red/Gold Rule Notice Board, Glowing Ticket/Note Slip, Warm Lantern!
+ const ruleboard=all.ruleboard=group(root)
+ box(ruleboard,'#522416',0,-1.15,0,.22,2.4,.22)
+ box(ruleboard,'#7a1820',0,.45,0,2.72,1.52,.18)
+ label(ruleboard,signs.rule||'LUẬT  •  KHÔNG QUAY ĐẦU',0,.45,.11,2.48,1.24,'#961922','#fff3c4')
+
+ const ticket=all.ticket=group(root)
+ box(ticket,'#f8d354',0,0,0,1.58,.86,.08)
+ label(ticket,signs.ticket||'VÉ  •  1 LẦN NÓI DỐI',0,0,.055,1.44,.72,'#fff3c4','#7a1a1f')
+
+ const lantern=all.lantern=group(root)
+ cyl(lantern,'#2a2232',0,.62,0,.78,.18,.78)
+ cyl(lantern,'#2a2232',0,-.56,0,.84,.18,.84)
+ cyl(lantern,lamp,0,.03,0,.64,1.02,.64)
+ for(let a=0;a<4;a++)box(lantern,'#2a2232',sin(a*PI/2)*.34,.03,cos(a*PI/2)*.34,.07,1.12,.07)
+ at(lantern,new T.Mesh(new T.TorusGeometry(.26,.045,8,18,PI),new T.MeshStandardMaterial({color:'#e8b84b',metalness:.6,roughness:.3})),0,.72,0)
+
  return {all,hour,hand,lid,sparks,tops}
 }

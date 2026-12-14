@@ -693,35 +693,172 @@ export function makeCast(root,cast){
  return roster
 }
 
-export function act(r,motion,mood,t,dt,beat,side,angle){
- const run=motion==='run',wave=motion==='wave',sit=motion==='sit',idle=sin(t*4),step=sin(12*dt)
+export function act(r,motion,mood,t,dt,beat,side,angle,u=0,move=null){
+ const run=motion==='run'||motion==='sprint'||motion==='chase'
+ const walk=motion==='walk', sneak=motion==='sneak', wave=motion==='wave', sit=motion==='sit'
+ const inspect=motion==='inspect', pickup=motion==='pickup', knock=motion==='knock'
+ const shock=motion==='shock', think=motion==='think', explain=motion==='explain', cheer=motion==='cheer'
  const reach=['reach','point','shake'].includes(motion)
- r.g.visible=true;r.g.rotation.y=angle+.06*sin(dt*3)
- r.g.position.set(side,run?.21*Math.abs(step):0,run?-2.8*Math.exp(-2.9*dt):0)
- r.torso.rotation.x=run?.18:.025*idle
- r.torso.position.y=1.66+.036*idle
- r.head.rotation.set(.055*sin(6*t)+(motion==='look'?.20:0)-beat*.17,.10*sin(3*t)+.14*angle,.062*cos(4*t)+beat*.11)
- r.emote(mood,t%3.17<.102&&dt>.17,false,0)
+ const moving=run||walk||sneak
+ const spd=motion==='sprint'||motion==='chase'?15.5:run?13.2:walk?7.6:sneak?5.2:0
+ const idle=sin(t*4.6), step=sin(spd*dt)
+ const easeU=u*u*(3-2*u)
 
+ r.g.visible=true
+ // Dynamic 3D Locomotion across the scene (ZERO standing frozen in one spot!)
+ let px=side, py=0, pz=0, yaw=angle+.07*sin(dt*3.4)
+ if(move&&move.from&&move.to){
+  px=move.from[0]+(move.to[0]-move.from[0])*easeU
+  pz=move.from[1]+(move.to[1]-move.from[1])*easeU
+  const dx=move.to[0]-move.from[0], dz=move.to[1]-move.from[1]
+  if(Math.hypot(dx,dz)>.25&&move.autoYaw!==false)yaw=Math.atan2(dx,dz)
+ }else if(run){
+  pz=-3.4*(1-easeU)+.55*easeU
+  px=side+sin(u*PI)*.32*(angle>=0?1:-1)
+ }else if(walk){
+  pz=-2.35*(1-easeU)+.35*easeU
+  px=side+(angle>=0?.45:-.45)*(u-.5)
+ }else if(sneak){
+  px=side+(angle>=0?1.35:-1.35)*(easeU-.5)
+  pz=-.7*(1-easeU)+.25*easeU
+ }else if(shock){
+  pz=-.78*Math.min(1,dt*4.2)
+ }else if(explain||think){
+  px=side+.26*sin(dt*2.4)
+ }else if(pickup){
+  pz=.38*Math.sin(Math.min(1,u)*PI)
+ }
+
+ if(run)py=.26*Math.abs(step)
+ else if(walk)py=.11*Math.abs(step)
+ else if(sneak)py=-.22+.07*Math.abs(step)
+ else if(cheer)py=.48*Math.abs(sin(dt*9.5))
+ else if(shock)py=.30*Math.exp(-5.5*dt)*Math.abs(sin(dt*14))
+ else if(pickup){
+  const crouch=Math.sin(Math.min(1,dt*1.65)*PI)
+  py=-.56*crouch
+ }
+
+ r.g.position.set(px,py,pz)
+ r.g.rotation.y=yaw
+
+ // Expressive Torso Posture (leans into sprinting, bends to pick up, recoils in shock, sways while talking!)
+ const crouchAmt=pickup?Math.sin(Math.min(1,dt*1.65)*PI):0
+ r.torso.rotation.x=run?.24:walk?.08:sneak?.26:pickup?.58*crouchAmt:inspect?.18:shock?-.16*Math.exp(-2.8*dt):knock?.12:explain?.06*sin(t*5):.03*idle
+ r.torso.rotation.z=walk?.045*step:run?.075*step:explain?.06*sin(t*3.8):think?.04*sin(t*2.2):0
+ r.torso.position.y=1.66+(moving?0:.042*idle)
+
+ // Active Head Tracking & Reactions
+ const headYaw=sneak?.48*sin(dt*4.5):shock?.16*sin(dt*22):think?.22*sin(dt*2.2):explain?.18*sin(t*4.2):.12*sin(3.4*t)+.15*angle
+ const headPitch=pickup?.45*crouchAmt:inspect?.24:motion==='look'?.20:shock?-.18:cheer?-.14:.06*sin(6*t)-beat*.18
+ const headRoll=think?.16:explain?.09*cos(t*4.5):inspect?.12*sin(t*3):.07*cos(4*t)+beat*.12
+ r.head.rotation.set(headPitch,headYaw,headRoll)
+ r.emote(mood,t%2.95<.095&&dt>.16,false,0)
+
+ // Articulated R15 2-Segment Legs (Knees) & Arms (Elbows) for EVERY Physical Action!
  r.legs.forEach((l,i)=>{
   const j=i*2-1, a=r.arms[i], fa=r.forearms[i], sh=r.shins[i]
   if(sit){
    r.g.position.y=-.54
-   l.rotation.x=-1.36-.08*sin(4.5*t+i)
+   l.rotation.x=-1.36-.07*sin(4.5*t+i)
    sh.rotation.x=1.28+.06*sin(4.5*t+i)
   }else if(run){
-   const swing=j*.74*step
-   l.rotation.x=swing
-   // Natural knee bend on backswing & lift!
-   sh.rotation.x=Math.max(0.08,swing*.95+.32)
+   const sw=j*.86*step
+   l.rotation.x=sw
+   sh.rotation.x=Math.max(.12,sw*1.05+.38)
+  }else if(walk){
+   const sw=j*.54*step
+   l.rotation.x=sw
+   sh.rotation.x=Math.max(.06,sw*.75+.18)
+  }else if(sneak){
+   const sw=j*.46*step
+   l.rotation.x=-.42+sw
+   sh.rotation.x=.78+Math.max(0,sw*.5)
+  }else if(pickup){
+   l.rotation.x=-.95*crouchAmt
+   sh.rotation.x=1.35*crouchAmt
+  }else if(cheer){
+   l.rotation.x=-.22*Math.abs(sin(dt*9.5))
+   sh.rotation.x=.38*Math.abs(sin(dt*9.5))
+  }else if(shock){
+   l.rotation.x=-.22*Math.exp(-2.5*dt)
+   sh.rotation.x=.34*Math.exp(-2.5*dt)
   }else{
-   l.rotation.x=.032*j*idle
-   sh.rotation.x=.03
+   // Subtle lively weight shift even when standing & speaking
+   l.rotation.x=.05*j*sin(t*3.2)
+   sh.rotation.x=.04+.03*Math.abs(sin(t*3.2))
   }
-  a.rotation.x=motion==='hide'?.92:run?-l.rotation.x*.82:reach?(-.82+.08*sin(t*5)-.24*beat):-.14+j*.12*idle
-  a.rotation.z=reach?-j*.22:wave&&!i?-2.05+.28*sin(dt*10):j*(.08+.05*cos(4*t)+.12*beat)
-  // Natural R15 elbow bending for every action!
-  fa.rotation.x=run?-.78:reach?(-.64-.16*beat):wave&&!i?(-.48+.30*sin(dt*11)):sit?-.38:-.18-.05*idle
-  fa.rotation.z=reach?-j*.14:0
+
+  // Expressive Arms + Bent Elbows matching exact story beat!
+  if(shock){
+   a.rotation.x=-1.52+.12*sin(dt*18)
+   a.rotation.z=j*.36
+   fa.rotation.x=-.92
+   fa.rotation.z=-j*.26
+  }else if(cheer){
+   a.rotation.x=-2.58+.18*sin(dt*11+i)
+   a.rotation.z=j*.32
+   fa.rotation.x=-.25
+   fa.rotation.z=0
+  }else if(pickup){
+   a.rotation.x=i===1?(-1.05*crouchAmt-.65*(1-crouchAmt)):(-.35*crouchAmt-.18)
+   a.rotation.z=j*.14
+   fa.rotation.x=i===1?(-.22*crouchAmt-.75*(1-crouchAmt)):-.35
+   fa.rotation.z=-j*.12
+  }else if(inspect){
+   a.rotation.x=-.95+.06*sin(t*5)
+   a.rotation.z=-j*.26
+   fa.rotation.x=-.88
+   fa.rotation.z=-j*.18
+  }else if(knock){
+   const tap=Math.abs(sin(dt*18))
+   a.rotation.x=i===1?(-1.22-.36*tap):-.22
+   a.rotation.z=i===1?-.16:j*.12
+   fa.rotation.x=i===1?(-.75-.45*tap):-.28
+   fa.rotation.z=0
+  }else if(think){
+   a.rotation.x=i===1?-1.18:-.52
+   a.rotation.z=i===1?-.34:.28
+   fa.rotation.x=i===1?-1.12:-.82
+   fa.rotation.z=i===1?-.18:.24
+  }else if(explain){
+   const ph=sin(t*6.4+i*1.9)
+   a.rotation.x=-.74+.28*ph-.16*beat
+   a.rotation.z=j*(.26+.16*cos(t*4.8))
+   fa.rotation.x=-.72-.22*ph
+   fa.rotation.z=-j*.12
+  }else if(sneak){
+   a.rotation.x=-.62+.18*j*step
+   a.rotation.z=j*.22
+   fa.rotation.x=-.78
+   fa.rotation.z=-j*.14
+  }else if(wave&&!i){
+   a.rotation.x=-.25
+   a.rotation.z=-2.18+.32*sin(dt*12)
+   fa.rotation.x=-.45+.34*sin(dt*12)
+   fa.rotation.z=-.15
+  }else if(run){
+   a.rotation.x=-l.rotation.x*.95
+   a.rotation.z=j*.14
+   fa.rotation.x=-.96
+   fa.rotation.z=-j*.08
+  }else if(walk){
+   a.rotation.x=-l.rotation.x*.85
+   a.rotation.z=j*.10
+   fa.rotation.x=-.38-.12*Math.max(0,-l.rotation.x)
+   fa.rotation.z=0
+  }else if(reach){
+   a.rotation.x=-.88+.10*sin(t*5.5)-.26*beat
+   a.rotation.z=-j*.22
+   fa.rotation.x=-.68-.18*beat
+   fa.rotation.z=-j*.14
+  }else if(motion==='hide'){
+   a.rotation.x=.92;a.rotation.z=j*.14;fa.rotation.x=-.35;fa.rotation.z=0
+  }else{
+   a.rotation.x=-.24+j*.18*sin(t*4.4)
+   a.rotation.z=j*(.12+.07*cos(4.2*t)+.14*beat)
+   fa.rotation.x=-.32-.09*sin(t*4.4)
+   fa.rotation.z=0
+  }
  })
 }

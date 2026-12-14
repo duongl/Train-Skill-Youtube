@@ -43,7 +43,11 @@ function compose(t,layouts=false){
  const dt=Math.max(0,t-start),u=Math.min(1,dt/Math.max(.1,end-start)),e=t-hit,jump=e>=0&&!!line.cue
  const actor=jump&&line.afterActor||line.actor,set=jump&&line.afterSet||line.set,prop=!jump&&line.before||line.prop
  const beat=e<0?0:Math.exp(-4*e)*sin(10*e), night=light==='night',flash=light==='memory'
- const duo=!(jump&&line.afterActor)&&actor!==action&&actors[action],run=action==='run',kid=actors[actor].kid
+ const duo=!(jump&&line.afterActor)&&actor!==action&&actors[action]
+ const actMotion=(jump&&line.afterAction)?line.afterAction:(duo?(line.leadAction||'explain'):(jump&&line.fx==='wait'?'sit':action))
+ const run=actMotion==='run'||actMotion==='sprint'||actMotion==='chase', kid=actors[actor].kid
+ const subDt=jump?Math.max(0,e):dt
+ const subU=jump?Math.min(1,Math.max(0,e/Math.max(.12,end-hit))):Math.min(1,dt/Math.max(.12,(line.cue?hit:end)-start))
  const dir=i%2?1:-1
  stage.town.visible=set==='road'||set==='stop'
  stage.stop.visible=set==='stop'
@@ -57,20 +61,37 @@ function compose(t,layouts=false){
  fill.intensity=night?(set==='inside'?19:13):set==='shop'?8:0
  stage.bakery.visible=!kid&&((line.shot==='wide'&&!!duo)||(prop==='meal'&&!jump))
  ambient.intensity=night?1.06:1.41
- glow.intensity=prop==='glow'?7:prop==='box'?1+2*Math.abs(beat):0
+ glow.intensity=prop==='glow'?7:prop==='lantern'?5.5:prop==='box'?1+2*Math.abs(beat):0
  for(const a of Object.values(actors))a.g.visible=false
- const sx=duo?-1.46:prop==='pile'?-1.42:0
- act(actors[actor],duo||jump&&line.fx==='wait'?'look':action,face,t,dt,beat,sx,duo?.47:dir*.18)
- if(run&&!duo&&prop!=='dated'&&!(jump&&line.fx==='wait')){
-  actors[actor].g.position.z=(set==='stop'?-.84:-3.05)*(1-u)
-  actors[actor].g.position.x=dir*(.5-u)*1.13
+ const sx=duo?-1.48:prop==='pile'?-1.42:0
+ const movingAct=['walk','run','sprint','sneak','chase'].includes(actMotion)
+ const moveSpec=movingAct&&line.moveFrom&&line.moveTo?{from:line.moveFrom,to:line.moveTo,autoYaw:line.autoYaw}:null
+ const activeFace=(jump&&line.afterFace)?line.afterFace:face
+ act(actors[actor],actMotion,activeFace,t,subDt,beat,sx,duo?.48:dir*.18,subU,moveSpec)
+ if(!movingAct&&jump&&line.moveTo&&['walk','run','sprint','sneak','chase'].includes(action)){
+  actors[actor].g.position.x=line.moveTo[0];actors[actor].g.position.z=line.moveTo[1]
  }
- if(duo)act(duo,'look',face==='wow'?'calm':'grin',t+.57,dt,beat,1.46,-.57)
+ if(run&&!duo&&!moveSpec&&prop!=='dated'&&!(jump&&line.fx==='wait')){
+  actors[actor].g.position.z=(set==='stop'?-.84:-3.25)*(1-u)+.35*u
+  actors[actor].g.position.x=dir*(.55-u)*1.25
+ }
+ if(duo){
+  const duoAct=(jump&&line.afterDuoAction)?line.afterDuoAction:(line.duoAction||(line.fx==='chase'?'sprint':'explain'))
+  const duoFace=(jump&&line.afterDuoFace)?line.afterDuoFace:(face==='wow'?'calm':'grin')
+  const duoMove=line.fx==='chase'
+   ? {from:[1.2,-2.2],to:[1.8,2.2],autoYaw:true}
+   : (line.duoFrom&&line.duoTo?{from:line.duoFrom,to:line.duoTo}:null)
+  act(duo,duoAct,duoFace,t+.57,subDt,beat,1.48,-.56,subU,duoMove)
+  if(line.fx==='chase'){
+   act(actors[actor],'sprint',activeFace,t,subDt,beat,-1.2,.2,subU,{from:[-1.3,-3.6],to:[.5,.8],autoYaw:true})
+  }
+ }
  const extras=line.crowd||[]
  extras.forEach((id,n)=>{
   const r=actors[id],side=n%2?1:-1
-  act(r,n%2?'look':'wave','calm',t+n*.51,dt,0,side*((duo?4.55:2.86)+.2*sin(dt+n)),-side*.53)
-  r.g.position.z=-1.68-Math.floor(n/2)*1.5
+  const exMotion=n%2?'walk':'explain'
+  act(r,exMotion,'calm',t+n*.51,dt,0,side*((duo?4.45:2.85)+.45*sin(dt*1.6+n)),-side*.48,u,null)
+  r.g.position.z=-1.68-Math.floor(n/2)*1.5+.35*cos(dt*1.4+n)
   r.g.scale.setScalar((r.kid?.69:1)*.78)
  })
  for(const role of [actors[actor],duo])if(role)role.g.scale.setScalar(role.kid?.69:1)
@@ -86,13 +107,34 @@ function compose(t,layouts=false){
  if(p){
  p.visible=true
  if(prop==='fridge')actors[actor].g.visible=false
- p.position.set(duo?0:stack?1.68:0,y+.09*sin(5*t)+beat*.41,stack?-1.16:1.57)
- p.rotation.set(-.09,.18*sin(t*3),shaking?.16*sin(t*17):.055*sin(t*4))
- p.scale.setScalar(kid?.69:duo?.8:1)
- if(prop==='meal'){p.position.set(0,2.01,1.37);p.rotation.set(0,0,0)}
- if(line.fx==='listen'){p.position.set(-1.03,3.12+.06*sin(9*t),1.03);p.scale.setScalar(.74);actors[actor].head.rotation.z=.32}
- if(line.fx==='drop'&&jump){p.position.y=y=Math.max(.98,3.5-e*3);p.rotation.z=.7*e}
- if(prop==='crumbs')p.position.set(0,y+.15+.05*sin(5*t),1.18)
+ const ag=actors[actor].g.position, ay=actors[actor].g.rotation.y
+ const carry=['walk','run','sprint','sneak','inspect','pickup','think','explain','reach','point','shake','knock'].includes(actMotion)
+ if(prop==='ruleboard'){
+  p.position.set(duo?0:1.72,2.15,-1.05)
+  p.rotation.set(0,duo?0:-.16,0)
+  p.scale.setScalar(1.0)
+ }else if(prop==='meal'){
+  p.position.set(0,2.01,1.37);p.rotation.set(0,0,0);p.scale.setScalar(1)
+ }else if(actMotion==='pickup'){
+  const lift=Math.max(0,Math.min(1,(subDt-.22)*1.8))
+  p.position.set(ag.x+sin(ay)*1.18, .48+lift*(y-.58), ag.z+cos(ay)*1.18)
+  p.rotation.set(0,ay+.15*sin(t*4),0)
+  p.scale.setScalar(kid?.69:.88)
+ }else if(carry&&!duo&&!stack&&prop!=='fridge'&&prop!=='glow'){
+  const dist=actMotion==='inspect'?1.12:1.28
+  const pyOff=actMotion==='inspect'?.52:(prop==='lantern'?.18:0)
+  p.position.set(ag.x+sin(ay)*dist, Math.max(.65,y+ag.y+pyOff+.07*sin(5*t)+beat*.28), ag.z+cos(ay)*dist)
+  p.rotation.set(-.08, ay+.16*sin(t*3), shaking?.18*sin(t*18):.045*sin(t*4))
+  p.scale.setScalar(kid?.69:prop==='ticket'||prop==='key'||prop==='phone'?.84:.92)
+ }else{
+  p.position.set(duo?0:stack?1.68:ag.x,y+.09*sin(5*t)+beat*.41,stack?-1.16:ag.z+1.52)
+  p.rotation.set(-.09,.18*sin(t*3),shaking?.16*sin(t*17):.055*sin(t*4))
+  p.scale.setScalar(kid?.69:duo?.8:1)
+ }
+ if(prop==='lantern'){glow.position.copy(p.position);glow.color.set('#ffcc66')}else{glow.color.set('#33ffff')}
+ if(line.fx==='listen'){p.position.set(ag.x-.96,3.12+.06*sin(9*t),ag.z+1.02);p.scale.setScalar(.74);actors[actor].head.rotation.z=.32}
+ if(line.fx==='drop'&&jump){p.position.y=y=Math.max(.52,3.1-e*4.2);p.rotation.z=.85*e}
+ if(prop==='crumbs')p.position.set(ag.x,y+.15+.05*sin(5*t),ag.z+1.18)
  if(prop==='glow')glow.intensity=6+2*sin(8*t)
  }
  if(line.fx==='wait'&&jump){
@@ -144,19 +186,20 @@ function compose(t,layouts=false){
  o.rotation.set(t*6,k,t*3)
  })
  }
- // The camera cuts only at the spoken cue. Alternate details, reactions and two-shots.
- let radius=duo?16.9:run?13.9:11.9,targetY=kid?2.29:3.06,targetX=0,z=0
- let pitch=[.085,.19,-.16,.32,-.045,.12][i%6],az=dir*(.25-.27*u)
+ // The camera cuts only at the spoken cue. Track moving characters smoothly!
+ const agCur=actors[actor].g.position
+ let radius=duo?16.9:run?13.2:11.6,targetY=kid?2.29:3.06,targetX=duo?0:agCur.x*.65,z=duo?0:agCur.z*.65
+ let pitch=[.085,.19,-.14,.28,-.04,.12][i%6],az=dir*(.25-.27*u)
  if(jump||!line.cue){
  const detail=p&&prop!=='glow'&&(line.shot==='detail'||(!line.shot&&(stack||i%3===1)))
  if(detail){
- targetX=p.position.x;targetY=y;z=p.position.z
- radius=stack?15:kid?5.7:prop==='tag'||prop==='dated'?5.33:prop==='fridge'?9.7:7.25;pitch=.19;az=-.17*dir
+ targetX=p.position.x;targetY=prop==='ticket'?Math.max(p.position.y,3.15):p.position.y;z=p.position.z
+ radius=stack?15:prop==='ruleboard'?6.8:prop==='ticket'?7.8:kid?5.7:prop==='tag'||prop==='dated'?5.3:prop==='fridge'?9.7:7.1;pitch=.14;az=-.15*dir
  }else if(duo){
  targetX=dir*1.48;targetY=dir<0&&kid?2.59:3.72;radius=9.1;az=-dir*.42;pitch=.05
  }else{
- radius=kid?5.67:8.27;targetY=kid?2.72:3.89
- az=dir*(.38-.16*u);pitch=i%3===0?-.21:.15
+ radius=kid?5.67:8.15;targetY=kid?2.72:3.82;targetX=agCur.x*.82;z=agCur.z*.82
+ az=dir*(.36-.16*u);pitch=i%3===0?-.18:.14
  }
  }
  if(line.shot==='wide'){

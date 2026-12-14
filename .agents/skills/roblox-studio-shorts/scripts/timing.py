@@ -57,8 +57,9 @@ def prepare(spec,work):
         sys.path.insert(0,str(Path(__file__).resolve().parents[4]/'voice'))
         from channel_assets import resolve
         _, channel, cast=resolve(spec)
-        for sign in channel.get('signs',{}).values(): neutral(sign)
-        channel_data=dict(cast=cast,signs=channel.get('signs',{}),channel=channel['id'])
+        merged_signs={**channel.get('signs',{}), **spec.get('signs',{})}
+        for sign in merged_signs.values(): neutral(sign)
+        channel_data=dict(cast=cast,signs=merged_signs,channel=channel['id'])
     voice=read(work/'voice_timeline.json')
     x,sr=sf.read(work/'voice_only.wav',dtype='float32')
     if sr!=48000 or x.ndim!=1:
