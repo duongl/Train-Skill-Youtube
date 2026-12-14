@@ -52,7 +52,7 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 > **QUY TẮC CỐ ĐỊNH (Không tự tìm ảnh stock rời rạc nữa trừ khi người dùng yêu cầu riêng):**
 1. **Bước 1 — Luôn gửi 1 Prompt Duy Nhất trước khi dựng video**:
    - Khi người dùng chọn chủ đề (hoặc lấy tiếp theo lộ trình 30 ngày tại `channel-assets/tamyen360/ke-hoach-30-ngay-tamyen360.md`), viết kịch bản sâu lắng chuẩn **`~2p37s` (`500 – 535` chữ)** và xuất ra **đúng 1 khối Prompt tổng hợp duy nhất** cho **`14 – 15` cảnh (`scene 1 → scene 15`)** để người dùng copy thẳng vào Gemini / AI tạo ảnh.
-   - Yêu cầu phong cách **2D/3D Cartoon minh họa ấm áp đồng nhất (Ghibli / Zen Storybook Illustration)**, khung ngang `4:3` hoặc `3:2`, **chừa trống nhẹ góc dưới bên phải** và **yêu cầu rõ AI đặt tên/nhãn từng ảnh theo đúng thứ tự `scene 1`, `scene 2`, `scene 3`... (`scene_1.png`, `scene_2.png`...)** để hệ thống tự sắp xếp chính xác.
+   - Yêu cầu phong cách **2D/3D Cartoon minh họa ấm áp đồng nhất (Ghibli / Zen Storybook Illustration)**, khung ngang `4:3` hoặc `3:2`, **chừa trống nhẹ góc dưới bên phải** và **yêu cầu rõ AI đặt tên từng ảnh theo đúng cấu trúc `d<ngày>_scene1` → `d<ngày>_scene15`** (ví dụ Ngày 1 là `d1_scene1`..`d1_scene15`, Ngày 2 là `d2_scene1`..`d2_scene15`, tùy số lượng ảnh) để hệ thống tự sắp xếp chính xác không bao giờ nhầm ngày hay thứ tự.
    - **DỪNG LẠI CHỜ** người dùng tạo ảnh xong và gửi đường dẫn thư mục chứa ảnh (`--asset-dir`), rồi mới bắt đầu render video!
 2. **Bước 2 — Tự Động Sắp Xếp & Cắt Logo Gemini Góc Dưới Phải (`gemini_safe_crop: true` mặc định)**:
    - `build_video.py --asset-dir <thu_muc_anh>` tự động đọc & sắp xếp tự nhiên theo số `scene 1 → scene 2 → scene 3...` (`scene_1`, `scene 1`, `01` đều khớp).
