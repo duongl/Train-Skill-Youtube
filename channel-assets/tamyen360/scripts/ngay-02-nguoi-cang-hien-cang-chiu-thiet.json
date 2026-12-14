@@ -7,6 +7,9 @@
   "hook_card_text": "Tại sao người [càng hiền] lại càng dễ *chịu thiệt* trong đời? Hiểu rõ [3 ranh giới] này để sống ~bình an~ mà không bị lợi dụng!",
   "title_rich": "TẠI SAO NGƯỜI [CÀNG HIỀN] LẠI DỄ *CHỊU THIỆT* TRONG ĐỜI?",
   "seed": 362,
+  "teaser_cut_lines": 5,
+  "teaser_callout_text": "Vậy làm sao để sống hiền lành như cây trúc mà không bao giờ bị lợi dụng? Phần giải mã trọn vẹn cùng ba bước đặt ranh giới tỉnh thức đã có bản đầy đủ trên YouTube và Facebook Tâm Yên ba trăm sáu mươi. Bạn bấm link ở phần Bio để nghe full và ủng hộ động lực cho đội ngũ nhé.",
+  "teaser_callout_caption": "Nghe trọn vẹn câu chuyện cây trúc và 3 bước đặt ranh giới tại YouTube và Facebook Tamyen360 — bấm link Bio ủng hộ đội ngũ nhé.",
   "lines": [
     {
       "id": "S01", "tone": "chapter_title", "pause_before": 0.25, "pause_after": 0.65,
@@ -57,8 +60,9 @@
       "text": "Thứ hai, hãy dành sự tử tế đúng chỗ cho người biết trân trọng. Thứ ba, đừng cố làm hài lòng tất cả, vì ngay cả mặt trời cũng chẳng thể chiếu sáng mọi góc khuất cùng lúc."
     },
     {
-      "id": "S13", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.72,
-      "text": "Hãy nhớ, lòng tốt chỉ thật sự đáng quý khi có ranh giới. Hiền lành nhưng đủ tỉnh thức, tâm bạn mới thật sự bình yên. Nếu thấy đúng với mình, hãy lưu lại và bình luận một chữ Bình An nhé."
+      "id": "S13", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.70, "is_callout": true,
+      "text": "Lòng tốt chỉ thật sự đáng quý khi có ranh giới và sự tỉnh thức. Nếu muốn đọc sâu hơn về cách nuôi dưỡng nội tâm từ cuốn Hiểu Về Trái Tim, cũng như ủng hộ động lực cho đội ngũ Tâm Yên ba trăm sáu mươi, mình có để sẵn trong Góc An Yên ở phần Bio nhé.",
+      "caption": "Lòng tốt đáng quý khi có ranh giới tỉnh thức. Sách Hiểu Về Trái Tim & ủng hộ đội ngũ có sẵn ở phần Bio nhé."
     }
   ]
 }

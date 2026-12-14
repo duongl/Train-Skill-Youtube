@@ -53,8 +53,9 @@
       "text": "Vì thế, nếu hiện tại điều bạn mong cầu vẫn chưa tới, đừng vội nản lòng hay nghi ngờ giá trị của chính mình. Hãy cứ mỉm cười tưới nước cho hạt mầm mỗi ngày, giữ tâm trong trẻo, làm tốt việc hôm nay và sống thật trọn vẹn từng khoảnh khắc hiện tại."
     },
     {
-      "id": "S12", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.75,
-      "text": "Bởi hạnh phúc không chỉ nằm ở đích đến, mà nằm ngay trên từng bước chân bình an khi ta kiên nhẫn đi về phía ánh sáng. Hiện tại bạn đang chờ đợi điều tốt đẹp nào nhất? Hãy bình luận một chữ Bình An để gửi niềm tin cho chính mình nhé."
+      "id": "S12", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.70, "is_callout": true,
+      "text": "Hạnh phúc không chỉ ở đích đến, mà nằm ngay trên từng bước chân bình an. Những góc nhìn này cũng lấy cảm hứng từ cuốn Bước Chậm Lại Giữa Thế Gian Vội Vã — mình có để sẵn trong Góc An Yên ở phần Bio để bạn tham khảo và ủng hộ thêm động lực cho đội ngũ Tâm Yên ba trăm sáu mươi ra nhiều tập mới nhé.",
+      "caption": "Hạnh phúc nằm trên từng bước chân bình an. Góc An Yên & ủng hộ đội ngũ Tamyen360 có sẵn ở phần Bio nhé."
     }
   ]
 }

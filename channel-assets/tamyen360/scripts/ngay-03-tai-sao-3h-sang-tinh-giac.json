@@ -7,6 +7,9 @@
   "hook_card_text": "Tại sao đúng [3 giờ sáng] bạn hay *tỉnh giấc* và suy nghĩ mông lung? Hiểu [3 nguyên nhân] này để thả lỏng tâm trí và ngủ sâu!",
   "title_rich": "TẠI SAO [3 GIỜ SÁNG] BẠN HAY *TỈNH GIẤC* LO ÂU?",
   "seed": 363,
+  "teaser_cut_lines": 5,
+  "teaser_callout_text": "Đó mới là hai lý do đầu tiên. Còn kẻ thù lớn nhất phá hỏng giấc ngủ và bài tập thở ba bước giúp bạn ngủ sâu lại chỉ sau một phút, mình đã đăng bản đầy đủ trên YouTube và Facebook Tâm Yên ba trăm sáu mươi. Bấm link ở phần Bio để nghe trọn vẹn và ủng hộ đội ngũ nhé.",
+  "teaser_callout_caption": "Xem lý do thứ 3 và bài tập thở ngủ sâu bản đầy đủ tại YouTube và Facebook Tamyen360 — bấm link Bio ủng hộ đội ngũ nhé.",
   "lines": [
     {
       "id": "S01", "tone": "chapter_title", "pause_before": 0.25, "pause_after": 0.65,
@@ -53,8 +56,9 @@
       "text": "Chỉ sau năm đến bảy nhịp thở chậm và sâu như vậy, nhịp tim sẽ chậm lại, hệ thần kinh dần dịu xuống, đôi vai buông thõng thả lỏng và giấc ngủ êm đềm sẽ tự nhiên quay trở lại mà bạn không cần cố ép buộc hay lo lắng thêm nữa."
     },
     {
-      "id": "S12", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.75,
-      "text": "Đêm khuya là để chữa lành, không phải để tự dằn vặt bản thân. Chúc bạn từ đêm nay luôn có những giấc ngủ thật sâu và thức dậy với một trái tim nhẹ nhõm. Bạn có hay tỉnh giấc lúc ba giờ sáng không? Hãy để lại một chữ An Yên dưới bình luận nhé."
+      "id": "S12", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.70, "is_callout": true,
+      "text": "Đêm khuya là để chữa lành, không phải để tự dằn vặt bản thân. Trước khi nghỉ, một tách trà hoa cúc ấm cũng giúp tâm dịu xuống rất nhẹ — mình có để gợi ý trong Góc An Yên ở phần Bio để bạn tham khảo và ủng hộ thêm động lực cho đội ngũ Tâm Yên ba trăm sáu mươi nhé.",
+      "caption": "Đêm khuya là để chữa lành. Gợi ý trà thảo mộc ấm & ủng hộ đội ngũ Tamyen360 có sẵn ở phần Bio nhé."
     }
   ]
 }

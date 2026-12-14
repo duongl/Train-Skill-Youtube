@@ -436,23 +436,32 @@ def collect_sorted_assets(asset_dir):
 
 
 def draw_callout_badge(frame, lines_text, font_pack):
-    """Draw a sleek antique-gold & jade cross-platform/Bio callout card in the bottom band."""
+    """Draw a sleek antique-gold & jade cross-platform/Bio callout card cleanly fitted in the bottom band."""
     if not lines_text:
         return
     draw = ImageDraw.Draw(frame)
-    x0, y0, x1, y1 = 104, 1548, 948, 1732
-    draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(18, 42, 35), outline=(238, 196, 98), width=3)
-    f_main = ImageFont.truetype(font_pack["black"], 33)
-    f_sub = ImageFont.truetype(font_pack["bold"], 27)
+    x0, y0, x1, y1 = 84, 1554, 948, 1732
+    max_w = (x1 - x0) - 48
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=22, fill=(16, 40, 33), outline=(240, 200, 102), width=3)
+
+    def fit_font(path, txt, sizes):
+        for sz in sizes:
+            f = ImageFont.truetype(path, sz)
+            b = draw.textbbox((0, 0), txt, font=f)
+            if (b[2] - b[0]) <= max_w:
+                return f, b
+        f = ImageFont.truetype(path, sizes[-1])
+        return f, draw.textbbox((0, 0), txt, font=f)
+
     top_t = lines_text[0]
     bot_t = lines_text[1] if len(lines_text) > 1 else ""
-    b1 = draw.textbbox((0, 0), top_t, font=f_main)
+    f1, b1 = fit_font(font_pack["black"], top_t, [32, 29, 26, 23])
     w1, h1 = b1[2] - b1[0], b1[3] - b1[1]
-    draw.text((x0 + (x1 - x0 - w1) // 2 - b1[0], y0 + 36 - b1[1]), top_t, font=f_main, fill=(248, 212, 112))
+    draw.text((x0 + (x1 - x0 - w1) // 2 - b1[0], y0 + 36 - b1[1]), top_t, font=f1, fill=(248, 214, 114))
     if bot_t:
-        b2 = draw.textbbox((0, 0), bot_t, font=f_sub)
+        f2, b2 = fit_font(font_pack["bold"], bot_t, [26, 24, 22, 20])
         w2, h2 = b2[2] - b2[0], b2[3] - b2[1]
-        draw.text((x0 + (x1 - x0 - w2) // 2 - b2[0], y0 + 104 - b2[1]), bot_t, font=f_sub, fill=(252, 248, 238))
+        draw.text((x0 + (x1 - x0 - w2) // 2 - b2[0], y0 + 104 - b2[1]), bot_t, font=f2, fill=(252, 248, 238))
 
 
 def ease_in_out_sine(u):
@@ -576,9 +585,9 @@ def draw_bouncing_subtitle(frame, chunk, t, font_path, font_cache):
     if dt < 0.07:
         bounce = 0.84 + (dt / 0.07) * 0.24
 
-    max_w, chosen_sz = 800, 54
+    max_w, chosen_sz = 800, 30
     dummy = ImageDraw.Draw(frame)
-    for sz in (54, 50, 46, 42, 38):
+    for sz in (54, 50, 46, 42, 38, 34, 30):
         if sz not in font_cache:
             font_cache[sz] = ImageFont.truetype(font_path, sz)
         fnt = font_cache[sz]
@@ -849,6 +858,9 @@ def main():
         if callout_img and (last_is_callout or len(tl_lines) >= 2):
             callout_start_t = float(tl_lines[-1]["start"]) - 0.15
             story_end = max(1.0, callout_start_t)
+        elif last_is_callout and len(tl_lines) >= 2:
+            callout_start_t = float(tl_lines[-1]["start"]) - 0.15
+            story_end = total_dur
         else:
             story_end = total_dur
         n_sc = max(1, len(story_imgs))
@@ -886,9 +898,9 @@ def main():
     callout_banner_lines = proj.get("callout_banner")
     if callout_banner_lines is None and (args.tiktok_teaser or (proj["lines"] and proj["lines"][-1].get("is_callout"))):
         callout_banner_lines = (
-            ["▶ NGHE FULL TRÊN YOUTUBE: TAMYEN360", "🌿 GÓC AN YÊN & ỦNG HỘ TẠI BIO"]
+            ["NGHE FULL TRÊN YOUTUBE & FB: @TAMYEN360", "GÓC AN YÊN & ỦNG HỘ: BEACONS.AI/TAMYEN360"]
             if args.tiktok_teaser
-            else ["🌿 GÓC AN YÊN & ỦNG HỘ ĐỘI NGŨ TẠI BIO", "▶ YOUTUBE & FACEBOOK: TAMYEN360"]
+            else ["GÓC AN YÊN & ỦNG HỘ: BEACONS.AI/TAMYEN360", "YOUTUBE • FACEBOOK • TIKTOK: @TAMYEN360"]
         )
 
     # 4. Build Brand Assets (Tamyen360 dual-phase OR classic)
