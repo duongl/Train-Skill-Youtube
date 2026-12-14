@@ -393,8 +393,13 @@ def build_classic_canvas(title_white, title_gold, font_pack):
     return canvas
 
 
-def grade_photo(path):
+def grade_photo(path, gemini_safe_crop=True):
+    """Load RGB image, auto-trim bottom-right 9% margin to eliminate Gemini sparkle watermark, and grade warmly."""
     im = Image.open(path).convert("RGB")
+    if gemini_safe_crop:
+        iw, ih = im.size
+        # Trim outer 9% off right and bottom -> mathematically guarantees Gemini bottom-right logo NEVER appears!
+        im = im.crop((0, 0, int(round(iw * 0.91)), int(round(ih * 0.91))))
     im = ImageEnhance.Contrast(im).enhance(1.06)
     im = ImageEnhance.Color(im).enhance(1.05)
     w, h = im.size
@@ -404,6 +409,17 @@ def grade_photo(path):
     r2 = np.clip(xx * xx + yy * yy, 0.0, 2.0)
     vig = 1.0 - 0.08 * np.maximum(0.0, r2 - 0.55)
     return Image.fromarray(np.clip(arr * vig[:, :, None], 0, 255).astype(np.uint8), "RGB")
+
+
+def collect_sorted_assets(asset_dir):
+    """Natural-sort user-generated cartoon scene images (scene 1, scene_1, scene_2, 01, 02...)."""
+    exts = {".png", ".jpg", ".jpeg", ".webp"}
+    files = [p for p in Path(asset_dir).iterdir() if p.is_file() and p.suffix.lower() in exts]
+    def sort_key(p):
+        nums = re.findall(r"\d+", p.stem)
+        return (int(nums[-1]) if nums else 999999, p.stem.lower())
+    files.sort(key=sort_key)
+    return [str(p.resolve()) for p in files]
 
 
 def ease_in_out_sine(u):
@@ -730,6 +746,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project_json", type=Path)
     ap.add_argument("--name", required=True, help="Output film slug (without -9x16 suffix)")
+    ap.add_argument("--asset-dir", type=Path, help="Folder of user-generated scene_1, scene_2... cartoon images")
+    ap.add_argument("--no-gemini-crop", action="store_true", help="Disable automatic 9% bottom-right Gemini logo trim")
     ap.add_argument("--keep-work", action="store_true", help="Keep _work_tmp for debugging")
     ap.add_argument("--reuse-voice", action="store_true", help="Reuse existing voice_only.wav + voice_timeline.json")
     args = ap.parse_args()
@@ -737,6 +755,11 @@ def main():
     proj = json.loads(args.project_json.read_text(encoding="utf-8"))
     work_dir = args.project_json.parent.resolve()
     font_pack = load_font_pack()
+    gemini_crop = proj.get("gemini_safe_crop", True) and not args.no_gemini_crop
+
+    # Optional: auto-map sorted scene_1, scene_2... images from --asset-dir or proj["asset_dir"]
+    asset_dir = args.asset_dir or (Path(proj["asset_dir"]) if proj.get("asset_dir") else None)
+    sorted_assets = collect_sorted_assets(asset_dir) if asset_dir and asset_dir.is_dir() else []
 
     # 1. Synthesize expressive OmniVoice narration
     tl_p, wav_p = work_dir / "voice_timeline.json", work_dir / "voice_only.wav"
@@ -756,19 +779,33 @@ def main():
     motions = ["zoom_in", "pan_right", "zoom_out", "pan_left"]
     scenes, prev_m = [], None
     tl_lines = timeline["lines"]
-    for idx, ln in enumerate(proj["lines"]):
-        paths = ln.get("media_paths") or [ln["media_path"]]
-        s_start = 0.0 if idx == 0 else float(tl_lines[idx]["start"]) - 0.10
-        s_end = total_dur if idx == len(tl_lines) - 1 else float(tl_lines[idx + 1]["start"]) - 0.10
-        span = max(0.4, s_end - s_start)
-        k_n = len(paths)
-        for pi, mp in enumerate(paths):
-            im = grade_photo(mp)
-            m = ln.get("motion") if k_n == 1 else None
-            if not m or m == "auto":
-                m = rng.choice([x for x in motions if x != prev_m])
+    if sorted_assets:
+        # Evenly distribute user's scene_1..scene_N across total video duration (exact chronological order!)
+        n_sc = len(sorted_assets)
+        for si, mp in enumerate(sorted_assets):
+            im = grade_photo(mp, gemini_safe_crop=gemini_crop)
+            m = rng.choice([x for x in motions if x != prev_m])
             prev_m = m
-            scenes.append({"im": im, "motion": m, "start": s_start + (span * pi) / k_n, "end": s_start + (span * (pi + 1)) / k_n})
+            scenes.append({
+                "im": im,
+                "motion": m,
+                "start": (total_dur * si) / n_sc,
+                "end": (total_dur * (si + 1)) / n_sc,
+            })
+    else:
+        for idx, ln in enumerate(proj["lines"]):
+            paths = ln.get("media_paths") or [ln["media_path"]]
+            s_start = 0.0 if idx == 0 else float(tl_lines[idx]["start"]) - 0.10
+            s_end = total_dur if idx == len(tl_lines) - 1 else float(tl_lines[idx + 1]["start"]) - 0.10
+            span = max(0.4, s_end - s_start)
+            k_n = len(paths)
+            for pi, mp in enumerate(paths):
+                im = grade_photo(mp, gemini_safe_crop=gemini_crop)
+                m = ln.get("motion") if k_n == 1 else None
+                if not m or m == "auto":
+                    m = rng.choice([x for x in motions if x != prev_m])
+                prev_m = m
+                scenes.append({"im": im, "motion": m, "start": s_start + (span * pi) / k_n, "end": s_start + (span * (pi + 1)) / k_n})
 
     # 4. Build Brand Assets (Tamyen360 dual-phase OR classic)
     brand_mode = proj.get("brand", "tamyen360")

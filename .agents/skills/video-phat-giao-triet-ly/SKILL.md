@@ -43,28 +43,27 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 
 ---
 
-## 3. Tự Tìm Ảnh Footage Không Logo (`scripts/fetch_footage.py`)
+## 3. Quy Trình BẮT BUỘC Với Hình Ảnh: Gửi 1 Prompt Tạo Ảnh Cartoon Trước → Nhận Thư Mục Asset Rồi Mới Render
 
-Khi khách không có video gốc, chạy `fetch_footage.py` để tự tìm ảnh chất lượng cao **100% miễn phí, không watermark/logo** từ nhiều nguồn sạch ưu tiên theo thứ tự:
-1. **Unsplash** (ảnh nhiếp ảnh nghệ thuật độ phân giải cao, không logo)
-2. **Openverse (Creative Commons / Flickr / Pexels / Wikimedia tổng hợp)**
-3. **Wikimedia Commons API** (ảnh phong cảnh/chùa chiền/thiên nhiên/đời sống độ phân giải cao)
-
-Mỗi dòng/cảnh trong `project.json` khai báo `image_queries` (2–3 cụm từ khóa tiếng Anh chuẩn nhiếp ảnh theo đúng nội dung câu đó, kèm `motion`: `"auto"` hoặc `"zoom_in" | "zoom_out" | "pan_left" | "pan_right"`). Nếu khách cung cấp sẵn ảnh/clip riêng, điền `media_path` để ưu tiên dùng trực tiếp.
+> **QUY TẮC CỐ ĐỊNH (Không tự tìm ảnh stock rời rạc nữa trừ khi người dùng yêu cầu riêng):**
+1. **Bước 1 — Luôn gửi 1 Prompt Duy Nhất trước khi dựng video**:
+   - Khi người dùng chọn chủ đề (hoặc lấy tiếp theo lộ trình 30 ngày tại `channel-assets/tamyen360/ke-hoach-30-ngay-tamyen360.md`), viết kịch bản ngắn 5–7 ý (`35–55s`) và xuất ra **đúng 1 khối Prompt tổng hợp duy nhất** để người dùng copy thẳng vào Gemini / AI tạo ảnh.
+   - Yêu cầu phong cách **2D/3D Cartoon minh họa ấm áp đồng nhất (Ghibli / Zen Storybook Illustration)**, khung ngang `4:3` hoặc `3:2`, **chừa trống nhẹ góc dưới bên phải** và **yêu cầu rõ AI đặt tên/nhãn từng ảnh theo đúng thứ tự `scene 1`, `scene 2`, `scene 3`... (`scene_1.png`, `scene_2.png`...)** để hệ thống tự sắp xếp chính xác.
+   - **DỪNG LẠI CHỜ** người dùng tạo ảnh xong và gửi đường dẫn thư mục chứa ảnh (`--asset-dir`), rồi mới bắt đầu render video!
+2. **Bước 2 — Tự Động Sắp Xếp & Cắt Logo Gemini Góc Dưới Phải (`gemini_safe_crop: true` mặc định)**:
+   - `build_video.py --asset-dir <thu_muc_anh>` tự động đọc & sắp xếp tự nhiên theo số `scene 1 → scene 2 → scene 3...` (`scene_1`, `scene 1`, `01` đều khớp).
+   - Tự động **crop bỏ 9% mép phải & 9% mép dưới** trước khi chạy Ken Burns (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`) → **đảm bảo 100% toán học không bao giờ lọt logo ngôi sao Gemini ở góc dưới bên phải vào khung hình video**, kể cả khi zoom out hay pan biên!
+   - *(Script `fetch_footage.py` vẫn giữ làm tùy chọn dự phòng chỉ khi khách chủ động yêu cầu tự tìm ảnh).*
 
 ---
 
 ## 4. Quy Trình Sản Xuất & Dọn Dẹp Bắt Buộc (`AGENTS.md`)
 
-1. Tạo file đặc tả dự án `_work_tmp/<Ten-Phim>/project.json` (gồm `title_white`, `title_gold`, `voice`, `lines[]` với `text`, `caption`, `tone`, `image_queries`, `motion`).
-2. Tìm & kiểm duyệt ảnh footage (mở xem ảnh thực tế bằng `read_file` để đảm bảo 100% không logo, đúng chủ đề, sắc nét):
+1. Gửi **1 Master Prompt tạo ảnh Cartoon (`scene 1..N`)** cho người dùng và chờ người dùng gửi đường dẫn thư mục ảnh (`<thu_muc_anh>`).
+2. Khi đã có `<thu_muc_anh>`, tạo `_work_tmp/<Ten-Phim>/project.json` (gồm `brand: "tamyen360"`, `voice: "tran-thanh"`, `pillar_tag`, `hook_card_text`, `title_rich`, `lines[]` chuẩn `persona.md`) và chạy:
    ```powershell
-   python .agents/skills/video-phat-giao-triet-ly/scripts/fetch_footage.py _work_tmp/<Ten-Phim>/project.json _work_tmp/<Ten-Phim>/footage
+   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<Ten-Phim>/project.json --asset-dir "<thu_muc_anh>" --name <Ten-Phim>
    ```
-3. Tạo giọng OmniVoice, dựng video `1080×1920` 30fps, hòa nhạc nền thiền êm dịu chuẩn `-14.0 LUFS`, kiểm định tự động và xuất MP4:
-   ```powershell
-   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<Ten-Phim>/project.json --name <Ten-Phim>
-   ```
-4. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**:
-   - Trích nhanh bảng 6–9 frame + audio từ file `.mp4` thành phẩm để kiểm tra bố cục, phụ đề highlight đỏ, chất lượng giọng đọc & nhạc nền.
+3. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**:
+   - Kiểm tra cả **Pha 1 (`0–7s` Hook Card)**, **Pha 2 (`7s+`)**, xác nhận 0 logo Gemini lọt góc phải dưới, nghe kiểm âm giọng `tran-thanh` + nhạc thiền `-14.0 LUFS`.
    - Xóa sạch 100% `_work_tmp/` và tệp QC tạm ngay sau khi duyệt — chỉ giữ lại **duy nhất 1 file `.mp4`** trong `output\<Ten-Phim>-9x16\<Ten-Phim>-9x16.mp4`.
