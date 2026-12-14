@@ -90,6 +90,14 @@
       "engine": "omnivoice",
       "language": "vi",
       "style": "nữ nhỏ tuổi, tò mò"
+    },
+    {
+      "folder": "voice/nguyen-vuong",
+      "id": "nguyen-vuong",
+      "display_name": "Nguyễn Vương (Phật Giáo & Lời Dạy Cuộc Sống)",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "Nam trầm ấm, điềm tĩnh, truyền cảm, nhấn nhá có khoảng nghỉ giàu cảm xúc chuẩn kênh Phật giáo & Triết lý cuộc sống"
     }
   ]
 }

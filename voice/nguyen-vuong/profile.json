@@ -1,0 +1,38 @@
+{
+  "id": "nguyen-vuong",
+  "display_name": "Nguyễn Vương (Phật Giáo & Lời Dạy Cuộc Sống)",
+  "aliases": ["nguyen vuong", "nguyễn vương", "phat giao", "triet ly", "loi day cuoc song", "vuong"],
+  "language": "vi",
+  "gender": "male",
+  "style": "Nam trầm ấm, điềm tĩnh, truyền cảm, nhấn nhá rõ ý, có khoảng nghỉ chiêm nghiệm giàu cảm xúc chuẩn kênh Phật giáo & Triết lý cuộc sống",
+  "persona_file": "persona.md",
+  "source_title": "Voice Train Mẫu — Nguyễn Vương (Chờ Đợi Là Hạnh Phúc)",
+  "engine": "omnivoice",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "fallback_edge_rate": "-4%",
+  "ref_audio": "ref_clean.wav",
+  "ref_text_file": "ref_text.txt",
+  "ref_text": "Trong tình yêu, dù ở xa hay chưa đến được với nhau, việc giữ trọn niềm tin và mong ngóng người kia từng ngày vẫn mang lại cảm giác ngọt ngào và bình yên.",
+  "ref_window_sec": [14.08, 22.18],
+  "ref_duration_sec": 8.10,
+  "alt_ref_audio": "ref_alt.wav",
+  "alt_ref_text": "Chờ đợi là hạnh phúc nghĩa là quá trình kiên nhẫn chờ đợi một điều tốt đẹp cũng chính là một niềm vui, chứ không chỉ lúc nhận được kết quả. Ý nghĩa này thường được hiểu theo ba khía cạnh chính.",
+  "preserve_short_syllables": true,
+  "omnivoice_params": {
+    "language": "vi",
+    "num_step": 32,
+    "guidance_scale": 2.2,
+    "speed": 0.96
+  },
+  "tone_presets": {
+    "normal":        { "speed": 0.96, "edge_rate": "-2%", "pause_before": 0.08, "pause_after": 0.55 },
+    "banter":        { "speed": 0.99, "edge_rate": "+0%", "pause_before": 0.05, "pause_after": 0.42 },
+    "joke":          { "speed": 0.98, "edge_rate": "+0%", "pause_before": 0.08, "pause_after": 0.45 },
+    "punchline":     { "speed": 0.92, "edge_rate": "-6%", "pause_before": 0.28, "pause_after": 0.85 },
+    "serious":       { "speed": 0.93, "edge_rate": "-5%", "pause_before": 0.22, "pause_after": 0.78 },
+    "suspense":      { "speed": 0.91, "edge_rate": "-7%", "pause_before": 0.30, "pause_after": 0.90 },
+    "chapter_title": { "speed": 0.94, "edge_rate": "-4%", "pause_before": 0.40, "pause_after": 0.65 }
+  }
+}
