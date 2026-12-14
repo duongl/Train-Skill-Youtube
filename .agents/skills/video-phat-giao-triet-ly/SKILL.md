@@ -71,5 +71,14 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 3. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**:
    - Kiểm tra cả **Pha 1 (`0–7s` Hook Card)**, **Pha 2 (`7s+`)**, xác nhận 0 logo Gemini lọt góc phải dưới, nghe kiểm âm giọng `tran-thanh` + nhạc thiền `-14.0 LUFS`.
    - Xóa sạch 100% `_work_tmp/` và tệp QC tạm ngay sau khi duyệt — chỉ giữ lại **duy nhất 1 file `.mp4`** trong `output\<Ten-Phim>-9x16\<Ten-Phim>-9x16.mp4`.
-4. **BẮT BUỘC Gửi Kèm Bộ Đăng Đa Nền Tảng Sau Mỗi Video**:
-   - Mỗi lần giao video thành phẩm, luôn gửi kèm sẵn **1 Title ngắn gọn cuốn hút + 1 Mô tả ngắn 2 dòng + đúng 7 Hashtag dùng chung** cho cả **TikTok, YouTube Shorts và Facebook Reels** (có `#Tamyen360`).
+4. **BẮT BUỘC Gửi Kèm Bộ Đăng Đa Nền Tảng Đầy Đủ 5 Mục Sau Mỗi Video**:
+   - Mỗi lần giao video thành phẩm, luôn gửi kèm sẵn:
+     1. **Title** ngắn gọn (dùng chung TikTok · YouTube Shorts · Facebook Reels)
+     2. **Mô tả ngắn** (2 dòng)
+     3. **Đúng 7 Hashtag dùng chung** (luôn có `#Tamyen360`)
+     4. **1 Sản phẩm Affiliate gợi ý duy nhất** (có sẵn trên TikTok Shop, Shopee, Lazada) + lưu ý gắn an toàn
+     5. **1 Bình luận ghim (Pinned Comment)** chuẩn xưng hô `mình / Tamyen360 — bạn / cả nhà` (tệp `25–48 tuổi`) để hỏi chủ đề tập tiếp theo, xin góp ý giọng đọc & kéo follow.
+5. **Quy Tắc Sống Còn Tránh Gậy Chính Sách TikTok Shop (Đã kiểm chứng thực tế)**:
+   - **KHÔNG gắn trực tiếp giỏ hàng vàng TikTok Shop** vào video chỉ có ảnh hoạt hình tĩnh mà **không hiển thị & không mô tả sản phẩm thật** → TikTok Shop sẽ đánh 2 lỗi tự động: *"Quảng bá không liên quan"* và *"Nội dung không tương tác / dựa vào hình ảnh tĩnh"*.
+   - **Video Cartoon `Tamyen360` chuẩn**: Đăng **KHÔNG gắn giỏ vàng trực tiếp** trên TikTok để ăn trọn đề xuất tự nhiên kéo người xem về **Showcase + Link Bio**; gắn link Shopee/Lazada ở **Bình luận ghim Facebook Reels** & **Mô tả YouTube Shorts**.
+   - **Khi muốn gắn trực tiếp giỏ vàng TikTok Shop**: BẮT BUỘC có **clip quay người/tay thật đang sử dụng sản phẩm** (mở/lật sách, đốt nụ trầm có khói bay, rót trà nóng — video chuyển động thật chiếm >50% phần quảng bá) VÀ **lời đọc mô tả rõ tên, đặc điểm/trải nghiệm thực tế của đúng sản phẩm được liên kết**, đồng thời chạy **Tiền kiểm video** trước khi đăng.
