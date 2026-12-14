@@ -394,30 +394,33 @@ def build_classic_canvas(title_white, title_gold, font_pack):
 
 
 def grade_photo(path, gemini_safe_crop=True):
-    """Load RGB image, auto-trim bottom-right 9% margin to eliminate Gemini sparkle watermark, and grade warmly."""
+    """Load RGB image, auto-trim bottom-right 14% margin to eliminate Gemini sparkle watermark, and grade warmly."""
     im = Image.open(path).convert("RGB")
     if gemini_safe_crop:
         iw, ih = im.size
-        # Trim outer 9% off right and bottom -> mathematically guarantees Gemini bottom-right logo NEVER appears!
-        im = im.crop((0, 0, int(round(iw * 0.91)), int(round(ih * 0.91))))
-    im = ImageEnhance.Contrast(im).enhance(1.06)
-    im = ImageEnhance.Color(im).enhance(1.05)
+        # Trim outer 14% off right & bottom -> mathematically guarantees Gemini bottom-right star logo NEVER appears!
+        im = im.crop((0, 0, int(round(iw * 0.86)), int(round(ih * 0.86))))
+    im = ImageEnhance.Contrast(im).enhance(1.05)
+    im = ImageEnhance.Color(im).enhance(1.04)
     w, h = im.size
     arr = np.asarray(im, dtype=np.float32)
     yy = np.linspace(-1.0, 1.0, h, dtype=np.float32)[:, None]
     xx = np.linspace(-1.0, 1.0, w, dtype=np.float32)[None, :]
     r2 = np.clip(xx * xx + yy * yy, 0.0, 2.0)
-    vig = 1.0 - 0.08 * np.maximum(0.0, r2 - 0.55)
+    vig = 1.0 - 0.06 * np.maximum(0.0, r2 - 0.60)
     return Image.fromarray(np.clip(arr * vig[:, :, None], 0, 255).astype(np.uint8), "RGB")
 
 
 def collect_sorted_assets(asset_dir):
-    """Natural-sort user-generated cartoon scene images (scene 1, scene_1, scene_2, 01, 02...)."""
+    """Natural-sort user-generated cartoon scene images (scene_1_xxx, scene 1, 01_xxx -> 1, 2, 3...)."""
     exts = {".png", ".jpg", ".jpeg", ".webp"}
     files = [p for p in Path(asset_dir).iterdir() if p.is_file() and p.suffix.lower() in exts]
     def sort_key(p):
+        m = re.search(r"scene[\s_-]*(\d+)", p.stem, re.IGNORECASE)
+        if m:
+            return (int(m.group(1)), p.stem.lower())
         nums = re.findall(r"\d+", p.stem)
-        return (int(nums[-1]) if nums else 999999, p.stem.lower())
+        return (int(nums[0]) if nums else 999999, p.stem.lower())
     files.sort(key=sort_key)
     return [str(p.resolve()) for p in files]
 
