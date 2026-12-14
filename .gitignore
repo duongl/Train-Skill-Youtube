@@ -1,6 +1,7 @@
 # Rendered videos (>100MB GitHub limit) & temporary editing assets
 output/
 _work_tmp/
+channel-assets/**/loi-thoai/*.wav
 *.mp4
 *.mkv
 *.mov
