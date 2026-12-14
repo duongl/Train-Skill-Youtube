@@ -858,6 +858,7 @@ def main():
     ap.add_argument("--asset-dir", type=Path, help="Folder of user-generated d<day>_scene1..15 + optional d<day>_callout images")
     ap.add_argument("--tiktok-teaser", action="store_true", help="Render cliffhanger TikTok teaser (~1m05s) ending on d<day>_callout pulling viewers to YouTube/Reels/Bio")
     ap.add_argument("--no-gemini-crop", action="store_true", help="Disable automatic 14% bottom-right Gemini logo trim")
+    ap.add_argument("--exact-name", action="store_true", help="Use --name verbatim as folder & MP4 name without appending -9x16")
     ap.add_argument("--keep-work", action="store_true", help="Keep _work_tmp for debugging")
     ap.add_argument("--reuse-voice", action="store_true", help="Reuse existing voice_only.wav + voice_timeline.json")
     args = ap.parse_args()
@@ -1110,7 +1111,7 @@ def main():
 
     # 6. Automated QC check & strict MP4-only publish
     check_mp4(cand_mp4, total_dur)
-    slug = f"{args.name}-9x16"
+    slug = args.name if args.exact_name else f"{args.name}-9x16"
     out_dir = WORKSPACE / "output" / slug
     out_dir.mkdir(parents=True, exist_ok=True)
     for old in out_dir.iterdir():

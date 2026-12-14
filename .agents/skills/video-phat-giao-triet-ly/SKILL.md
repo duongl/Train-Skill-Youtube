@@ -57,10 +57,10 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
    - **Cảnh Outro dùng chung vĩnh viễn cho mọi tập (`channel-assets/tamyen360/tamyen360_outro.mp4` hoặc `tamyen360_outro.png`)**: Không cần tạo lại ảnh callout mỗi ngày! `build_video.py` tự động nối cảnh Outro chuyển động chung (ping-pong mượt không giật hình, hoặc Ken Burns + đom đóm vàng nhẹ nếu là ảnh `.png`) vào phân đoạn cuối kêu gọi vào **Bio `beacons.ai/tamyen360` / YouTube & Facebook `@tamyen360`**.
    - **DỪNG LẠI CHỜ** người dùng tạo ảnh xong và gửi đường dẫn thư mục chứa ảnh (`--asset-dir`), rồi mới bắt đầu render!
 2. **Bước 2 — Nhịp Xuất Đa Nền Tảng "1 Full – 2 Teaser Cắt Đoạn" Trên TikTok**:
-   - **Ngày Full TikTok (`Ngày 1, 4, 7, 10, 13, 16, 19, 22, 25, 28`)**: Xuất **1 bản Full `~2:37`** đăng trọn vẹn trên cả **TikTok, YouTube Shorts và Facebook Reels** (15s cuối có cảnh `d<ngày>_callout` mời ghé Bio ủng hộ/Góc An Yên).
-   - **Ngày Cắt Đoạn kéo traffic (`Ngày 2–3, 5–6, 8–9, 11–12, ...`)**: Từ cùng 1 kịch bản & thư mục ảnh, xuất song song **2 file riêng biệt**:
-     - **Bản Full `~2:37`**: Đăng **YouTube Shorts & Facebook Reels** (`output/<Ten-Phim>-Full-9x16/`).
-     - **Bản Teaser TikTok (`~1:05–1:15`, cờ `--tiktok-teaser`)**: Dừng đúng cao trào tò mò rồi chuyển sang cảnh `d<ngày>_callout` + thẻ vàng cổ `▶ NGHE FULL TRÊN YOUTUBE: TAMYEN360 • 🌿 GÓC AN YÊN & ỦNG HỘ TẠI BIO` (`output/<Ten-Phim>-TikTok-Teaser-9x16/`).
+   - **Ngày Full TikTok (`Ngày 1, 4, 7, 10, 13, 16, 19, 22, 25, 28`)**: Xuất **1 bản Full `~2:37`** đăng trọn vẹn trên cả **TikTok, YouTube Shorts và Facebook Reels** (`output/Ngay <NN> - Video Dai/Ngay <NN> - Video Dai.mp4`).
+   - **Ngày Cắt Đoạn kéo traffic (`Ngày 2–3, 5–6, 8–9, 11–12, ...`)**: Từ cùng 1 kịch bản & thư mục ảnh, xuất song song **2 file riêng biệt** với tên ngắn gọn dễ nhìn trong Windows Explorer (`--exact-name`):
+     - **Bản Full `~2:37`**: Đăng **YouTube Shorts & Facebook Reels** (`output/Ngay <NN> - Video Dai/Ngay <NN> - Video Dai.mp4`).
+     - **Bản Teaser TikTok (`~1:05–1:15`, cờ `--tiktok-teaser`)**: Dừng đúng cao trào tò mò rồi chuyển sang cảnh outro chung `tamyen360_outro.mp4` + thẻ vàng cổ kéo sang YouTube/Facebook/Bio (`output/Ngay <NN> - TikTok Ngan/Ngay <NN> - TikTok Ngan.mp4`).
 3. **Bước 3 — Tự Động Sắp Xếp & Cắt 14% Logo Gemini (`gemini_safe_crop: true` mặc định)**:
    - `build_video.py --asset-dir <thu_muc_anh>` tự động xếp chuẩn `d<ngày>_scene1 → 15` và ghim `d<ngày>_callout` đúng vào phân đoạn cuối; cắt bỏ **14% mép phải & 14% mép dưới** trước Ken Burns để đảm bảo 0% lọt ngôi sao Gemini.
 
@@ -69,12 +69,12 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 ## 4. Quy Trình Sản Xuất, Bộ 5 Mục Đăng Bài & Dọn Dẹp Bắt Buộc (`AGENTS.md`)
 
 1. Gửi **1 Master Prompt tạo ảnh Cartoon (`d<ngày>_scene1..15` + `d<ngày>_callout`)** và chờ người dùng gửi thư mục ảnh (`<thu_muc_anh>`).
-2. Dựng video bằng `build_video.py`:
+2. Dựng video bằng `build_video.py` (luôn dùng `--exact-name` với tên ngắn gọn `Ngay <NN> - Video Dai` và `Ngay <NN> - TikTok Ngan` để dễ nhận diện ngay trong thư mục `output/`):
    ```powershell
    # Bản Full (~2:37 — YouTube Shorts, Facebook Reels & Ngày Full TikTok)
-   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<Ten-Phim>/project.json --asset-dir "<thu_muc_anh>" --name <Ten-Phim>-Full
+   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<slug>/project.json --asset-dir "<thu_muc_anh>" --exact-name --name "Ngay 01 - Video Dai"
    # Bản Teaser TikTok (~1:05 — Ngày cắt đoạn kéo traffic sang YouTube/Reels/Bio)
-   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<Ten-Phim>/project.json --asset-dir "<thu_muc_anh>" --tiktok-teaser --name <Ten-Phim>-TikTok-Teaser
+   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<slug>/project.json --asset-dir "<thu_muc_anh>" --tiktok-teaser --exact-name --name "Ngay 02 - TikTok Ngan"
    ```
 3. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**: Kiểm tra Pha 1 (`0–7s`), Pha 2 (`7s+`), cảnh `d<ngày>_callout`, xác nhận 0 logo Gemini, giọng `tran-thanh` `-14.0 LUFS`; xóa sạch 100% `_work_tmp/` & tệp QC tạm — chỉ giữ đúng 1 file `.mp4` mỗi thư mục xuất.
 4. **BẮT BUỘC Gửi Kèm Bộ Đăng Đa Nền Tảng Đầy Đủ 5 Mục Sau Mỗi Video**:
