@@ -2,6 +2,12 @@
   "channel_name": "Tamyen360",
   "youtube_url": "https://www.youtube.com/@tamyen360",
   "tiktok_url": "https://www.tiktok.com/@tamyen360",
+  "facebook_page_name": "Tamyen360",
+  "facebook_categories": [
+    "Người sáng tạo nội dung số",
+    "Blog cá nhân",
+    "Giáo dục"
+  ],
   "default_voice": "tran-thanh",
   "hook_duration_sec": 7.0,
   "hook_card_png": "channel-assets/tamyen360/tamyen360_hook_card.png",

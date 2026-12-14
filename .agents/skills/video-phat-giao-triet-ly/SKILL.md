@@ -27,6 +27,7 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
   - **Độ dài kịch bản chuẩn**: **`500 – 535` chữ tiếng Việt** (chia thành `12 – 15` đoạn đọc tự nhiên trọn ý, khớp nhịp `~3.35 chữ/giây` của giọng `tran-thanh` + khoảng nghỉ sâu lắng + `1.6s` outro).
   - **Số lượng ảnh Cartoon chuẩn**: **`14 – 15` cảnh (`scene 1 → scene 15`)**, mỗi cảnh hiển thị mượt ~`10s` với Ken Burns ngẫu nhiên + crossfade `0.45s`.
   - **Cấu trúc giữ chân trọn `2:37`**: `0:00–0:07` Hook Card tò mò → `0:07–0:35` Chạm nỗi đau đời thường → `0:35–1:45` Giải mã sâu 3 tầng (Phật học × Tâm lý) → `1:45–2:20` Chuyện Thiền ngắn / Thực hành tỉnh thức ngay lập tức → `2:20–2:37` Đúc kết chạm tim + Soft CTA / Câu hỏi bình luận.
+- **Hồ sơ thương hiệu `Tamyen360`**: Đọc `channel-assets/tamyen360/brand.json` (chứa đầy đủ link YouTube `@tamyen360`, TikTok `@tamyen360`, Facebook Page `Tamyen360`, avatar xanh lá `tamyen360_avatar_green.png`, logo trắng mờ `tamyen360_logo_white.png`, khung 7s `tamyen360_hook_card.png` và lộ trình 30 ngày `ke-hoach-30-ngay-tamyen360.md`).
 - Giọng chủ đạo của kênh **`Tamyen360`**: **`tran-thanh`** (`voice/tran-thanh/`, trầm ấm, nội lực, khẩu âm Nam Bộ tự nhiên, `strip_leading_breath: true`). Giọng phụ dự phòng/khách riêng: **`nguyen-vuong`**.
 - Cú pháp nhấn kiểu chữ trực tiếp trong `hook_card_text` và `title_rich`:
   - Chữ thường: In đậm `BeVietnamPro`
