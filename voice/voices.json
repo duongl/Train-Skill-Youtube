@@ -98,6 +98,14 @@
       "engine": "omnivoice",
       "language": "vi",
       "style": "Nam trầm ấm, điềm tĩnh, truyền cảm, nhấn nhá có khoảng nghỉ giàu cảm xúc chuẩn kênh Phật giáo & Triết lý cuộc sống"
+    },
+    {
+      "folder": "voice/tran-thanh",
+      "id": "tran-thanh",
+      "display_name": "Trấn Thành — Kể Chuyện Trầm Ấm (Phật Giáo & Chữa Lành)",
+      "engine": "omnivoice",
+      "language": "vi",
+      "style": "Nam trầm ấm, giàu nội lực, khẩu âm Nam Bộ tự nhiên, nhấn nhá sâu lắng chuẩn Phật giáo, triết lý & chữa lành"
     }
   ]
 }

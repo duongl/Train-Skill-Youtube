@@ -1,0 +1,39 @@
+{
+  "id": "tran-thanh",
+  "display_name": "Trấn Thành — Kể Chuyện Trầm Ấm (Phật Giáo & Chữa Lành)",
+  "aliases": ["tran thanh", "trấn thành", "ke chuyen tram am", "storyteller"],
+  "language": "vi",
+  "gender": "male",
+  "style": "Nam trầm ấm, truyền cảm giàu nội lực, khẩu âm Nam Bộ tự nhiên, nhấn nhá tinh tế có khoảng nghỉ sâu lắng chuẩn kênh Phật giáo, triết lý & tâm lý chữa lành",
+  "persona_file": "persona.md",
+  "source_title": "ElevenLabs v4 — Tran Thanh Deep Vietnamese Storyteller",
+  "engine": "omnivoice",
+  "voice_prompt_pt": "voice_prompt.pt",
+  "fallback_engine": "edge-tts",
+  "fallback_edge_voice": "vi-VN-NamMinhNeural",
+  "fallback_edge_rate": "-4%",
+  "ref_audio": "ref_clean.wav",
+  "ref_text_file": "ref_text.txt",
+  "ref_text": "Không phải vì họ yếu mềm, mà bởi họ hiểu rằng năng lượng của một đời người là hữu hạn. Thay vì cố gắng chứng minh với thế gian, họ dành trọn sự dịu dàng để chăm sóc khu vườn tâm hồn của chính mình.",
+  "ref_window_sec": [8.22, 20.78],
+  "ref_duration_sec": 12.56,
+  "alt_ref_audio": "ref_alt.wav",
+  "alt_ref_text": "Bạn có bao giờ tự hỏi, vì sao người càng trải qua nhiều sóng gió lại càng chọn cách im lặng thay vì tranh cãi đúng sai không?",
+  "preserve_short_syllables": false,
+  "strip_leading_breath": true,
+  "omnivoice_params": {
+    "language": "vi",
+    "num_step": 32,
+    "guidance_scale": 2.2,
+    "speed": 0.96
+  },
+  "tone_presets": {
+    "normal":        { "speed": 0.96, "edge_rate": "-2%", "pause_before": 0.08, "pause_after": 0.55 },
+    "banter":        { "speed": 1.00, "edge_rate": "+2%", "pause_before": 0.05, "pause_after": 0.38 },
+    "joke":          { "speed": 0.99, "edge_rate": "+0%", "pause_before": 0.08, "pause_after": 0.42 },
+    "punchline":     { "speed": 0.92, "edge_rate": "-6%", "pause_before": 0.25, "pause_after": 0.85 },
+    "serious":       { "speed": 0.93, "edge_rate": "-5%", "pause_before": 0.20, "pause_after": 0.75 },
+    "suspense":      { "speed": 0.91, "edge_rate": "-7%", "pause_before": 0.28, "pause_after": 0.85 },
+    "chapter_title": { "speed": 0.94, "edge_rate": "-4%", "pause_before": 0.30, "pause_after": 0.60 }
+  }
+}
