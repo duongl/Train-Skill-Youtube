@@ -16,15 +16,16 @@
 
 ---
 
-## 2. Quy Tắc Gắn Giỏ Hàng 80/20 & 4 Nhóm Sản Phẩm Sạch 100% Không Dính Gậy
+## 2. Chiến Lược Cách A — Phễu "1 Full – 2 Cắt Đoạn" & Doanh Thu An Toàn 0% Dính Gậy TikTok Shop
 
-1. **70% video (kéo đề xuất)**: Giữ 100% nội dung thuần giá trị, **KHÔNG kêu gọi mua trong lời đọc**. Sau 24–48h khi video lên view mới **gắn giỏ hàng nguội** (TikTok Shop / YouTube Shopping / link bình luận ghim Facebook Reels).
-2. **30% video chốt đơn**: 85% đầu vẫn kể chuyện sâu lắng, chỉ thêm **1 câu cầu nối bối cảnh 3–4 giây cuối** (không hô hào mua hàng).
-3. **4 Nhóm sản phẩm Affiliate sạch hoa hồng cao (10%–25%)**:
-   - **Sách bản quyền (NXB chính thống / Mall)**: *Hiểu Về Trái Tim, Giận, Đường Xưa Mây Trắng, Muôn Kiếp Nhân Sinh, Bước Chậm Lại Giữa Thế Gian Vội Vã, Càng Bình Tĩnh Càng Hạnh Phúc* (10%–18%).
-   - **Trà thảo mộc / Trà đạo / Trà ngủ ngon (Mall / OCOP)**: Trà tâm sen, trà hoa cúc mật ong, trà gạo lứt, trà Shan Tuyết, bộ ấm chén du lịch (15%–25%).
-   - **Trầm hương sạch không hóa chất / Nụ trầm / Lư đồng nhỏ**: Nhấn vào *hương gỗ dịu nhẹ giúp thư giãn đầu óc, thơm phòng, dễ tập trung* — **tuyệt đối KHÔNG nói trừ tà/đổi vận** (15%–25%).
-   - **Đồ décor "Góc An Yên"**: Sổ tay nhật ký biết ơn, đèn ngủ ánh vàng ấm, nến thơm đàn hương/bạch trà, vòng gỗ trầm tối giản (12%–22%).
+- **KHÔNG gắn giỏ hàng vàng TikTok Shop trực tiếp** trên video Cartoon (tránh tuyệt đối lỗi *ảnh tĩnh* & *quảng bá không liên quan*).
+- **Chu kỳ đăng 3 ngày trên TikTok (kéo traffic cực mạnh sang YouTube, Facebook Reels & Bio)**:
+  - **Ngày Full TikTok (`N01, N04, N07, N10, N13, N16, N19, N22, N25, N28`)**: Đăng **bản Full `~2:37`** lên cả 3 nền tảng (**TikTok · YouTube Shorts · Facebook Reels**), kèm 15 giây cuối (`d<ngày>_callout`) giới thiệu nhẹ 1 sản phẩm & mời ghé **Bio ủng hộ/Donate động lực cho đội ngũ `Tamyen360`**.
+  - **Ngày Cắt Đoạn TikTok (`N02–N03, N05–N06, N08–N09, ...`)**: Đăng **bản Full `~2:37`** lên **YouTube Shorts & Facebook Reels**; riêng **TikTok** đăng **bản Teaser `~1:05–1:15`** dừng đúng cao trào + cảnh **`d<ngày>_callout`** kêu gọi qua **YouTube / Facebook `Tamyen360`** nghe trọn vẹn và ghé **Bio ủng hộ đội ngũ**.
+- **3 Nguồn thu sạch 100% không dính gậy**:
+  1. **Donate / Ủng hộ tại Bio** (Momo / Ngân hàng QR / BuyMeACoffee tích hợp ngay trong trang Bio `Tamyen360`).
+  2. **Affiliate Shopee / Lazada** (1 sản phẩm/video trong Bio + Bình luận ghim Facebook Reels + Mô tả YouTube Shorts) thuộc 4 nhóm: *Sách bản quyền · Trà thảo mộc · Trầm sạch thư giãn · Đồ décor Góc An Yên*.
+  3. **Bật kiếm tiền View** trên **YouTube & Facebook Reels** nhờ traffic kéo đều từ TikTok sang.
 
 > **Từ CẤM tuyệt đối trong lời đọc/phụ đề/tiêu đề**: *đổi vận, cải vận, trừ tà, xua ma quỷ, hút tài lộc 100%, chữa khỏi bệnh mất ngủ kinh niên, trị bách bệnh*.
 

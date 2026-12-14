@@ -47,38 +47,39 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 
 ---
 
-## 3. Quy Trình BẮT BUỘC Với Hình Ảnh: Gửi 1 Prompt Tạo Ảnh Cartoon Trước → Nhận Thư Mục Asset Rồi Mới Render
+## 3. Quy Trình BẮT BUỘC Với Hình Ảnh & Phễu Đa Nền Tảng "1 Full – 2 Cắt Đoạn" (Cách A)
 
-> **QUY TẮC CỐ ĐỊNH (Không tự tìm ảnh stock rời rạc nữa trừ khi người dùng yêu cầu riêng):**
+> **QUY TẮC CỐ ĐỊNH (Không làm TikTok Shop giỏ vàng trực tiếp nữa — 0% dính gậy chính sách!):**
 1. **Bước 1 — Luôn gửi 1 Prompt Duy Nhất trước khi dựng video**:
-   - Khi người dùng chọn chủ đề (hoặc lấy tiếp theo lộ trình 30 ngày tại `channel-assets/tamyen360/ke-hoach-30-ngay-tamyen360.md`), viết kịch bản sâu lắng chuẩn **`~2p37s` (`500 – 535` chữ)** và xuất ra **đúng 1 khối Prompt tổng hợp duy nhất** cho **`14 – 15` cảnh (`scene 1 → scene 15`)** để người dùng copy thẳng vào Gemini / AI tạo ảnh.
-   - Yêu cầu phong cách **2D/3D Cartoon minh họa ấm áp đồng nhất (Ghibli / Zen Storybook Illustration)**, khung ngang `4:3` hoặc `3:2`, **chừa trống nhẹ góc dưới bên phải** và **yêu cầu rõ AI đặt tên từng ảnh theo đúng cấu trúc `d<ngày>_scene1` → `d<ngày>_scene15`** (ví dụ Ngày 1 là `d1_scene1`..`d1_scene15`, Ngày 2 là `d2_scene1`..`d2_scene15`, tùy số lượng ảnh) để hệ thống tự sắp xếp chính xác không bao giờ nhầm ngày hay thứ tự.
-   - **DỪNG LẠI CHỜ** người dùng tạo ảnh xong và gửi đường dẫn thư mục chứa ảnh (`--asset-dir`), rồi mới bắt đầu render video!
-2. **Bước 2 — Tự Động Sắp Xếp & Cắt Logo Gemini Góc Dưới Phải (`gemini_safe_crop: true` mặc định)**:
-   - `build_video.py --asset-dir <thu_muc_anh>` tự động đọc & sắp xếp tự nhiên theo số `scene 1 → scene 2 → scene 3...` (`scene_1`, `scene 1`, `01` đều khớp).
-   - Tự động **crop bỏ 9% mép phải & 9% mép dưới** trước khi chạy Ken Burns (`zoom_in`, `zoom_out`, `pan_left`, `pan_right`) → **đảm bảo 100% toán học không bao giờ lọt logo ngôi sao Gemini ở góc dưới bên phải vào khung hình video**, kể cả khi zoom out hay pan biên!
-   - *(Script `fetch_footage.py` vẫn giữ làm tùy chọn dự phòng chỉ khi khách chủ động yêu cầu tự tìm ảnh).*
+   - Khi người dùng chọn chủ đề (theo lộ trình 30 ngày tại `channel-assets/tamyen360/ke-hoach-30-ngay-tamyen360.md`), viết kịch bản sâu lắng chuẩn **`~2p37s` (`505 – 525` chữ)** kèm đoạn kết **Cách A (~15 giây cuối)**: giới thiệu nhẹ 1 sản phẩm đồng điệu (sách/trà/trầm) hoặc mời khán giả ghé **Bio ủng hộ/Donate động lực cho đội ngũ** + theo dõi YouTube/Facebook `Tamyen360`.
+   - Xuất **đúng 1 khối Prompt tổng hợp duy nhất** gồm:
+     - **`d<ngày>_scene1` → `d<ngày>_scene15`** (15 cảnh truyện Cartoon Ghibli/Storybook ấm áp, khung `4:3`, chừa thoáng góc phải-dưới)
+     - **`d<ngày>_callout`** (1 cảnh kết riêng — nhân vật `Tamyen360` mỉm cười chào ấm áp để kéo khán giả sang **YouTube / Facebook Reels `Tamyen360`** nghe full & ghé **Bio ủng hộ/Góc An Yên**).
+   - **DỪNG LẠI CHỜ** người dùng tạo ảnh xong và gửi đường dẫn thư mục chứa ảnh (`--asset-dir`), rồi mới bắt đầu render!
+2. **Bước 2 — Nhịp Xuất Đa Nền Tảng "1 Full – 2 Teaser Cắt Đoạn" Trên TikTok**:
+   - **Ngày Full TikTok (`Ngày 1, 4, 7, 10, 13, 16, 19, 22, 25, 28`)**: Xuất **1 bản Full `~2:37`** đăng trọn vẹn trên cả **TikTok, YouTube Shorts và Facebook Reels** (15s cuối có cảnh `d<ngày>_callout` mời ghé Bio ủng hộ/Góc An Yên).
+   - **Ngày Cắt Đoạn kéo traffic (`Ngày 2–3, 5–6, 8–9, 11–12, ...`)**: Từ cùng 1 kịch bản & thư mục ảnh, xuất song song **2 file riêng biệt**:
+     - **Bản Full `~2:37`**: Đăng **YouTube Shorts & Facebook Reels** (`output/<Ten-Phim>-Full-9x16/`).
+     - **Bản Teaser TikTok (`~1:05–1:15`, cờ `--tiktok-teaser`)**: Dừng đúng cao trào tò mò rồi chuyển sang cảnh `d<ngày>_callout` + thẻ vàng cổ `▶ NGHE FULL TRÊN YOUTUBE: TAMYEN360 • 🌿 GÓC AN YÊN & ỦNG HỘ TẠI BIO` (`output/<Ten-Phim>-TikTok-Teaser-9x16/`).
+3. **Bước 3 — Tự Động Sắp Xếp & Cắt 14% Logo Gemini (`gemini_safe_crop: true` mặc định)**:
+   - `build_video.py --asset-dir <thu_muc_anh>` tự động xếp chuẩn `d<ngày>_scene1 → 15` và ghim `d<ngày>_callout` đúng vào phân đoạn cuối; cắt bỏ **14% mép phải & 14% mép dưới** trước Ken Burns để đảm bảo 0% lọt ngôi sao Gemini.
 
 ---
 
-## 4. Quy Trình Sản Xuất & Dọn Dẹp Bắt Buộc (`AGENTS.md`)
+## 4. Quy Trình Sản Xuất, Bộ 5 Mục Đăng Bài & Dọn Dẹp Bắt Buộc (`AGENTS.md`)
 
-1. Gửi **1 Master Prompt tạo ảnh Cartoon (`scene 1..N`)** cho người dùng và chờ người dùng gửi đường dẫn thư mục ảnh (`<thu_muc_anh>`).
-2. Khi đã có `<thu_muc_anh>`, tạo `_work_tmp/<Ten-Phim>/project.json` (gồm `brand: "tamyen360"`, `voice: "tran-thanh"`, `pillar_tag`, `hook_card_text`, `title_rich`, `lines[]` chuẩn `persona.md`) và chạy:
+1. Gửi **1 Master Prompt tạo ảnh Cartoon (`d<ngày>_scene1..15` + `d<ngày>_callout`)** và chờ người dùng gửi thư mục ảnh (`<thu_muc_anh>`).
+2. Dựng video bằng `build_video.py`:
    ```powershell
-   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<Ten-Phim>/project.json --asset-dir "<thu_muc_anh>" --name <Ten-Phim>
+   # Bản Full (~2:37 — YouTube Shorts, Facebook Reels & Ngày Full TikTok)
+   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<Ten-Phim>/project.json --asset-dir "<thu_muc_anh>" --name <Ten-Phim>-Full
+   # Bản Teaser TikTok (~1:05 — Ngày cắt đoạn kéo traffic sang YouTube/Reels/Bio)
+   python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<Ten-Phim>/project.json --asset-dir "<thu_muc_anh>" --tiktok-teaser --name <Ten-Phim>-TikTok-Teaser
    ```
-3. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**:
-   - Kiểm tra cả **Pha 1 (`0–7s` Hook Card)**, **Pha 2 (`7s+`)**, xác nhận 0 logo Gemini lọt góc phải dưới, nghe kiểm âm giọng `tran-thanh` + nhạc thiền `-14.0 LUFS`.
-   - Xóa sạch 100% `_work_tmp/` và tệp QC tạm ngay sau khi duyệt — chỉ giữ lại **duy nhất 1 file `.mp4`** trong `output\<Ten-Phim>-9x16\<Ten-Phim>-9x16.mp4`.
+3. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**: Kiểm tra Pha 1 (`0–7s`), Pha 2 (`7s+`), cảnh `d<ngày>_callout`, xác nhận 0 logo Gemini, giọng `tran-thanh` `-14.0 LUFS`; xóa sạch 100% `_work_tmp/` & tệp QC tạm — chỉ giữ đúng 1 file `.mp4` mỗi thư mục xuất.
 4. **BẮT BUỘC Gửi Kèm Bộ Đăng Đa Nền Tảng Đầy Đủ 5 Mục Sau Mỗi Video**:
-   - Mỗi lần giao video thành phẩm, luôn gửi kèm sẵn:
-     1. **Title** ngắn gọn (dùng chung TikTok · YouTube Shorts · Facebook Reels)
-     2. **Mô tả ngắn** (2 dòng)
-     3. **Đúng 7 Hashtag dùng chung** (luôn có `#Tamyen360`)
-     4. **1 Sản phẩm Affiliate gợi ý duy nhất** (có sẵn trên TikTok Shop, Shopee, Lazada) + lưu ý gắn an toàn
-     5. **1 Bình luận ghim (Pinned Comment)** chuẩn xưng hô `mình / Tamyen360 — bạn / cả nhà` (tệp `25–48 tuổi`) để hỏi chủ đề tập tiếp theo, xin góp ý giọng đọc & kéo follow.
-5. **Quy Tắc Sống Còn Tránh Gậy Chính Sách TikTok Shop (Đã kiểm chứng thực tế)**:
-   - **KHÔNG gắn trực tiếp giỏ hàng vàng TikTok Shop** vào video chỉ có ảnh hoạt hình tĩnh mà **không hiển thị & không mô tả sản phẩm thật** → TikTok Shop sẽ đánh 2 lỗi tự động: *"Quảng bá không liên quan"* và *"Nội dung không tương tác / dựa vào hình ảnh tĩnh"*.
-   - **Video Cartoon `Tamyen360` chuẩn**: Đăng **KHÔNG gắn giỏ vàng trực tiếp** trên TikTok để ăn trọn đề xuất tự nhiên kéo người xem về **Showcase + Link Bio**; gắn link Shopee/Lazada ở **Bình luận ghim Facebook Reels** & **Mô tả YouTube Shorts**.
-   - **Khi muốn gắn trực tiếp giỏ vàng TikTok Shop**: BẮT BUỘC có **clip quay người/tay thật đang sử dụng sản phẩm** (mở/lật sách, đốt nụ trầm có khói bay, rót trà nóng — video chuyển động thật chiếm >50% phần quảng bá) VÀ **lời đọc mô tả rõ tên, đặc điểm/trải nghiệm thực tế của đúng sản phẩm được liên kết**, đồng thời chạy **Tiền kiểm video** trước khi đăng.
+   1. **Title** ngắn gọn (dùng chung TikTok · YouTube Shorts · Facebook Reels)
+   2. **Mô tả ngắn** (2 dòng)
+   3. **Đúng 7 Hashtag dùng chung** (luôn có `#Tamyen360`)
+   4. **1 Sản phẩm Affiliate gợi ý duy nhất** (có sẵn trên Shopee / Lazada / Bio — **KHÔNG gắn giỏ vàng TikTok Shop trực tiếp**) + gợi ý link Bio/Donate ủng hộ đội ngũ
+   5. **1 Bình luận ghim (Pinned Comment)** chuẩn xưng hô `mình / Tamyen360 — bạn / cả nhà` (`25–48 tuổi`) để kéo follow, hỏi chủ đề tập tiếp theo & xin góp ý giọng đọc.

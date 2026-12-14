@@ -412,17 +412,47 @@ def grade_photo(path, gemini_safe_crop=True):
 
 
 def collect_sorted_assets(asset_dir):
-    """Natural-sort user-generated cartoon scene images (scene_1_xxx, scene 1, 01_xxx -> 1, 2, 3...)."""
+    """Natural-sort user-generated cartoon scene images (d1_scene1..15) and separate optional d<day>_callout image."""
     exts = {".png", ".jpg", ".jpeg", ".webp"}
     files = [p for p in Path(asset_dir).iterdir() if p.is_file() and p.suffix.lower() in exts]
+    callout = None
+    scenes = []
+    for p in files:
+        if "callout" in p.stem.lower():
+            callout = str(p.resolve())
+        else:
+            scenes.append(p)
     def sort_key(p):
         m = re.search(r"scene[\s_-]*(\d+)", p.stem, re.IGNORECASE)
         if m:
             return (int(m.group(1)), p.stem.lower())
         nums = re.findall(r"\d+", p.stem)
         return (int(nums[0]) if nums else 999999, p.stem.lower())
-    files.sort(key=sort_key)
-    return [str(p.resolve()) for p in files]
+    scenes.sort(key=sort_key)
+    ordered = [str(p.resolve()) for p in scenes]
+    if callout:
+        ordered.append(callout)
+    return ordered
+
+
+def draw_callout_badge(frame, lines_text, font_pack):
+    """Draw a sleek antique-gold & jade cross-platform/Bio callout card in the bottom band."""
+    if not lines_text:
+        return
+    draw = ImageDraw.Draw(frame)
+    x0, y0, x1, y1 = 104, 1548, 948, 1732
+    draw.rounded_rectangle([x0, y0, x1, y1], radius=24, fill=(18, 42, 35), outline=(238, 196, 98), width=3)
+    f_main = ImageFont.truetype(font_pack["black"], 33)
+    f_sub = ImageFont.truetype(font_pack["bold"], 27)
+    top_t = lines_text[0]
+    bot_t = lines_text[1] if len(lines_text) > 1 else ""
+    b1 = draw.textbbox((0, 0), top_t, font=f_main)
+    w1, h1 = b1[2] - b1[0], b1[3] - b1[1]
+    draw.text((x0 + (x1 - x0 - w1) // 2 - b1[0], y0 + 36 - b1[1]), top_t, font=f_main, fill=(248, 212, 112))
+    if bot_t:
+        b2 = draw.textbbox((0, 0), bot_t, font=f_sub)
+        w2, h2 = b2[2] - b2[0], b2[3] - b2[1]
+        draw.text((x0 + (x1 - x0 - w2) // 2 - b2[0], y0 + 104 - b2[1]), bot_t, font=f_sub, fill=(252, 248, 238))
 
 
 def ease_in_out_sine(u):
@@ -749,8 +779,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("project_json", type=Path)
     ap.add_argument("--name", required=True, help="Output film slug (without -9x16 suffix)")
-    ap.add_argument("--asset-dir", type=Path, help="Folder of user-generated scene_1, scene_2... cartoon images")
-    ap.add_argument("--no-gemini-crop", action="store_true", help="Disable automatic 9% bottom-right Gemini logo trim")
+    ap.add_argument("--asset-dir", type=Path, help="Folder of user-generated d<day>_scene1..15 + optional d<day>_callout images")
+    ap.add_argument("--tiktok-teaser", action="store_true", help="Render cliffhanger TikTok teaser (~1m05s) ending on d<day>_callout pulling viewers to YouTube/Reels/Bio")
+    ap.add_argument("--no-gemini-crop", action="store_true", help="Disable automatic 14% bottom-right Gemini logo trim")
     ap.add_argument("--keep-work", action="store_true", help="Keep _work_tmp for debugging")
     ap.add_argument("--reuse-voice", action="store_true", help="Reuse existing voice_only.wav + voice_timeline.json")
     args = ap.parse_args()
@@ -760,9 +791,33 @@ def main():
     font_pack = load_font_pack()
     gemini_crop = proj.get("gemini_safe_crop", True) and not args.no_gemini_crop
 
-    # Optional: auto-map sorted scene_1, scene_2... images from --asset-dir or proj["asset_dir"]
+    # If --tiktok-teaser: keep lines up to teaser_cut_lines (default 5) + append teaser_callout_line
+    if args.tiktok_teaser:
+        cut_n = int(proj.get("teaser_cut_lines", max(3, len(proj["lines"]) // 2)))
+        teaser_lines = list(proj["lines"][:cut_n])
+        callout_voice = proj.get("teaser_callout_text") or (
+            "Phần giải mã trọn vẹn và bài tập thực hành chi tiết còn lại, mình đã đăng bản đầy đủ trên kênh YouTube Tâm Yên ba trăm sáu mươi. "
+            "Bạn bấm đường link ở phần Bio trang cá nhân để nghe trọn vẹn và ủng hộ động lực cho đội ngũ ra thêm nhiều tập mới nhé."
+        )
+        callout_cap = proj.get("teaser_callout_caption") or (
+            "Phần giải mã trọn vẹn đã có bản đầy đủ trên YouTube Tamyen360. "
+            "Bấm link Bio để nghe full và ủng hộ động lực cho đội ngũ nhé."
+        )
+        teaser_lines.append({
+            "id": "CALLOUT",
+            "tone": "punchline",
+            "pause_before": 0.25,
+            "pause_after": 0.70,
+            "text": callout_voice,
+            "caption": callout_cap,
+            "is_callout": True,
+        })
+        proj["lines"] = teaser_lines
+
+    # Optional: auto-map sorted d<day>_scene1..N + optional d<day>_callout from --asset-dir
     asset_dir = args.asset_dir or (Path(proj["asset_dir"]) if proj.get("asset_dir") else None)
     sorted_assets = collect_sorted_assets(asset_dir) if asset_dir and asset_dir.is_dir() else []
+    has_callout_img = bool(sorted_assets and "callout" in Path(sorted_assets[-1]).stem.lower())
 
     # 1. Synthesize expressive OmniVoice narration
     tl_p, wav_p = work_dir / "voice_timeline.json", work_dir / "voice_only.wav"
@@ -777,23 +832,41 @@ def main():
     # 2. Build word-level bouncing 3-5 word subtitles
     sub_chunks = build_word_subtitles(proj["lines"], timeline, voice_wav)
 
-    # 3. Assign non-repeating random Ken Burns keyframes
+    # 3. Assign non-repeating random Ken Burns keyframes (pin d<day>_callout strictly to final callout line!)
     rng = random.Random(proj.get("seed", 42))
     motions = ["zoom_in", "pan_right", "zoom_out", "pan_left"]
     scenes, prev_m = [], None
     tl_lines = timeline["lines"]
+    callout_start_t = None
     if sorted_assets:
-        # Evenly distribute user's scene_1..scene_N across total video duration (exact chronological order!)
-        n_sc = len(sorted_assets)
-        for si, mp in enumerate(sorted_assets):
+        story_imgs = sorted_assets[:-1] if has_callout_img else sorted_assets
+        callout_img = sorted_assets[-1] if has_callout_img else None
+        last_is_callout = bool(proj["lines"] and proj["lines"][-1].get("is_callout"))
+        if args.tiktok_teaser and story_imgs:
+            # Use first half of story scenes matching the teaser lines!
+            use_n = max(4, min(len(story_imgs), int(round(len(story_imgs) * 0.52))))
+            story_imgs = story_imgs[:use_n]
+        if callout_img and (last_is_callout or len(tl_lines) >= 2):
+            callout_start_t = float(tl_lines[-1]["start"]) - 0.15
+            story_end = max(1.0, callout_start_t)
+        else:
+            story_end = total_dur
+        n_sc = max(1, len(story_imgs))
+        for si, mp in enumerate(story_imgs):
             im = grade_photo(mp, gemini_safe_crop=gemini_crop)
             m = rng.choice([x for x in motions if x != prev_m])
             prev_m = m
             scenes.append({
-                "im": im,
-                "motion": m,
-                "start": (total_dur * si) / n_sc,
-                "end": (total_dur * (si + 1)) / n_sc,
+                "im": im, "motion": m,
+                "start": (story_end * si) / n_sc,
+                "end": (story_end * (si + 1)) / n_sc,
+            })
+        if callout_img and callout_start_t is not None:
+            scenes.append({
+                "im": grade_photo(callout_img, gemini_safe_crop=gemini_crop),
+                "motion": "zoom_in",
+                "start": callout_start_t,
+                "end": total_dur,
             })
     else:
         for idx, ln in enumerate(proj["lines"]):
@@ -809,6 +882,14 @@ def main():
                     m = rng.choice([x for x in motions if x != prev_m])
                 prev_m = m
                 scenes.append({"im": im, "motion": m, "start": s_start + (span * pi) / k_n, "end": s_start + (span * (pi + 1)) / k_n})
+
+    callout_banner_lines = proj.get("callout_banner")
+    if callout_banner_lines is None and (args.tiktok_teaser or (proj["lines"] and proj["lines"][-1].get("is_callout"))):
+        callout_banner_lines = (
+            ["▶ NGHE FULL TRÊN YOUTUBE: TAMYEN360", "🌿 GÓC AN YÊN & ỦNG HỘ TẠI BIO"]
+            if args.tiktok_teaser
+            else ["🌿 GÓC AN YÊN & ỦNG HỘ ĐỘI NGŨ TẠI BIO", "▶ YOUTUBE & FACEBOOK: TAMYEN360"]
+        )
 
     # 4. Build Brand Assets (Tamyen360 dual-phase OR classic)
     brand_mode = proj.get("brand", "tamyen360")
@@ -895,6 +976,8 @@ def main():
                     ch = sub_chunks[sub_ptr]
                     if ch["start"] - 0.04 <= t <= ch["end"]:
                         draw_bouncing_subtitle(p2_frame, ch, t, font_pack["black"], font_cache)
+                if callout_banner_lines and callout_start_t is not None and t >= callout_start_t:
+                    draw_callout_badge(p2_frame, callout_banner_lines, font_pack)
 
             if p1_frame is not None and p2_frame is not None:
                 blend_a = ease_in_out_sine((t - (hook_dur - trans_sec * 0.5)) / (trans_sec * 1.5))
