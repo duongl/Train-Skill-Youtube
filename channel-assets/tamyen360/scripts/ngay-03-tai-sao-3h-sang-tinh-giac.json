@@ -1,0 +1,60 @@
+{
+  "brand": "tamyen360",
+  "voice": "tran-thanh",
+  "gemini_safe_crop": true,
+  "hook_duration_sec": 7.0,
+  "pillar_tag": "TÂM LÝ ĐỜI THƯỜNG",
+  "hook_card_text": "Tại sao đúng [3 giờ sáng] bạn hay *tỉnh giấc* và suy nghĩ mông lung? Hiểu [3 nguyên nhân] này để thả lỏng tâm trí và ngủ sâu!",
+  "title_rich": "TẠI SAO [3 GIỜ SÁNG] BẠN HAY *TỈNH GIẤC* LO ÂU?",
+  "seed": 363,
+  "lines": [
+    {
+      "id": "S01", "tone": "chapter_title", "pause_before": 0.25, "pause_after": 0.65,
+      "text": "Bạn có bao giờ giật mình tỉnh giấc giữa đêm khuya, nhìn đồng hồ thấy đúng khoảng ba giờ sáng, rồi hàng trăm suy nghĩ bỗng ùa về không sao ngủ lại được?"
+    },
+    {
+      "id": "S02", "tone": "serious", "pause_before": 0.14, "pause_after": 0.70,
+      "text": "Ban ngày mọi chuyện tưởng như đã qua đi, nhưng kỳ lạ thay, cứ đến ba giờ sáng, những nỗi lo về tiền bạc, công việc, hay một câu nói lỡ lời năm cũ lại trở nên nặng nề gấp nhiều lần. Thực ra, đây không phải chuyện tâm linh đáng sợ gì cả."
+    },
+    {
+      "id": "S03", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "text": "Lý do thứ nhất, vào khoảng ba đến bốn giờ sáng, cơ thể bắt đầu giảm hormone ngủ sâu và nhẹ nhàng tăng hormone tỉnh táo để chuẩn bị cho ngày mới. Lúc này phần lý trí còn đang ngủ, nhưng vùng cảm xúc lo âu lại thức dậy trước."
+    },
+    {
+      "id": "S04", "tone": "normal", "pause_before": 0.14, "pause_after": 0.68,
+      "text": "Vì thế chỉ một chuyện nhỏ xíu thôi cũng bị tâm trí phóng đại thành gánh nặng khủng khiếp. Đừng tin những suy nghĩ tiêu cực xuất hiện lúc ba giờ sáng, vì khi ấy bộ não của bạn đang mệt chứ cuộc đời chưa hề bế tắc."
+    },
+    {
+      "id": "S05", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "text": "Lý do thứ hai dưới góc nhìn nhà Phật, đó là dấu hiệu của những cảm xúc bạn đã cố nén xuống suốt cả ngày. Ban ngày bạn mải miết chạy theo công việc, mỉm cười gồng gánh và không cho phép mình yếu lòng."
+    },
+    {
+      "id": "S06", "tone": "serious", "pause_before": 0.14, "pause_after": 0.70,
+      "text": "Đến khi màn đêm buông xuống, mọi tiếng ồn bên ngoài tắt hẳn, những mệt mỏi bị dồn nén ấy mới tìm đường gõ cửa để nhắc bạn rằng, đã đến lúc bạn cần quan tâm và vỗ về chính mình nhiều hơn."
+    },
+    {
+      "id": "S07", "tone": "chapter_title", "pause_before": 0.20, "pause_after": 0.55,
+      "text": "Lý do thứ ba, thói quen cầm điện thoại ngay khi vừa mở mắt chính là kẻ thù lớn nhất của giấc ngủ. Ánh sáng xanh từ màn hình lập tức đánh lừa não bộ rằng trời đã sáng, khiến nhịp tim tăng lên và giấc ngủ tan biến hoàn toàn."
+    },
+    {
+      "id": "S08", "tone": "normal", "pause_before": 0.15, "pause_after": 0.68,
+      "text": "Vậy nếu đêm nay lỡ tỉnh giấc lúc ba giờ sáng, bạn hãy thử ngay bài tập thở tỉnh thức ba bước rất nhẹ nhàng này. Bước một, tuyệt đối không xem điện thoại và không nhìn đồng hồ để tránh tự tạo áp lực."
+    },
+    {
+      "id": "S09", "tone": "normal", "pause_before": 0.14, "pause_after": 0.68,
+      "text": "Bước hai, đặt nhẹ một bàn tay lên bụng, hít vào thật chậm trong bốn giây, cảm nhận bụng phồng lên, rồi thở ra thật êm trong sáu giây như đang thả trôi mọi muộn phiền theo làn hơi thở."
+    },
+    {
+      "id": "S10", "tone": "serious", "pause_before": 0.16, "pause_after": 0.72,
+      "text": "Bước ba, hãy nhủ thầm với chính mình một câu thật dịu dàng. Mọi việc của ngày mai cứ để sáng mai đủ sáng suốt rồi giải quyết, còn lúc này nhiệm vụ duy nhất của mình là được nghỉ ngơi bình an."
+    },
+    {
+      "id": "S11", "tone": "normal", "pause_before": 0.16, "pause_after": 0.68,
+      "text": "Chỉ sau năm đến bảy nhịp thở chậm và sâu như vậy, nhịp tim sẽ chậm lại, hệ thần kinh dần dịu xuống, đôi vai buông thõng thả lỏng và giấc ngủ êm đềm sẽ tự nhiên quay trở lại mà bạn không cần cố ép buộc hay lo lắng thêm nữa."
+    },
+    {
+      "id": "S12", "tone": "punchline", "pause_before": 0.25, "pause_after": 0.75,
+      "text": "Đêm khuya là để chữa lành, không phải để tự dằn vặt bản thân. Chúc bạn từ đêm nay luôn có những giấc ngủ thật sâu và thức dậy với một trái tim nhẹ nhõm. Bạn có hay tỉnh giấc lúc ba giờ sáng không? Hãy để lại một chữ An Yên dưới bình luận nhé."
+    }
+  ]
+}

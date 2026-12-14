@@ -71,3 +71,5 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 3. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**:
    - Kiểm tra cả **Pha 1 (`0–7s` Hook Card)**, **Pha 2 (`7s+`)**, xác nhận 0 logo Gemini lọt góc phải dưới, nghe kiểm âm giọng `tran-thanh` + nhạc thiền `-14.0 LUFS`.
    - Xóa sạch 100% `_work_tmp/` và tệp QC tạm ngay sau khi duyệt — chỉ giữ lại **duy nhất 1 file `.mp4`** trong `output\<Ten-Phim>-9x16\<Ten-Phim>-9x16.mp4`.
+4. **BẮT BUỘC Gửi Kèm Bộ Đăng Đa Nền Tảng Sau Mỗi Video**:
+   - Mỗi lần giao video thành phẩm, luôn gửi kèm sẵn **1 Title ngắn gọn cuốn hút + 1 Mô tả ngắn 2 dòng + đúng 7 Hashtag dùng chung** cho cả **TikTok, YouTube Shorts và Facebook Reels** (có `#Tamyen360`).
