@@ -92,5 +92,5 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
 
       #Tamyen360 #<tag2> #<tag3> #<tag4> #<tag5> #<tag6> #<tag7>
       ```
-   3. **1 Sản phẩm Affiliate gợi ý duy nhất** (có sẵn trên Shopee / Lazada / Bio — **KHÔNG gắn giỏ vàng TikTok Shop trực tiếp**) + gợi ý link Bio/Donate ủng hộ đội ngũ
-   4. **1 Bình luận ghim (Pinned Comment)** chuẩn xưng hô `mình / Tamyen360 — bạn / cả nhà` (`25–48 tuổi`) để kéo follow, hỏi chủ đề tập tiếp theo & xin góp ý giọng đọc.
+   3. **1 Sản phẩm Affiliate gợi ý duy nhất** (ghi riêng để người dùng tự gắn link ở Bio/Shopee/Lazada — **KHÔNG gắn giỏ vàng TikTok Shop trực tiếp**).
+   4. **1 Bình luận ghim (Pinned Comment) thuần tương tác cho kênh**: chuẩn xưng hô `mình / Tamyen360 — bạn / cả nhà` (`25–48 tuổi`), **TUYỆT ĐỐI KHÔNG kêu gọi mua hàng hay nhắc sản phẩm affiliate** — chỉ hỏi cảm nhận, khơi gợi bình luận, hỏi chủ đề tập tiếp theo, xin góp ý giọng đọc và mời theo dõi kênh / ghé Bio nghe bản đầy đủ (với bản TikTok Ngắn).
