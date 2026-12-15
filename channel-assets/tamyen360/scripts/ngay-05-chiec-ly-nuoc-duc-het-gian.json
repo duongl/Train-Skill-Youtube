@@ -1,0 +1,62 @@
+{
+  "brand": "tamyen360",
+  "voice": "tran-thanh",
+  "gemini_safe_crop": true,
+  "hook_duration_sec": 7.0,
+  "pillar_tag": "CHUYỆN THIỀN",
+  "hook_card_text": "Câu chuyện [chiếc ly nước đục] dạy bạn cách *hết giận* chỉ trong [30 giây]! Nghe xong bỗng thấy lòng nhẹ ~an nhiên~!",
+  "title_rich": "CHUYỆN [LY NƯỚC ĐỤC] DẠY CÁCH *HẾT GIẬN* TRONG [30 GIÂY]!",
+  "seed": 365,
+  "teaser_cut_lines": 5,
+  "teaser_callout_text": "Vì sao người càng cố giải quyết khi đang nóng giận lại càng làm mọi thứ rối tung hơn? Phần giải mã trọn vẹn cùng bài tập ba mươi giây lắng tâm của vị thiền sư đã có bản đầy đủ trên YouTube và Facebook Tâm Yên ba trăm sáu mươi. Bạn bấm link ở phần Bio để nghe full và ủng hộ động lực cho đội ngũ nhé.",
+  "lines": [
+    {
+      "id": "S01", "tone": "chapter_title", "pause_before": 0.16, "pause_after": 0.44,
+      "text": "Có bao giờ chỉ vì một câu nói vô tình hay một chuyện nhỏ xíu mà cơn nóng giận bùng lên, khiến bạn lỡ lời làm tổn thương đúng người mình thương yêu nhất không?"
+    },
+    {
+      "id": "S02", "tone": "serious", "pause_before": 0.10, "pause_after": 0.46,
+      "text": "Hôm nay mình kể bạn nghe một câu chuyện thiền rất ngắn về chiếc ly nước đục, nhưng lại ẩn chứa bí quyết giúp hóa giải cơn giận chỉ trong vỏn vẹn ba mươi giây."
+    },
+    {
+      "id": "S03", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Ngày nọ, một chàng trai trẻ hớt hải chạy lên chùa tìm vị thiền sư trong bộ dạng giận dữ, mặt đỏ bừng và hơi thở gấp gáp. Anh ta vừa bị đồng nghiệp hiểu lầm nặng nề và chỉ muốn quay lại ăn thua đủ cho hả dạ."
+    },
+    {
+      "id": "S04", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Vị thiền sư chẳng hề khuyên nhủ lấy một lời. Thầy chỉ thong thả múc một ly nước suối rồi thả vào đó một nắm đất mịn, lấy chiếc đũa gỗ khuấy thật mạnh cho nước đục ngầu lên rồi hỏi chàng trai, làm sao để ly nước này trong trở lại nhanh nhất?"
+    },
+    {
+      "id": "S05", "tone": "serious", "pause_before": 0.12, "pause_after": 0.46,
+      "text": "Chàng trai vội vàng đưa tay cầm chiếc đũa khuấy ngược lại để lắng cặn, rồi nghiêng ly cố gạn bỏ đất, nhưng kỳ lạ thay, anh ta càng đụng vào thì bùn đất càng cuộn lên, ly nước ngày càng đục ngầu chẳng nhìn thấy đáy."
+    },
+    {
+      "id": "S06", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Lúc ấy, vị thiền sư mới nhẹ nhàng cầm lấy ly nước đặt yên lên bàn gỗ, mỉm cười bảo, con đừng làm gì cả, cứ ngồi yên hít thở và nhìn ly nước này trong ba mươi giây thôi."
+    },
+    {
+      "id": "S07", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Quả nhiên, khi không còn bàn tay nào khuấy động nữa, từng hạt đất nặng dần tự chìm xuống đáy ly, trả lại tầng nước trong vắt đến kỳ diệu. Vị thiền sư nhìn thẳng vào mắt chàng trai và nói chậm rãi."
+    },
+    {
+      "id": "S08", "tone": "serious", "pause_before": 0.12, "pause_after": 0.46,
+      "text": "Tâm trí của con khi nổi giận cũng hệt như chiếc ly nước đục kia vậy. Càng cố nói ngay, càng cố phân bua hay phản ứng ngay trong lúc bực tức, thì cặn sân hận càng cuộn trào, khiến con chẳng thể nhìn thấy sự thật."
+    },
+    {
+      "id": "S09", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Khoa học thần kinh hiện đại cũng chứng minh điều tương tự. Một làn sóng cảm xúc giận dữ sinh hóa trong cơ thể thật ra chỉ kéo dài vài chục giây ngắn ngủi, nếu ta không tiếp tục dùng suy nghĩ tiêu cực để khuấy nó lên."
+    },
+    {
+      "id": "S10", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Vì vậy, lần tới khi cảm thấy lửa giận sắp bùng lên trong ngực, bạn hãy thử ngay quy tắc đặt ly nước xuống trong ba mươi giây. Khóa miệng lại, buông điện thoại xuống, không nhắn tin, không trả lời vội."
+    },
+    {
+      "id": "S11", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Hãy uống một ngụm nước mát và đếm chậm ba nhịp thở sâu. Chỉ sau ba mươi giây tĩnh lặng ấy, lớp bùn cảm xúc tự khắc lắng xuống, lý trí sáng suốt quay về và bạn sẽ tránh được những lời nói khiến mình hối hận cả đời."
+    },
+    {
+      "id": "S12", "tone": "punchline", "pause_before": 0.16, "pause_after": 0.48, "is_callout": true,
+      "text": "Nước muốn trong thì phải để yên, tâm muốn sáng thì đừng vội phản ứng. Nếu muốn học thêm cách ôm ấp cơn giận từ cuốn sách Giận của thiền sư Thích Nhất Hạnh và ủng hộ động lực cho đội ngũ Tâm Yên ba trăm sáu mươi, mình có để sẵn trong Góc An Yên ở phần Bio nhé."
+    }
+  ]
+}

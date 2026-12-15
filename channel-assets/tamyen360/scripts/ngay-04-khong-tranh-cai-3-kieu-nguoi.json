@@ -1,0 +1,60 @@
+{
+  "brand": "tamyen360",
+  "voice": "tran-thanh",
+  "gemini_safe_crop": true,
+  "hook_duration_sec": 7.0,
+  "pillar_tag": "TÂM LÝ ĐỜI THƯỜNG",
+  "hook_card_text": "Người [từng trải] không bao giờ *tranh cãi* đúng sai với [3 kiểu người] này! Biết sớm để giữ trọn ~bình an~ cho mình!",
+  "title_rich": "NGƯỜI [TỪNG TRẢI] KHÔNG *TRANH CÃI* VỚI [3 KIỂU NGƯỜI] NÀY!",
+  "seed": 364,
+  "lines": [
+    {
+      "id": "S01", "tone": "chapter_title", "pause_before": 0.16, "pause_after": 0.44,
+      "text": "Có bao giờ bạn cố giải thích hết lời với một ai đó, nói đến khản cả giọng, cuối cùng chuyện chẳng đi tới đâu mà chỉ thấy chính mình kiệt sức và bực bội không?"
+    },
+    {
+      "id": "S02", "tone": "serious", "pause_before": 0.10, "pause_after": 0.46,
+      "text": "Càng trưởng thành và đi qua nhiều va vấp, người từng trải càng nhận ra một sự thật rất nhẹ lòng. Không phải cuộc tranh luận nào cũng cần phải thắng, và không phải ai cũng xứng đáng để bạn tiêu hao nguồn năng lượng quý giá của mình."
+    },
+    {
+      "id": "S03", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Trong nhà Phật, sự im lặng đúng lúc không phải là yếu đuối hay chịu thua, mà là đỉnh cao của trí tuệ biết giữ tâm bình an. Đặc biệt, người từng trải sẽ không bao giờ tranh cãi đúng sai với ba kiểu người sau đây."
+    },
+    {
+      "id": "S04", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Kiểu người thứ nhất, người chỉ muốn thắng chứ không hề muốn hiểu. Trong mắt họ, cuộc trò chuyện không phải là nơi để hai bên lắng nghe nhau, mà là một sàn đấu để chứng minh mình luôn đúng."
+    },
+    {
+      "id": "S05", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Dù bạn có đưa ra bao nhiêu lý lẽ xác đáng hay bằng chứng rõ ràng, họ vẫn sẽ tìm cách bẻ cong câu chữ hoặc chuyển hướng công kích cá nhân. Thắng họ trong một cuộc cãi vã, bạn cũng chẳng nhận được gì ngoài sự mệt mỏi kéo dài cả ngày."
+    },
+    {
+      "id": "S06", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Kiểu người thứ hai, người vốn đã có sẵn định kiến không ưa bạn trong lòng. Khi một người đã chọn nhìn bạn qua lăng kính nghi ngờ, thì lời giải thích chân thành nhất cũng bị họ xem là ngụy biện."
+    },
+    {
+      "id": "S07", "tone": "serious", "pause_before": 0.10, "pause_after": 0.46,
+      "text": "Bạn nói nhỏ họ bảo bạn chột dạ, bạn nói rõ họ lại bảo bạn hiếu thắng. Thay vì tốn công thanh minh với người không bao giờ chịu tin, hãy để thời gian và chính cách sống tử tế của bạn trả lời."
+    },
+    {
+      "id": "S08", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Kiểu người thứ ba, người đang ở đỉnh điểm của cơn nóng giận. Khi lửa giận đang bốc cao, phần lý trí trong não bộ gần như đóng lại hoàn toàn, chỉ còn cái tôi bị tổn thương đang lên tiếng."
+    },
+    {
+      "id": "S09", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Cố phân tích đúng sai ngay lúc ấy chẳng khác nào đổ thêm dầu vào ngọn lửa đang cháy. Người khôn ngoan sẽ chọn lùi lại một bước, giữ hơi thở thật êm và đợi cơn bão đi qua rồi mới nhẹ nhàng trò chuyện."
+    },
+    {
+      "id": "S10", "tone": "serious", "pause_before": 0.12, "pause_after": 0.46,
+      "text": "Hãy nhớ câu chuyện về hổ và lừa từng tranh cãi xem cỏ màu xanh hay màu đỏ. Cuối cùng con hổ vẫn bị phạt, không phải vì nó sai, mà vì nó đã phí thời gian quý báu của một chúa sơn lâm để cãi nhau với sự cố chấp."
+    },
+    {
+      "id": "S11", "tone": "normal", "pause_before": 0.12, "pause_after": 0.44,
+      "text": "Từ hôm nay, mỗi khi gặp một trong ba kiểu người này, bạn chỉ cần mỉm cười gật nhẹ, buông một câu đơn giản rằng, góc nhìn của bạn cũng thú vị đó, rồi bình thản quay về chăm sóc công việc và bình yên của chính mình."
+    },
+    {
+      "id": "S12", "tone": "punchline", "pause_before": 0.16, "pause_after": 0.48, "is_callout": true,
+      "text": "Sự bình an của bạn luôn đắt giá hơn việc chứng minh mình đúng. Nếu bạn muốn đọc sâu hơn từ cuốn Càng Bình Tĩnh Càng Hạnh Phúc và ủng hộ thêm động lực cho đội ngũ Tâm Yên ba trăm sáu mươi, mình có để sẵn trong Góc An Yên ở phần Bio nhé."
+    }
+  ]
+}

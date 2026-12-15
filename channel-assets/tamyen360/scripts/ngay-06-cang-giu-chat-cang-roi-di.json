@@ -1,0 +1,62 @@
+{
+  "brand": "tamyen360",
+  "voice": "tran-thanh",
+  "gemini_safe_crop": true,
+  "hook_duration_sec": 7.0,
+  "pillar_tag": "TÂM LÝ ĐỜI THƯỜNG",
+  "hook_card_text": "Càng cố [giữ chặt] một người, tại sao họ càng muốn *rời đi*? Hiểu [3 nghịch lý] này để yêu trong ~tự do~ và bình an!",
+  "title_rich": "CÀNG CỐ [GIỮ CHẶT], TẠI SAO HỌ CÀNG MUỐN *RỜI ĐI*?",
+  "seed": 366,
+  "teaser_cut_lines": 5,
+  "teaser_callout_text": "Vậy làm sao để yêu thương thật sâu mà không làm đối phương ngột ngạt, cũng không đánh mất chính mình? Phần giải mã trọn vẹn cùng ba cách yêu trong sự tự do tỉnh thức đã có bản đầy đủ trên YouTube và Facebook Tâm Yên ba trăm sáu mươi. Bạn bấm link ở phần Bio để nghe full và ủng hộ động lực cho đội ngũ nhé.",
+  "lines": [
+    {
+      "id": "S01", "tone": "chapter_title", "pause_before": 0.16, "pause_after": 0.44,
+      "text": "Tại sao trong tình yêu hay các mối quan hệ thân thiết, người càng sợ mất, càng cố nắm giữ thật chặt, thì cuối cùng lại càng đẩy người kia đi xa hơn?"
+    },
+    {
+      "id": "S02", "tone": "serious", "pause_before": 0.10, "pause_after": 0.46,
+      "text": "Có những tối bạn ngồi nhìn màn hình điện thoại đợi một dòng tin nhắn, lòng vừa thương vừa bất an, tự hỏi mình dành hết cả thế giới cho họ mà sao họ ngày càng lạnh nhạt và muốn thu mình lại."
+    },
+    {
+      "id": "S03", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Trong nhà Phật, tình thương đích thực luôn đi liền với không gian tự do. Khi yêu thương biến thành sự bám chấp và kiểm soát, nó không còn là ngọn đèn sưởi ấm nữa, mà vô tình trở thành chiếc lồng khiến cả hai cùng nghẹt thở."
+    },
+    {
+      "id": "S04", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Nghịch lý thứ nhất, nắm chặt thực chất không xuất phát từ tình yêu, mà xuất phát từ nỗi sợ hãi bên trong bạn. Bạn sợ cô đơn, sợ bị bỏ rơi, nên mới muốn đối phương lúc nào cũng phải chứng minh rằng họ thuộc về mình."
+    },
+    {
+      "id": "S05", "tone": "serious", "pause_before": 0.10, "pause_after": 0.46,
+      "text": "Nhưng con người có một bản năng tâm lý rất mạnh. Bất cứ ai khi cảm thấy mình đang bị giám sát và tước đi quyền tự thở, dù ban đầu thương bạn đến mấy, trong tiềm thức họ vẫn sẽ tìm cách chạy trốn để bảo vệ sự tự do."
+    },
+    {
+      "id": "S06", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Nghịch lý thứ hai, hãy hình dung bạn đang cầm một nắm cát mịn trong lòng bàn tay. Khi bạn mở nhẹ bàn tay ra, từng hạt cát nằm yên bình trọn vẹn. Nhưng ngay lúc bạn siết thật chặt vì sợ mất, cát lại chảy tuột qua kẽ ngón tay nhanh nhất."
+    },
+    {
+      "id": "S07", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Nghịch lý thứ ba, khi bạn đặt toàn bộ hạnh phúc đời mình lên vai một người khác, vô tình bạn đang bắt họ gánh một áp lực khổng lồ. Mà tình yêu chỉ có thể lớn lên trong niềm vui nhẹ nhàng, chứ không thể sống sót dưới cảm giác nghĩa vụ nặng nề."
+    },
+    {
+      "id": "S08", "tone": "serious", "pause_before": 0.12, "pause_after": 0.46,
+      "text": "Hơn nữa, khi bạn mải miết chạy theo giữ người khác mà quên chăm sóc khu vườn của chính mình, ánh sáng rạng rỡ từng khiến họ rung động nơi bạn cũng dần tắt đi."
+    },
+    {
+      "id": "S09", "tone": "chapter_title", "pause_before": 0.14, "pause_after": 0.38,
+      "text": "Vậy nên, muốn một người tự nguyện ở lại bên mình thật lâu, bạn hãy thực hành ba điều dịu dàng này. Thứ nhất, trả lại không gian riêng cho cả hai để mỗi người vẫn có thế giới, bạn bè và nhịp thở riêng."
+    },
+    {
+      "id": "S10", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Thứ hai, hãy quay về xây dựng cuộc sống thú vị và bình yên cho chính mình. Khi bạn tự tỏa hương như một khu vườn đầy nắng, người phù hợp sẽ tự khắc muốn dừng chân mà bạn chẳng cần níu kéo."
+    },
+    {
+      "id": "S11", "tone": "normal", "pause_before": 0.10, "pause_after": 0.44,
+      "text": "Thứ ba, hãy học cách tin vào nhân duyên. Người thật sự thuộc về bạn sẽ chọn ở lại ngay cả khi cánh cửa luôn mở rộng, còn người đã muốn rời đi thì dù có khóa trăm lớp cũng chẳng thể giữ lòng họ lại."
+    },
+    {
+      "id": "S12", "tone": "punchline", "pause_before": 0.16, "pause_after": 0.48, "is_callout": true,
+      "text": "Yêu thương đẹp nhất là khi ta mở nhẹ bàn tay để cả hai cùng được tự do và bình an. Mỗi tối thả lỏng lòng mình bên chút hương trầm dịu nhẹ cũng giúp tâm lắng lại rất nhiều, mình có để gợi ý trong Góc An Yên và ủng hộ động lực cho đội ngũ Tâm Yên ba trăm sáu mươi ở phần Bio nhé."
+    }
+  ]
+}
