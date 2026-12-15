@@ -77,9 +77,20 @@ Skill chuyên dụng để biến **bất kỳ đoạn văn / bài giảng / l�
    python .agents/skills/video-phat-giao-triet-ly/scripts/build_video.py _work_tmp/<slug>/project.json --asset-dir "<thu_muc_anh>" --tiktok-teaser --exact-name --name "Ngay 02 - TikTok Ngan"
    ```
 3. **QC Thành Phẩm & Xóa Sạch 100% File Tạm**: Kiểm tra Pha 1 (`0–7s`), Pha 2 (`7s+`), cảnh `d<ngày>_callout`, xác nhận 0 logo Gemini, giọng `tran-thanh` `-14.0 LUFS`; xóa sạch 100% `_work_tmp/` & tệp QC tạm — chỉ giữ đúng 1 file `.mp4` mỗi thư mục xuất.
-4. **BẮT BUỘC Gửi Kèm Bộ Đăng Đa Nền Tảng Đầy Đủ 5 Mục Sau Mỗi Video**:
-   1. **Title** ngắn gọn (dùng chung TikTok · YouTube Shorts · Facebook Reels)
-   2. **Mô tả ngắn** (2 dòng)
-   3. **Đúng 7 Hashtag dùng chung** (luôn có `#Tamyen360`)
-   4. **1 Sản phẩm Affiliate gợi ý duy nhất** (có sẵn trên Shopee / Lazada / Bio — **KHÔNG gắn giỏ vàng TikTok Shop trực tiếp**) + gợi ý link Bio/Donate ủng hộ đội ngũ
-   5. **1 Bình luận ghim (Pinned Comment)** chuẩn xưng hô `mình / Tamyen360 — bạn / cả nhà` (`25–48 tuổi`) để kéo follow, hỏi chủ đề tập tiếp theo & xin góp ý giọng đọc.
+4. **BẮT BUỘC Gửi Kèm Bộ Đăng Đa Nền Tảng Đầy Đủ 5 Mục Sau Mỗi Video (Copy 1 Click)**:
+   1. **Title chuẩn**:
+      - YouTube Shorts & Facebook Reels: `<Tiêu đề ngắn gọn> | Tamyen360`
+      - TikTok: `<Tiêu đề ngắn gọn>`
+   2. **Khối Mô tả + Link xuống từng dòng + Đúng 7 Hashtag GOM CHUNG 1 Ô COPY DUY NHẤT** (tuyệt đối KHÔNG nối ngang link bằng dấu `|`, luôn có `#Tamyen360` và tách riêng bản TikTok Teaser vs bản Full YouTube/Facebook):
+      ```text
+      <1–2 câu mô tả ngắn chạm tâm lý> 🌿
+
+      🌿 Góc An Yên & ủng hộ động lực cho đội ngũ Tamyen360: https://beacons.ai/tamyen360
+      ▶️ YouTube: https://www.youtube.com/@tamyen360
+      📘 Facebook: https://www.facebook.com/tamyen360
+      🎵 TikTok: https://www.tiktok.com/@tamyen360
+
+      #Tamyen360 #<tag2> #<tag3> #<tag4> #<tag5> #<tag6> #<tag7>
+      ```
+   3. **1 Sản phẩm Affiliate gợi ý duy nhất** (có sẵn trên Shopee / Lazada / Bio — **KHÔNG gắn giỏ vàng TikTok Shop trực tiếp**) + gợi ý link Bio/Donate ủng hộ đội ngũ
+   4. **1 Bình luận ghim (Pinned Comment)** chuẩn xưng hô `mình / Tamyen360 — bạn / cả nhà` (`25–48 tuổi`) để kéo follow, hỏi chủ đề tập tiếp theo & xin góp ý giọng đọc.
