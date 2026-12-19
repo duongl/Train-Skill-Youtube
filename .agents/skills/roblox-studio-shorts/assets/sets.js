@@ -101,7 +101,29 @@ export function buildSets(root,signs={}){
  }
  for(let i=-2;i<=2;i++)for(let y=0;y<4;y++)parcel(room,i*2.02,.63+1.55*y,-8.9)
  label(room,'KHO ĐỒ THẤT LẠC',0,6.93,-9,7.65,1)
- return {bakery,room,town,shop,stop,bus}
+ const platform=group(town), train=group(platform,0,0,-7)
+ box(platform,'#24304a',0,.045,-7,80,.08,7.2)
+ box(platform,'#ffc34f',0,.025,-2.8,80,.05,.26)
+ for(const z of [-8.2,-5.8])box(platform,'#94a4ba',0,.2,z,80,.22,.16)
+ for(const x of [-7,7]){
+  cyl(platform,'#243751',x,4,-2,.3,8,.3)
+  box(platform,lamp,x,6.8,-1.77,.9,.44,.32)
+ }
+ box(platform,'#213350',0,8,-2,22,.28,4)
+ label(platform,signs.station||'SÂN GA',0,6.94,-1.88,4.1,1.08,'#155568','#fff8db')
+ for(const x of [-8,8]){
+  box(train,'#236e88',x,3.45,0,15.8,5.4,4.2)
+  box(train,'#ecd6ae',x,4.58,.05,15.85,2.62,4.22)
+  box(train,'#cf4937',x,2.88,2.14,15.8,.36,.15)
+  box(train,'#18324e',x,6.12,0,15.9,.42,4.3)
+  for(const j of [-6,-3,0,3,6]){
+   box(train,'#14233e',x+j,4.62,2.23,2.56,2.08,.14)
+   box(train,j===0?lamp:'#6aa0bc',x+j,4.62,2.32,2.28,1.82,.06)
+   box(train,'#21314b',x+j,4.62,2.36,.09,1.92,.08)
+  }
+  for(const j of [-6,-4,4,6])cyl(train,'#121b29',x+j,.83,1.48,1.36,.42,1.36).rotation.x=PI/2
+ }
+ return {bakery,room,town,shop,stop,bus,platform,train}
 }
 export function props(root,signs={}){
  const all={}
@@ -166,9 +188,13 @@ export function props(root,signs={}){
  const lantern=all.lantern=group(root)
  cyl(lantern,'#2a2232',0,.62,0,.78,.18,.78)
  cyl(lantern,'#2a2232',0,-.56,0,.84,.18,.84)
- cyl(lantern,lamp,0,.03,0,.64,1.02,.64)
+ const bulb=cyl(lantern,lamp.clone(),0,.03,0,.64,1.02,.64)
+ const post=group(root,-1.28,0,1.32)
+ cyl(post,'#27334a',0,1.22,0,.16,2.48,.16)
+ cyl(post,'#141d32',0,.09,0,.78,.18,.78)
+ cyl(post,'#bc7b31',0,2.44,0,.94,.14,.94)
  for(let a=0;a<4;a++)box(lantern,'#2a2232',sin(a*PI/2)*.34,.03,cos(a*PI/2)*.34,.07,1.12,.07)
  at(lantern,new T.Mesh(new T.TorusGeometry(.26,.045,8,18,PI),new T.MeshStandardMaterial({color:'#e8b84b',metalness:.6,roughness:.3})),0,.72,0)
 
- return {all,hour,hand,lid,sparks,tops}
+ return {all,hour,hand,lid,sparks,tops,bulb,post}
 }

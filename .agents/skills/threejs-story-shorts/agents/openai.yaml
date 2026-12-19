@@ -1,0 +1,4 @@
+interface:
+  display_name: "Three.js Story Shorts"
+  short_description: "Dựng Shorts 3D bằng Three.js, đổi nhạc theo tình tiết"
+  default_prompt: "Dùng $threejs-story-shorts để viết một Shorts 3D mới, gợi ý ba hook, chọn dàn vai và gắn nhạc vào các điểm đổi cảm xúc."

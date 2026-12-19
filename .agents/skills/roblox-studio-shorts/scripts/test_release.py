@@ -18,7 +18,7 @@ class FilmChecks(unittest.TestCase):
                 neutral(unicodedata.normalize('NFD',words))
 
     def test_defaults(self):
-        for path in [ASSETS/'demonstration.json',CAST/'storyboard/phut-thu-sau-muoi-mot.json']:
+        for path in [ASSETS/'demonstration.json',CAST/'storyboard/thi-tran-cam-noi-doi.json']:
             for line in read(path)['lines']:
                 neutral(line['text'])
                 for key in ['move','reveal']:
@@ -29,7 +29,7 @@ class FilmChecks(unittest.TestCase):
 
     def test_costumes(self):
         code=(ASSETS/'cast.js').read_text(encoding='utf8')
-        self.assertNotRegex(code[code.index('function hairdo'):],r'\blabel\s*\(')
+        self.assertNotRegex(code[code.index('function styleCharacter'):],r'\blabel\s*\(')
         self.assertIn('BeVietnamPro-Black.ttf',code)
         self.assertTrue((ASSETS/'BeVietnamPro-Black.ttf').is_file())
         for path in ASSETS.glob('*.js'):

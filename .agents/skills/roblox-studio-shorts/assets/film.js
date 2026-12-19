@@ -5,6 +5,8 @@ import {buildSets,props} from './sets.js'
 
 const root=new T.Scene(),cam=new T.PerspectiveCamera(42,9/16,.12,110)
 const renderer=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,powerPreference:'high-performance'})
+const gl=renderer.getContext()
+window.graphics={three:T.REVISION,api:gl.getParameter(gl.VERSION)}
 renderer.setSize(1080,1920)
 renderer.outputColorSpace=T.SRGBColorSpace
 renderer.toneMapping=T.ACESFilmicToneMapping
@@ -46,10 +48,14 @@ function compose(t,layouts=false){
  const duo=!(jump&&line.afterActor)&&actor!==action&&actors[action]
  const actMotion=(jump&&line.afterAction)?line.afterAction:(duo?(line.leadAction||'explain'):(jump&&line.fx==='wait'?'sit':action))
  const run=actMotion==='run'||actMotion==='sprint'||actMotion==='chase', kid=actors[actor].kid
- const subDt=jump?Math.max(0,e):dt
- const subU=jump?Math.min(1,Math.max(0,e/Math.max(.12,end-hit))):Math.min(1,dt/Math.max(.12,(line.cue?hit:end)-start))
+ const continuous=line.moveFrom&&!line.afterAction&&!line.afterActor
+ const subDt=continuous?dt:jump?Math.max(0,e):dt
+ const subU=continuous?u:jump?Math.min(1,Math.max(0,e/Math.max(.12,end-hit))):Math.min(1,dt/Math.max(.12,(line.cue?hit:end)-start))
  const dir=i%2?1:-1
- stage.town.visible=set==='road'||set==='stop'
+ stage.town.visible=set==='road'||set==='stop'||set==='station'
+ stage.platform.visible=set==='station'
+ stage.train.visible=line.train==='parked'||line.train==='depart'
+ stage.train.position.x=line.train==='depart'?30*Math.pow(Math.min(1,Math.max(0,e)/Math.max(.1,end-hit)),1.5):0
  stage.stop.visible=set==='stop'
  stage.room.visible=set==='inside';stage.shop.visible=set==='shop'
  stage.bus.position.x=cast&&prop!=='bus'&&line.fx!=='give'?14:prop==='bus'?Math.max(0,10-10*dt):prop==='glow'?Math.max(0,e*10):0
@@ -77,7 +83,7 @@ function compose(t,layouts=false){
  }
  if(duo){
   const duoAct=(jump&&line.afterDuoAction)?line.afterDuoAction:(line.duoAction||(line.fx==='chase'?'sprint':'explain'))
-  const duoFace=(jump&&line.afterDuoFace)?line.afterDuoFace:(face==='wow'?'calm':'grin')
+  const duoFace=(jump&&line.afterDuoFace)?line.afterDuoFace:(line.duoFace||(face==='wow'?'calm':'grin'))
   const duoMove=line.fx==='chase'
    ? {from:[1.2,-2.2],to:[1.8,2.2],autoYaw:true}
    : (line.duoFrom&&line.duoTo?{from:line.duoFrom,to:line.duoTo}:null)
@@ -97,13 +103,15 @@ function compose(t,layouts=false){
  for(const role of [actors[actor],duo])if(role)role.g.scale.setScalar(role.kid?.69:1)
  if(line.mouth && t<end && line.mouth[Math.floor(dt/line.mouthStep)]){
   const speaking=actors[line.speaker]
-  if(speaking.g.visible)speaking.emote(speaking===actors[actor]?face:'grin',false,true,Math.floor(t*9))
+  if(speaking?.g.visible) speaking.emote(speaking===actors[actor]?activeFace:
+    (jump&&line.afterDuoFace||line.duoFace||'grin'),false,true,Math.floor(t*9))
  }
  const {all,sparks,lid,hand}=items
  lid.userData.address.visible=!!line.readAddress&&jump
  for(const p of Object.values(all))p.visible=false
  const p=all[prop],stack=prop==='pile',shaking=action==='shake',magic=prop==='glow'||(line.fx==='open'&&jump)
  let y=prop==='meal'?2.01:kid?1.66:2.51
+ items.post.visible=prop==='lantern'&&!!line.lamp
  if(p){
  p.visible=true
  if(prop==='fridge')actors[actor].g.visible=false
@@ -131,7 +139,16 @@ function compose(t,layouts=false){
   p.rotation.set(-.09,.18*sin(t*3),shaking?.16*sin(t*17):.055*sin(t*4))
   p.scale.setScalar(kid?.69:duo?.8:1)
  }
- if(prop==='lantern'){glow.position.copy(p.position);glow.color.set('#ffcc66')}else{glow.color.set('#33ffff')}
+ if(prop==='lantern'){
+  if(line.lamp){
+   p.position.set(-1.28,3.14,1.32);p.rotation.set(0,.35,0);p.scale.setScalar(1)
+   if(!duo)actors[actor].head.rotation.y=-.48
+  }
+  const lit=line.lamp!=='off'&&(line.lamp!=='ignite'||jump)
+  items.bulb.material.color.set(lit?'#fff4ac':'#384967')
+  glow.position.copy(p.position);glow.color.set('#ffb548')
+  glow.intensity=lit?(line.lamp?10+Math.max(0,beat)*12:5.5):0
+ }else{glow.color.set('#33ffff');glow.position.set(0,3,1.8)}
  if(line.fx==='listen'){p.position.set(ag.x-.96,3.12+.06*sin(9*t),ag.z+1.02);p.scale.setScalar(.74);actors[actor].head.rotation.z=.32}
  if(line.fx==='drop'&&jump){p.position.y=y=Math.max(.52,3.1-e*4.2);p.rotation.z=.85*e}
  if(prop==='crumbs')p.position.set(ag.x,y+.15+.05*sin(5*t),ag.z+1.18)
@@ -246,7 +263,7 @@ function compose(t,layouts=false){
  if(!cast&&line.shot==='detail'&&jump&&p&&prop!=='pile'&&prop!=='fridge'){
   radius=Math.max(radius,8.85);targetY=Math.max(targetY,kid?2.04:3.01)
  }
- if(duo&&cast&&!extras.length&&jump){
+ if(duo&&cast&&!extras.length&&jump&&line.shot!=='wide'){
   targetX=-.88;targetY=3.6;radius=11.72;az=.46;pitch=.05
   duo.g.position.set(2.32,0,2.49);duo.g.rotation.y=-2.34
  }
@@ -268,11 +285,18 @@ function compose(t,layouts=false){
   p.scale.multiplyScalar(.89);p.position.y-=.06
   actors[actor].arms.forEach((arm,k)=>{arm.rotation.x=-.78;arm.rotation.z=(1-2*k)*.24;actors[actor].forearms[k].rotation.x=-.64})
  }
+ if(items.post.visible&&!duo){
+  const insert=jump&&line.shot==='detail'
+  targetX=insert?-.83:-.48;targetY=insert?3.56:3.35
+  radius=insert?7.8:jump||!line.cue?10.5:12.6
+  z=.65;az=.09;pitch=insert?.09:.02
+ }
  const cue=lens(cam,line,jump,t,dir,{radius,targetX,targetY,z,pitch,az,duo,extras,run,set,prop})
  if(layouts){root.updateMatrixWorld(true);cam.updateMatrixWorld(true);return line}
  return cue
 }
 function expose(t){
+ if(gl.isContextLost())throw Error('WebGL2 context lost at '+t)
  const {a,b,mode}=compose(t)
  // Integrate a physical 180-degree shutter over the fast part of a move.
  // Every sample re-evaluates the 3D scene. No image from the other shot can leak in.
@@ -297,7 +321,7 @@ function expose(t){
  c.scale(scale,scale)
  c.lineJoin='round';c.lineWidth=13;c.strokeStyle='#14101c'
  c.shadowBlur=8;c.shadowColor='#000b';c.shadowOffsetY=6;c.strokeText(copy,0,baseline)
- c.shadowColor='transparent';c.fillStyle=red&&i%3!==2?'#ff3930':'white';c.fillText(copy,0,baseline)
+ c.shadowColor='transparent';c.fillStyle=red&&line.highlight!==false?'#ff3930':'white';c.fillText(copy,0,baseline)
  c.restore()
  }
 }

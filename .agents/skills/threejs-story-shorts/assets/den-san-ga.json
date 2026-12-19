@@ -1,0 +1,22 @@
+{
+  "title": "Đèn sân ga",
+  "cast": {
+    "binh": {"style":"cap", "coat":"#ec7327", "hair":"#341c28", "skin":"#e4a571", "pants":"#243a55"},
+    "ha": {"style":"bob", "coat":"#028788", "hair":"#362237", "skin":"#ffc99e", "pants":"#282043"},
+    "ong": {"style":"elder", "coat":"#5464b8", "hair":"#c0c2d4", "skin":"#c89369", "pants":"#3a2844"}
+  },
+  "lines": [
+    {"id":"luat","text":"Ở sân ga này, cứ ai nói dối là đèn bật sáng.","tone":"normal","pause_after":0.08,
+     "set":"station","light":"night","actor":"ong","action":"look","face":"calm","prop":"lantern","train":"parked","lamp":"ignite","cue":"bật sáng","shot":"detail","move":"push","reveal":"punch","mood":"curious"},
+    {"id":"thu","text":"Hà bảo chẳng sợ đi một mình. Đèn sáng choang.","tone":"banter","pause_after":0.18,
+     "set":"station","light":"night","actor":"ha","action":"explain","face":"grin","prop":"lantern","train":"parked","lamp":"ignite","cue":"sáng choang","afterFace":"wow","afterAction":"shock","shot":"close","move":"arc","reveal":"push","mood":"playful"},
+    {"id":"lo","text":"Tôi còn đang cười thì chuyến cuối cùng chạy mất.","tone":"suspense","pause_before":0.05,"pause_after":0.25,
+     "set":"station","light":"night","actor":"binh","action":"wave","face":"grin","prop":"none","train":"depart","cue":"chuyến cuối","afterAction":"shock","afterFace":"wow","shot":"wide","move":"pull","reveal":"dutch","mood":"tense"},
+    {"id":"nhan","text":"Tớ cũng có sợ đâu.","tone":"banter","pause_after":0.12,
+     "set":"station","light":"night","actor":"binh","speaker":"binh","action":"explain","face":"calm","prop":"lantern","lamp":"off","shot":"close","move":"push"},
+    {"id":"lat","text":"Lần này, đèn sáng ngay trước mặt tôi.","tone":"serious","pause_before":0.02,"pause_after":0.3,
+     "set":"station","light":"night","actor":"binh","action":"look","face":"calm","prop":"lantern","lamp":"ignite","cue":"sáng","afterFace":"sad","shot":"detail","reveal":"push","mood":"reveal"},
+    {"id":"chot","text":"Hà chẳng cười. Cậu ấy đi chậm lại, đợi tôi.","tone":"normal",
+     "set":"station","light":"night","actor":"ha","action":"binh","leadAction":"walk","duoAction":"walk","moveFrom":[-1.66,0.4],"moveTo":[-1.66,1.6],"duoFrom":[1.66,-3.2],"duoTo":[1.66,1.6],"face":"calm","duoFace":"sad","prop":"none","cue":"đi chậm lại","afterDuoFace":"grin","afterFace":"grin","shot":"wide","move":"track","reveal":"pull","mood":"warm"}
+  ]
+}

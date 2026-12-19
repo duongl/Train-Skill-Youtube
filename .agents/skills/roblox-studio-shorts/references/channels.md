@@ -20,7 +20,7 @@ Khai báo channel ở đầu JSON. Mỗi dòng dùng các trường của refere
 
 ```powershell
 $skill = ".agents/skills/roblox-studio-shorts"
-$spec = "channel-assets/ro-toc-bac/storyboard/phut-thu-sau-muoi-mot.json"
+$spec = "channel-assets/ro-toc-bac/storyboard/thi-tran-cam-noi-doi.json"
 $job = "_work_tmp/ro-production"
 New-Item -ItemType Directory -Force $job | Out-Null
 $env:TEMP = $env:TMP = (Resolve-Path $job).Path

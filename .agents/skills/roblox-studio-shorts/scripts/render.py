@@ -34,6 +34,9 @@ def browser_job(work, callback, encoder=None):
             page.on('console',lambda m:print(m.text[:500]) if m.type=='error' else None)
             page.goto(url+'/index.html')
             page.wait_for_function('window.ready===true',timeout=30000)
+            graphics=page.evaluate('window.graphics')
+            if graphics:
+                print('Three.js r'+graphics['three'],graphics['api'],flush=True)
             callback(page)
             browser.close()
     finally:
@@ -49,7 +52,8 @@ def preview(work,data):
                 times.extend([(start+l['hit'])/2,(end+l['hit'])/2])
             else: times.append((start+end)/2)
         for j in range(0,len(times),28):
-            montage=Image.new('RGB',(1260,1280))
+            count=min(28,len(times)-j)
+            montage=Image.new('RGB',(180*min(7,count),320*((count+6)//7)))
             for k,t in enumerate(times[j:j+28]):
                 buf=base64.b64decode(page.evaluate('t=>frame(t)',t))
                 im=Image.open(io.BytesIO(buf))
@@ -79,6 +83,18 @@ def render(work,data,jobs):
     (work/'concat.txt').write_text(''.join(f"file 'segment{i}.mp4'\n" for i in range(jobs)))
     subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-i',str(work/'concat.txt'),'-c','copy',str(work/'visual.mp4')],check=True)
 
+def stage_web(spec, work):
+    os.environ['TMP']=os.environ['TEMP']=str(work)
+    web=work/'web'
+    web.mkdir(exist_ok=True,parents=True)
+    for f in (HERE/'assets').glob('*.js'):shutil.copy(f,web)
+    shutil.copy(HERE/'assets/BeVietnamPro-Black.ttf',web)
+    shutil.copy(HERE.parent/'phim-ke-chuyen-2d-vector/resources/vendor/three.module.min.js',web)
+    (web/'index.html').write_text('<meta charset=utf-8><link rel=icon href="data:,"><script type=module src="film.js"></script>')
+    data=prepare(spec,work)
+    shutil.copy(work/'shots.json',web)
+    return data
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('spec',type=Path)
@@ -90,15 +106,7 @@ def main():
         mode.add_argument('--'+flag,action='store_true')
     args=parser.parse_args()
     work=check_work(args.work)
-    os.environ['TMP']=os.environ['TEMP']=str(work)
-    web=work/'web'
-    web.mkdir(exist_ok=True,parents=True)
-    for f in (HERE/'assets').glob('*.js'):shutil.copy(f,web)
-    shutil.copy(HERE/'assets/BeVietnamPro-Black.ttf',web)
-    shutil.copy(HERE.parent/'phim-ke-chuyen-2d-vector/resources/vendor/three.module.min.js',web)
-    (web/'index.html').write_text('<meta charset=utf-8><link rel=icon href="data:,"><script type=module src="film.js"></script>')
-    data=prepare(read(args.spec),work)
-    shutil.copy(work/'shots.json',web)
+    data=stage_web(read(args.spec),work)
     if args.library:
         from catalog import build
         build(args.spec,work,data,browser_job)

@@ -60,11 +60,14 @@ def prepare(spec,work):
         merged_signs={**channel.get('signs',{}), **spec.get('signs',{})}
         for sign in merged_signs.values(): neutral(sign)
         channel_data=dict(cast=cast,signs=merged_signs,channel=channel['id'])
+    elif 'cast' in spec or 'signs' in spec:
+        for sign in spec.get('signs',{}).values(): neutral(sign)
+        channel_data=dict(cast=spec.get('cast'),signs=spec.get('signs',{}))
     voice=read(work/'voice_timeline.json')
     x,sr=sf.read(work/'voice_only.wav',dtype='float32')
     if sr!=48000 or x.ndim!=1:
         raise ValueError('Use voice/speak.py mono 48 kHz')
-    seconds=spec['seconds']
+    seconds=spec.get('seconds',round(len(x)/sr+.26,4))
     ratio=(seconds-.26)/(len(x)/sr)
     if not .86<=ratio<=1.18:
         raise ValueError('Rewrite or adjust speech tempo before fitting to target')
@@ -74,7 +77,7 @@ def prepare(spec,work):
     for j,(a,b) in enumerate(zip(spec['lines'],voice['lines'],strict=True)):
         if (a['id'],a['text'])!=(b['id'],b['text']):
             raise ValueError('Voice and storyboard differ at '+a['id'])
-        if channel_data and (b.get('voice_id')!=a['voice_id'] or b.get('tone')!=a['tone']):
+        if 'channel' in spec and (b.get('voice_id')!=a['voice_id'] or b.get('tone')!=a['tone']):
             raise ValueError("Stale voice or tone at "+a['id'])
         words=a['text'].split()
         t=boundaries(words,x[round(b['start']*sr):round(b['end']*sr)])
@@ -83,6 +86,15 @@ def prepare(spec,work):
         idx=len(a['text'][:a['text'].index(cue)].split()) if cue else 0
         if cue and ' '.join(words[idx:])[:len(cue)]!=cue:
             raise ValueError('Cue must start on a word')
+        if 'cueOffset' in a:
+            # Seconds relative to the original dry line, before tempo fitting.
+            offset=float(a['cueOffset'])
+            if not cue or not 0 <= offset < b['end']-b['start']:
+                raise ValueError('Invalid cueOffset at '+a['id'])
+            fixed=round((b['start']+offset)*ratio,4)
+            if (idx and fixed<=stamps[idx-1]) or fixed>=stamps[idx+1]:
+                raise ValueError('cueOffset crosses another syllable at '+a['id'])
+            stamps[idx]=fixed
         captions=[]
         i=0
         while i<len(words):
@@ -92,7 +104,7 @@ def prepare(spec,work):
                 k+=1
             captions.append([stamps[i], ' '.join(words[i:k]).strip('.,!?'),i==idx and bool(idx)])
             i=k
-        if channel_data:
+        if a.get('speaker'):
             # Open the mouth only on voiced intervals in this speaker's line.
             clip=x[round(b['start']*sr):round(b['end']*sr)]
             windows=clip[:len(clip)//960*960].reshape(-1,960)

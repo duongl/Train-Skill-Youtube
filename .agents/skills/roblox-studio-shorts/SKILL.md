@@ -1,11 +1,11 @@
 ---
 name: roblox-studio-shorts
-description: Viết ý tưởng, kịch bản, dựng bảng phân cảnh hoặc xuất phim 3D dọc kiểu Roblox Studio cho YouTube Shorts. Dùng khi người dùng gọi Roblox, brolox studio, Rô tóc bạc, thư viện dàn vai đa giọng, Rô Tới Chơi, truyện luật lạ, phim khối vuông kể ngôi tôi, hoặc muốn dựng thử trong Studio. Hỗ trợ kịch bản riêng và dựng MP4 qua Three.js hoặc xuất dự án Roblox Studio dạng RBXLX.
+description: Dùng cho yêu cầu đích danh Roblox Studio, dự án RBXLX, quay Play hoặc quản lý thư viện đa giọng Rô tóc bạc. Với Shorts tham chiếu Rô Tới Chơi hoặc dựng Three.js/WebGL2, ưu tiên threejs-story-shorts.
 ---
 
 # Roblox Studio Shorts
 
-Đọc AGENTS.md, charactor/hayho_brand_and_bios.md, hai tài liệu cinematic-directing-mastery và vietnamese-heritage-bible trong papercraft/references, rồi đọc persona.md của giọng chọn trước khi soạn lời. Đọc [quy tắc kể và nguồn](references/writing.md). Tạo truyện mới, không sao lại nhân vật, âm thanh nền hay tình tiết của kênh mẫu.
+Với yêu cầu phim Three.js hoặc nhạc đổi theo cảm xúc, dùng [Three.js Story Shorts](../threejs-story-shorts/SKILL.md). Đọc AGENTS.md, hai tài liệu cinematic-directing-mastery và vietnamese-heritage-bible trong papercraft/references, rồi đọc persona.md của giọng chọn trước khi soạn lời. Đọc [quy tắc kể và nguồn](references/writing.md). Tạo truyện mới, không sao lại nhân vật, âm thanh nền hay tình tiết của kênh mẫu.
 
 ## Phim không gắn thương hiệu
 

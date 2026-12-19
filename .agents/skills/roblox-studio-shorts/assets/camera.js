@@ -12,7 +12,13 @@ export function lens(cam,line,jump,t,dir,subject){
  let r=radius,h=pitch,angle=az,tx=x,ty=y,roll=0,fov=42
  const safe=set==='inside'?.28:1
  const pan=ease(clamp((t-a)/Math.min(.24,Math.max(.12,(b-a)*.36))))
- if(mode==='pan'){
+ if(mode==='dutch'){
+  roll=dir*(.21-.14*q)
+  r*=1.06-.12*q
+ }else if(mode==='tiltUp'||mode==='tiltDown'){
+  ty+=(mode==='tiltUp'?q:1-q)*2.6-1.55
+  h+=(mode==='tiltUp'?1-q:q)*.35-.14
+ }else if(mode==='pan'){
   tx+=dir*r*.24*(1-pan)
   angle+=dir*(.28-.40*pan)*safe
   r*=1.22-.20*pan

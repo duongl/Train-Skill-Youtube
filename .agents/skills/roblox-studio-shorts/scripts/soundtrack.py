@@ -46,25 +46,32 @@ def score(seconds):
         buf[shift:]+=g*buf[:-shift]
     return np.resize(buf[period:],round(seconds*SR))
 
-def compose(work,data):
-    voice,sr=sf.read(work/'paced.wav',dtype='float32')
-    assert sr==SR
-    bg=score(data['seconds'])
-    effects=np.zeros_like(bg)
+def foley_track(data):
+    effects=np.zeros(round(data['seconds']*SR),dtype='float32')
     rng=np.random.default_rng(12)
     def swish(t,length,gain,low,high):
         start=round(max(t,0)*SR)
         dest=effects[start:start+int(length*SR)]
+        if not len(dest):return
         wave=sosfilt(butter(2,[low,high],'bandpass',fs=SR,output='sos'),rng.normal(size=len(dest)))
         dest+=wave*gain*np.hanning(len(dest))
     for l in data['lines']:
         start,h=l['start'],l['hit']
         prop=l['prop']
-        if l['action']=='run':
-            for t in np.arange(start,(h if l.get('afterActor') else l['end'])-.13,.315):
+        if l.get('sfx')=='none':continue
+        if l.get('lamp')=='ignite' or l.get('sfx')=='click':
+            note(effects,h,76,.055,.095,bend=-.09)
+            swish(h,.045,.11,720,3900)
+        if l.get('train')=='depart':
+            swish(h,min(2.3,l['end']-h),.13,85,620)
+            for pitch in (59,66):note(effects,h+.08,pitch,.024,.71,'flute',-.05)
+        if l.get('action') in ('run','sprint','chase','walk') or l.get('leadAction')=='walk':
+            stop=h if l.get('afterActor') or l.get('afterAction') else l['end']
+            step=.47 if 'walk' in (l.get('action'),l.get('leadAction')) else .315
+            for t in np.arange(start,stop-.13,step):
                 note(effects,t,41,.072,.19,bend=-.38)
                 swish(t,.082,.063,190,1400)
-        if l['tone']=='suspense':swish(h-.26,.32,.041,190,1350)
+        if l.get('tone')=='suspense' and not l.get('train') and l.get('mood')!='reveal':swish(h-.26,.32,.041,190,1350)
         if prop=='clock':
             for t in np.arange(start if l.get('fx')=='freeze' else h,h if l.get('fx')=='freeze' else l['end'],.46):
                 note(effects,t,76,.04,.084)
@@ -79,14 +86,22 @@ def compose(work,data):
             for j,n in enumerate([81,88,93]):
                 note(effects,h+.086*j,n,.049,.77)
         if l.get('fx')=='reverse':swish(h,.38,.083,400,2400)
-    music=bg+effects
+    return effects
+
+def compose(work,data):
+    voice,sr=sf.read(work/'paced.wav',dtype='float32')
+    assert sr==SR
+    music=score(data['seconds'])+foley_track(data)
     music[:2400]*=np.linspace(0,1,2400)
     music[-48000:]*=np.linspace(1,0,48000)
     sf.write(work/'mix.wav',voice+music,SR,subtype='FLOAT')
 
 def mix(work,data):
     compose(work,data)
-    src=str(work/'mix.wav')
+    return encode_mix(work,data['seconds'],work/'mix.wav')
+
+def encode_mix(work,seconds,source,filename='candidate.mp4'):
+    src=str(source)
     loud='loudnorm=I=-14:TP=-2.1:LRA=6'
     cmd=['ffmpeg','-hide_banner','-nostats','-i',src,'-af',loud+':print_format=json','-f','null','-']
     raw=subprocess.run(cmd,stderr=subprocess.PIPE,check=True).stderr.decode(errors='replace')
@@ -99,10 +114,10 @@ def mix(work,data):
         correction=np.clip(float(m['target_offset'])*1.20,-1.4,1.4)
     af=(loud+adj+':linear=true:offset='+m['target_offset']+
         f',aresample=48000,volume={correction:.4f}dB,alimiter=limit=0.765:level=false:latency=true,apad')
-    out=work/'candidate.mp4'
+    out=work/filename
     subprocess.run(['ffmpeg','-v','error','-y','-i',str(work/'visual.mp4'),'-i',src,
         '-map','0:v','-map','1:a','-c:v','copy','-bsf:v',
         'h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1',
-        '-af',af,'-c:a','aac','-b:a','192k','-t',str(data['seconds']),
+        '-af',af,'-c:a','aac','-b:a','192k','-t',str(seconds),
         '-movflags','+faststart',str(out)],check=True)
     return out
